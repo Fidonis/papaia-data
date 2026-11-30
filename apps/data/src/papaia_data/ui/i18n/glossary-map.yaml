@@ -1,0 +1,24 @@
+# Mandatory places of the kit glossary (stage W2 of the word check, PLT-27-A3)
+# and the keys of i18n/export that carry them. Places the kit frame renders
+# with its own texts (language, appearance, My area, sign-out) have no key
+# here; tasks, the emergency stop and notifications have no page in Data yet.
+version: 1
+module: data
+map:
+  module_title: module.title
+  uebersicht: page.overview.title
+  hilfe: page.help.title
+  mein_bereich: nicht vorhanden
+  sprache: nicht vorhanden
+  erscheinungsbild: nicht vorhanden
+  abmelden: nicht vorhanden
+  verwaltung: nav.group.admin
+  einstellungen: [nav.admin.settings, page.settings.title]
+  aufgabe: nicht vorhanden
+  audit_log: nav.admin.audit
+  not_aus: nicht vorhanden
+  anbindung: nav.admin.integrations
+  benachrichtigung: nicht vorhanden
+  kennzahlenkatalog: [nav.group.catalog, nav.catalog, page.catalog.title]
+  pruefen: [nav.group.reviews, nav.reviews, page.reviews.title]
+  dashboard: dialog.handover.build

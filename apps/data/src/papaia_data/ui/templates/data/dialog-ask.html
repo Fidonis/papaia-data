@@ -1,0 +1,10 @@
+{% import "pk/components.html" as pk with context %}
+{% import "data/macros.html" as data with context %}
+{% import "data/macros.html" as data with context %}
+{{ pk.lead(t['dialog.ask.text']) }}
+{% call data.form("/ask") %}
+{{ pk.field("textarea", "question", t['dialog.ask.label'], hint=t['dialog.ask.hint']) | limited("question", limits.question, rows=3) }}
+<div class="pk-form-actions">
+{{ pk.button(t['dialog.next'], variant="primary", type="submit") }}
+</div>
+{% endcall %}

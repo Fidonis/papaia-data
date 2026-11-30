@@ -1,0 +1,16 @@
+# Known accessibility violations of the Data interface (PLT-61-A1, DAT-28-A4).
+#
+# Read by the kit's browser audit (`pk-audit --known ui/a11y-known.yaml`) once
+# the repository vendors a kit that ships it. Every entry is a violation of
+# the levels "moderate" or "minor" that may pass for now, with exactly the four
+# fields rule (axe rule id), page (a path of the page list), ticket
+# (<repo>#<number>) and reason, for example:
+#
+#   - rule: region
+#     page: /help
+#     ticket: Fidonis/papaia-data#24
+#     reason: one paragraph outside a landmark until the help page is reworked
+#
+# Violations of the levels "critical" and "serious" are never listed: they
+# block. An entry that no longer matches a violation is removed. The list is
+# empty: no known violation is accepted.

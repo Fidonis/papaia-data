@@ -1,0 +1,88 @@
+# Pages of Data for the page list of the consistency audit
+# (papaia.pages-part/1, contract/pages.md of the kit; interface spec 3.9).
+#
+# Check with: uv run --locked papaia-kit pages union ui/pages.yaml --out <file>,
+# or through apps/data/tests/test_kit_design.py. Every path is a page route of
+# this repository. The design check (make design, scripts/check_design.py)
+# runs over every path of this list: the overview, the help, the notice of a
+# page without content yet (/catalog, empty state of pattern 6), the kit's
+# specimen page, which every part must list, and the pages of the guided
+# dialog. A path with placeholders (the steps of a project) is checked at the
+# sample paths the test console names (apps/data/tests/design_serve.py
+# --samples): one project of the person, walked to the handover. The state
+# page "Kein Zugang" is rendered at any refused address and has no path.
+#
+# signed_off_by: the product owner of Data replaces this entry with name and
+# date when signing the list off; until then it names the open sign-off
+# instead of a person.
+format: papaia.pages-part/1
+module: data
+signed_off_by: {name: Sign-off by the product owner pending, date: "2026-11-23"}
+pages:
+  - module: data
+    path: /
+    title_key: page.overview.title
+    kinds: [liste]
+    needs_neighbours: true
+    person: anna
+  - module: data
+    path: /catalog
+    title_key: page.catalog.title
+    nav_group: nav.group.catalog
+    kinds: [zustand]
+    needs_neighbours: false
+    person: anna
+  - module: data
+    path: /help
+    title_key: page.help.title
+    kinds: [liste]
+    needs_neighbours: false
+    person: anna
+  - module: data
+    path: /_kit/specimen
+    title_key: pk.specimen
+    kinds: [tabelle, liste, formular]
+    needs_neighbours: false
+    person: anna
+  - module: data
+    path: /ask
+    title_key: page.ask.title
+    nav_group: nav.group.ask
+    kinds: [formular]
+    needs_neighbours: false
+    person: anna
+  - module: data
+    path: /projects
+    title_key: page.projects.title
+    nav_group: nav.group.ask
+    kinds: [tabelle]
+    needs_neighbours: false
+    person: anna
+  - module: data
+    path: /projects/{project_id}/steps/{step}
+    title_key: page.projects.title
+    nav_group: nav.group.ask
+    kinds: [formular]
+    needs_neighbours: false
+    person: anna
+  - module: data
+    state: no_access
+    title_key: pk.states.no_access.title
+    kinds: [zustand]
+    needs_neighbours: false
+    person: carla
+# Guided paths over the pages of this part.
+leitweg:
+  - name: look_up_a_term
+    steps:
+      - {step: 1, action: „Hilfe“ im Kontomenü öffnen, path: /}
+      - {step: 2, action: Den Begriff in der Liste der Begriffe lesen, path: /help}
+  - name: ask_a_question
+    steps:
+      - {step: 1, action: „Neue Frage“ in der Navigation öffnen, path: /}
+      - {step: 2, action: Die Frage eingeben und „Weiter“ wählen, path: /ask}
+      - {step: 3, action: Den Datensatz wählen, path: "/projects/{project_id}/steps/{step}"}
+      - {step: 4, action: Kennzahl und Aufteilung wählen, path: "/projects/{project_id}/steps/{step}"}
+      - {step: 5, action: Die Vorschau lesen und den Titel geben, path: "/projects/{project_id}/steps/{step}"}
+      - {step: 6, action: Bestätigen und speichern, path: "/projects/{project_id}/steps/{step}"}
+      - {step: 7, action: Dashboard in Studio bauen, path: "/projects/{project_id}/steps/{step}"}

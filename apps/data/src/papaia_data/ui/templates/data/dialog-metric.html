@@ -1,0 +1,40 @@
+{% import "pk/components.html" as pk with context %}
+{% import "data/macros.html" as data with context %}
+{% include "data/dialog-steps.html" %}
+{% if waiting %}
+{{ pk.alert(t['dialog.metric.requested'], tone="info") }}
+{% endif %}
+<section aria-labelledby="metric-list">
+{{ data.section_head(t['dialog.dataset.label'] ~ ": " ~ dataset, "metric-list", metrics | length) }}
+{% if metrics %}
+{% call pk.grid() %}
+{% for metric in metrics %}
+{% call pk.card(metric.title, "metric-" ~ metric.id) %}
+<p>{{ data.review_badge(metric.status_key, metric.status) }}</p>
+{% if metric.note %}<p>{{ metric.note }}</p>{% endif %}
+{% if metric.description %}<p>{{ metric.description }}</p>{% endif %}
+{% call data.form(action) %}
+<input type="hidden" name="metric" value="{{ metric.id }}">
+{{ pk.field("select", "dimension", t['dialog.metric.dimension'], id="dimension-" ~ metric.id, value=metric.dimension or "", options=metric.options) }}
+<div class="pk-form-actions">
+{{ pk.button(t['dialog.metric.choose'], variant="primary" if metric.chosen else "secondary", type="submit") }}
+</div>
+{% endcall %}
+{% endcall %}
+{% endfor %}
+{% endcall %}
+{% else %}
+<div class="pk-empty" data-pk-state="empty">
+{{ pk.icon("inbox", size="lg") }}
+<p>{{ t['dialog.metric.none'] }}</p>
+{% if not waiting %}
+{% call data.form(action) %}
+{{ pk.button(t['dialog.metric.request'], variant="primary", type="submit", name="action", value="request") }}
+{% endcall %}
+{% endif %}
+</div>
+{% endif %}
+</section>
+<div class="pk-form-actions">
+{{ pk.button(t['dialog.back'], href=back) }}
+</div>

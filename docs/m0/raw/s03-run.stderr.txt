@@ -1,0 +1,1 @@
+uv run --project ../common python run.py  1833,77s user 80,87s system 167% cpu 19:00,19 total

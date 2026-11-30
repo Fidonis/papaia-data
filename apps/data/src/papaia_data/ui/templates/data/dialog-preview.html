@@ -1,0 +1,43 @@
+{% import "pk/components.html" as pk with context %}
+{% import "data/macros.html" as data with context %}
+{% include "data/dialog-steps.html" %}
+{% if project.question_text %}
+<blockquote><p>{{ project.question_text }}</p></blockquote>
+{% endif %}
+<section aria-labelledby="preview-result">
+<div class="pk-section-head">
+<h2 id="preview-result">{{ sentence }}</h2>
+{% if provenance %}<p class="pk-section-description">{{ provenance.text }} {{ provenance.label }}: <code>{{ provenance.reference }}</code></p>{% endif %}
+</div>
+{% if error %}
+{{ error }}
+{% elif table and table.rows %}
+<div class="pk-table-scroll" tabindex="0" role="region" aria-label="{{ t['dialog.preview.table'] }}">
+<table class="pk-table">
+<thead>
+<tr>
+{% if table.dimension %}<th scope="col">{{ table.dimension }}</th>{% endif %}
+<th scope="col" class="pk-num">{{ table.value }}</th>
+</tr>
+</thead>
+<tbody>
+{% for row in table.rows %}
+<tr>
+{% if table.dimension %}<th scope="row">{{ row.label }}</th>{% endif %}
+<td class="pk-num"><data value="{{ row.raw }}">{{ row.shown }}</data></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+{{ pk.empty(t['dialog.preview.empty']) }}
+{% endif %}
+</section>
+{% call data.form(action) %}
+{{ pk.field("text", "title", t['dialog.preview.title'], value=project.title, required=true) | limited("title", limits.title) }}
+<div class="pk-form-actions">
+{{ pk.button(t['dialog.next'], variant="primary", type="submit") }}
+{{ pk.button(t['dialog.back'], href=back) }}
+</div>
+{% endcall %}

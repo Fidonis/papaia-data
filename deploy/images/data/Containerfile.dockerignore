@@ -1,0 +1,13 @@
+# Build context of deploy/images/data/Containerfile (the repository root):
+# only what the image needs, so no local .env, key or virtual environment
+# ever reaches the builder.
+*
+!pyproject.toml
+!uv.lock
+!apps/data/pyproject.toml
+!apps/data/src/
+!vendor/papaia-kit/
+# The npm package of the kit's browser tools serves the design check only.
+vendor/papaia-kit/js/
+!schemas/data-handover-1.json
+**/__pycache__

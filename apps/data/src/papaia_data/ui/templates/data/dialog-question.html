@@ -1,0 +1,20 @@
+{% import "pk/components.html" as pk with context %}
+{% import "data/macros.html" as data with context %}
+{% include "data/dialog-steps.html" %}
+{% if project.question_text %}
+<blockquote><p>{{ project.question_text }}</p></blockquote>
+{% endif %}
+{% if proposal %}
+{% call pk.section(t['dialog.question.proposal'], "question-proposal") %}
+<p>{{ proposal }}</p>
+{% call data.form(action) %}
+<div class="pk-form-actions">
+{{ pk.button(t['dialog.question.accept'], variant="primary", type="submit", name="action", value="accept") }}
+{{ pk.button(t['dialog.question.manual'], type="submit", name="action", value="manual") }}
+</div>
+{% endcall %}
+{% endcall %}
+{% else %}
+{{ pk.alert(message or t['dialog.question.choose'], tone="info") }}
+{% include "data/dialog-choose.html" %}
+{% endif %}

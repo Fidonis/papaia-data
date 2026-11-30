@@ -1,0 +1,64 @@
+# --- Python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.python-venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# --- Node -----------------------------------------------------------------
+node_modules/
+*.tsbuildinfo
+.vite/
+coverage/
+npm-debug.log*
+
+# --- Playwright -----------------------------------------------------------
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+# Browser tools of the design check, unpacked by scripts/design-tools.sh.
+/.pk/
+# Report of `make design`.
+/design-report.json
+
+# --- Secrets and local configuration -------------------------------------
+.env
+.env.*
+# Public IdP keys copied out of the dev stack by `make dev-idp`.
+.idp-keys/
+!.env.example
+*.pem
+*.key
+
+# --- Editors and OS -------------------------------------------------------
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Measurement output (raw data is committed under docs/m0/raw only) ----
+spikes/**/out/
+
+# --- Generated demo data of the test stack (scripts/demo_data.py) ---------
+# Pinned by deploy/compose/test/demo-data.sha256; schema.sql, seed.sql and
+# grants.json are committed for review.
+deploy/compose/test/sqlserver/data/
+deploy/compose/test/sqlserver/security.sql
+deploy/compose/test/archiv/
+deploy/compose/test/sammlung/

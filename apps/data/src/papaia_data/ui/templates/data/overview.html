@@ -1,0 +1,31 @@
+{% import "pk/components.html" as pk with context %}
+{% import "data/macros.html" as data with context %}
+{{ pk.lead(t["page.overview.text"]) }}
+{% for block in blocks %}
+<section aria-labelledby="ov-{{ block.name }}">
+{{ data.section_head(t["overview." ~ block.name], "ov-" ~ block.name, block.cards | length) }}
+{% if block.cards %}
+{% call pk.grid() %}
+{% for card in block.cards %}
+{% call pk.card(card.title, card.id, foot=card.foot) %}
+{% if card.status %}<p>{{ data.review_badge(card.status, card.status_text) }}</p>{% endif %}
+{% if card.meta %}<p>{{ card.meta }}</p>{% endif %}
+{% if card.description %}<p>{{ card.description }}</p>{% endif %}
+{% endcall %}
+{% endfor %}
+{% endcall %}
+{% else %}
+{{ pk.empty(t["overview." ~ block.name ~ ".none"], action=block.action, compact=true) }}
+{% endif %}
+</section>
+{% endfor %}
+<section aria-labelledby="ov-places">
+<div class="pk-section-head">
+<h2 id="ov-places">{{ t["page.overview.places"] }}</h2>
+</div>
+{% call pk.list(t["page.overview.places"]) %}
+{% for place in places %}
+{{ pk.list_row(place.label, href=place.href) }}
+{% endfor %}
+{% endcall %}
+</section>

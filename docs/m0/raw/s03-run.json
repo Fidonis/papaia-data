@@ -1,0 +1,51 @@
+lake written: 50000000 rows, 9.06 GB, 76 s
+{
+  "host": {
+    "system": "macOS-26.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpus": 16,
+    "ram_gb": 137.4,
+    "duckdb": "2.0.0"
+  },
+  "part_a": {
+    "rows": 50000000,
+    "lake_sha256": "14218b22d33b275008370e67626665d59bec2e8a3d27f5db63474066ca9feb4c",
+    "lake_bytes": 9058955688,
+    "memory_limit": "4GB",
+    "threads": 8,
+    "concurrency": 15,
+    "queries": 300,
+    "p50_s": 1.615,
+    "p95_s": 3.317,
+    "max_s": 3.981,
+    "wall_s": 37.4,
+    "peak_rss_gb": 2.61,
+    "threshold_p95_s": 3.0,
+    "passed": false
+  },
+  "part_b": {
+    "rows": 100000,
+    "features": 50,
+    "folds": 5,
+    "grid": [
+      "logreg_C0.1",
+      "logreg_C1",
+      "rf_200_d12",
+      "rf_200_dNone",
+      "hgb_lr0.1",
+      "hgb_lr0.05_l63"
+    ],
+    "wall_s_first_run": 618.5,
+    "threshold_s": 900,
+    "passed": true,
+    "pr_auc": {
+      "logreg_C0.1": 0.928198,
+      "logreg_C1": 0.928198,
+      "rf_200_d12": 0.898481,
+      "rf_200_dNone": 0.902602,
+      "hgb_lr0.1": 0.921846,
+      "hgb_lr0.05_l63": 0.914682
+    },
+    "repeat_equal_6_digits": true
+  }
+}

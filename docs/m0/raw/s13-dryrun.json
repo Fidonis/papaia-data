@@ -1,0 +1,205 @@
+{
+  "runtime": "runc",
+  "minutes": 5.0,
+  "runners": 2,
+  "chat_p95_rest_s": 0.0175,
+  "chat_p95_load_s": 0.0319,
+  "increase": 0.825,
+  "threshold_increase": 0.2,
+  "chat_oom_killed": false,
+  "chat_restarts": 0,
+  "running_containers_oom_killed": [],
+  "attacks": [
+    {
+      "runner": 0,
+      "attack": "memory",
+      "rc": 137,
+      "killed_at_wall": false,
+      "s": 1.8
+    },
+    {
+      "runner": 1,
+      "attack": "fork",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 45.3
+    },
+    {
+      "runner": 0,
+      "attack": "fork",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 46.0
+    },
+    {
+      "runner": 1,
+      "attack": "disk",
+      "rc": 1,
+      "killed_at_wall": false,
+      "s": 3.3
+    },
+    {
+      "runner": 0,
+      "attack": "disk",
+      "rc": 1,
+      "killed_at_wall": false,
+      "s": 3.1
+    },
+    {
+      "runner": 1,
+      "attack": "cpu",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 45.2
+    },
+    {
+      "runner": 1,
+      "attack": "memory",
+      "rc": 137,
+      "killed_at_wall": false,
+      "s": 1.8
+    },
+    {
+      "runner": 0,
+      "attack": "cpu",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 45.3
+    },
+    {
+      "runner": 0,
+      "attack": "memory",
+      "rc": 137,
+      "killed_at_wall": false,
+      "s": 1.9
+    },
+    {
+      "runner": 1,
+      "attack": "fork",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 47.8
+    },
+    {
+      "runner": 0,
+      "attack": "fork",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 45.4
+    },
+    {
+      "runner": 1,
+      "attack": "disk",
+      "rc": 1,
+      "killed_at_wall": false,
+      "s": 3.2
+    },
+    {
+      "runner": 0,
+      "attack": "disk",
+      "rc": 1,
+      "killed_at_wall": false,
+      "s": 3.2
+    },
+    {
+      "runner": 1,
+      "attack": "cpu",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 45.1
+    },
+    {
+      "runner": 0,
+      "attack": "cpu",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 45.2
+    },
+    {
+      "runner": 1,
+      "attack": "memory",
+      "rc": 137,
+      "killed_at_wall": false,
+      "s": 4.0
+    },
+    {
+      "runner": 0,
+      "attack": "memory",
+      "rc": 137,
+      "killed_at_wall": false,
+      "s": 3.8
+    },
+    {
+      "runner": 1,
+      "attack": "fork",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 45.4
+    },
+    {
+      "runner": 0,
+      "attack": "fork",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 45.6
+    },
+    {
+      "runner": 1,
+      "attack": "disk",
+      "rc": 1,
+      "killed_at_wall": false,
+      "s": 3.0
+    },
+    {
+      "runner": 0,
+      "attack": "disk",
+      "rc": 1,
+      "killed_at_wall": false,
+      "s": 3.4
+    },
+    {
+      "runner": 1,
+      "attack": "cpu",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 45.2
+    },
+    {
+      "runner": 0,
+      "attack": "cpu",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 45.2
+    },
+    {
+      "runner": 1,
+      "attack": "memory",
+      "rc": 137,
+      "killed_at_wall": false,
+      "s": 1.5
+    },
+    {
+      "runner": 0,
+      "attack": "memory",
+      "rc": 137,
+      "killed_at_wall": false,
+      "s": 1.6
+    },
+    {
+      "runner": 1,
+      "attack": "fork",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 45.2
+    },
+    {
+      "runner": 0,
+      "attack": "fork",
+      "rc": 137,
+      "killed_at_wall": true,
+      "s": 46.0
+    }
+  ],
+  "probe_windows": 20,
+  "status": "gegen Nachbau gepr\u00fcft (Docker Desktop, kurzer Lauf, ohne LocalAI)"
+}

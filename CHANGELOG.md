@@ -1,0 +1,128 @@
+# Changelog
+
+All notable changes to papaia Data are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - Unreleased
+
+### Security
+
+- The add-on passes the erasure journal gate of core 1.10.0 (contract
+  generation 14, ADR 0026): its compose file mounts nothing of the backup
+  target any more, which the core refuses even with `--force`. With its
+  profile `lifecycle` the core creates `erasure-journal/papaia-data.jsonl`
+  (mode 0600, the account of the configuration directory) and binds that one
+  file into `data`, the service of `erasure-replay` and of the personal-area
+  entry, so `data` reaches no other module's journal and no `epoch`. `data`
+  runs as that account (`UID` and `GID` of the core's `.env`, deviation
+  `owner` of the image rules); `data-erasure-key` hands it the key copy and
+  the volumes `data-keys` and `papaia-erasure`. The prompt `PAPAIA_BACKUP_DIR`
+  is gone. `make test-live` now starts the add-on with such a bound journal.
+- The add-on starts under Docker Compose 5.6 and 5.7 again, with `data`
+  still read-only and its model key still a file (ADR 0027). Compose refused
+  the secret `data-model-key` taken from the environment variable
+  `PAPAIA_MODEL_KEY` for a read-only service ("`file` is the sole supported
+  option"). The compose file has no secret any more: the one-shot
+  `data-erasure-key` reads `PAPAIA_MODEL_KEY` from the add-on's `.env`
+  (read-only bind, no network) and writes it with mode 0400 for the account
+  of `data` into the new volume `data-model-key`, which `data` mounts
+  read-only at `/run/secrets`; the path `/run/secrets/data-model.key`, the
+  variable `DATA_MODEL_KEY_FILE` and the image stay as they were, and the key
+  is in no container's environment. The volume is never backed up.
+  `make test-live` keeps the add-on's `.env` where the core does and checks
+  the key file.
+- Release branches check the image pin at the change: the workflow "Images"
+  builds every push to `releases/**` and every pull request into one with
+  `--verify-pin`, and every run writes the built reference, the pin and the
+  manifest of each platform into the step summary (`make image-summary`).
+  `make image-pin IMAGE_DIGEST=...` pins the digest of the CI build and
+  `make image-verify-pin` checks it; a local amd64 build under emulation does
+  not give the release digest (`docs/images.md`).
+- The image build is repeatable again: uv wrote the install time into
+  `uv_cache.json` of the vendored kit, so every build of the same tree gave
+  another digest; the build stage removes the file and its `RECORD` line.
+- A local build gives the digest of the CI build: `make release-builder`
+  creates a builder with the BuildKit of the workflow "Images"
+  (`BUILDKIT_IMAGE` in the Makefile, pinned by digest; a test keeps it equal
+  to the workflow's), since another BuildKit version writes another image
+  history. `BUILDX_BUILDER=papaia-data-release make image-build` then builds
+  the image to pin (`docs/images.md`, "Build").
+- The image scan blocks on fixable findings and reports the rest. Trivy writes
+  its complete JSON report per image and platform; `scripts/scan_gate.py`
+  fails on every "critical" or "high" finding with a fixed version and lists
+  those without one in `no-fix.txt`, the output and the step summary (artifact
+  `image-scan-reports`, 90 days). A fixable finding of a third-party image can
+  be excepted only for its pinned digest and one package, for at most 14 days,
+  countersignature pending until signed; an expired or wider entry and an
+  entry that covers only findings without a fix fail the run. The workflow
+  "Images" runs seeded reports through the gate on every change
+  (`make scan-gate-selftest`). Entries for findings without a fix are removed;
+  `docs/images.md` gains the monthly review of `no-fix.txt`.
+- `postgres:16.16` is re-pinned to the rebuild of 2026-11-24
+  (`sha256:07abc3f43c9395b0bdbbab36bc25ddb0e8d83cd4fcafb5fb7d6abe14ff156dd8`,
+  Debian 13.8), which carries the fixed Kerberos client libraries
+  (1.21.3-5+deb13u2) and `zlib1g` (1:1.3.dfsg+really1.3.1-1+deb13u1); the 57
+  entries for them are deleted. The new digest keeps CVE-2026-124851
+  (`libzstd1`, `zstd` 1.5.7+dfsg-1, the fix is in trixie-security only) and 26
+  findings of the Go standard library inside `gosu` (go1.24.6) on amd64 and
+  arm64; their entries name the new digest, keep `added` 2026-11-25 and
+  `expires` 2026-12-09, are countersigned by the security officer and state
+  the checked tag, its digest and the date of the check.
+- `postgres:16.16` follows the re-published tag to
+  `sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a`,
+  the index the platform core pins. Upstream rebuilt only the linux/riscv64
+  image; the linux/amd64 and linux/arm64 manifests are those of the previous
+  pin, and their scan gives the same findings. The 28 entries name the new
+  digest and keep `added`, `expires` and the countersignature; no entry is
+  added, the scan gate is unchanged.
+- The 28 exceptions for `postgres:16.16` are renewed before they end on
+  2026-12-09: on 2026-11-29 the tag still points to the pinned index and the
+  scan of linux/amd64 and linux/arm64 gives the same fixable findings, so no
+  fixed digest exists to move to. The entries are a new submission to the
+  security officer (`added` 2026-11-29, `expires` 2026-12-13, the longest
+  term), which the security officer countersigned on 2026-11-30
+  (`signed 2026-11-30`); `make release-check` and the tag check pass.
+- No release with a pending exception: the tag step of the release job and
+  `make release-check` (run by `make image-push`) exit 1 while any entry of
+  `security/exceptions.yaml` lacks the countersignature `signed YYYY-MM-DD`,
+  and name its id, package and image. The scan gate of milestone branches
+  still accepts pending entries.
+- Weekly check of upstream tags: the job `upstream` of the workflow "Images"
+  (`make image-upstream`, Mondays) resolves the tag of every excepted
+  third-party image from the registry index, anonymously, and fails naming
+  the tag, the pinned and the current digest when the tag has moved; a re-pin
+  follows within 3 working days (`docs/images.md`).
+- The image carries the fixed Debian packages `libzstd1` 1.5.7+dfsg-1+deb13u1
+  (CVE-2026-124851, high) and `zlib1g` 1:1.3.dfsg+really1.3.1-1+deb13u1
+  (CVE-2026-85091, high) on amd64 and arm64. The pinned base digest of
+  `python:3.12.16-slim-trixie` carries neither, the newest digest of the tag
+  not the zstd fix, so the stage `service` installs exactly these two versions
+  from the Debian archive with the signature checks of apt on. The new floors
+  in `deploy/images/images.toml` and `make image-packages` (workflow "Images")
+  fail on an image with an older version; `make check-images` holds every
+  `apt-get install` of the Containerfile to exact versions with the signature
+  checks on. The zlib exception now holds for `postgres:16.16` only.
+
+### Dependencies
+
+- papaia-kit 0.1.0 as released: the files of the kit's GitHub release v0.1.0
+  (tag on commit `b0d9d81`, `SOURCE_DATE_EPOCH` 1795884962), wheel and npm
+  package copied unchanged with the digests of its `SHA256SUMS` (`kit.lock`,
+  `vendor/papaia-kit/js/kit-js.lock`). It replaces the earlier builds of the
+  same version number. Against the last build before the tag, the release
+  names the connection registry of the platform papaia-connect (error codes
+  `CONNECT-*` instead of `CONNECTIONS-*`) and registers the workplace module in its
+  naming register and module codes (`WORK-*`). Visible in the console: quotes,
+  such as the question on the question page, are indented with a start border;
+  the light/dark switch names the appearance it turns on ("Dunkler
+  Modus"/"Dark mode" while light shows, "Heller Modus"/"Light mode" while dark
+  shows, also when the system setting is followed); the mobile menu button
+  reads "Menü"/"Menu" next to the menu symbol. The commit check of the kit
+  gains an optional start boundary; without a `commit-boundary.toml` it checks
+  the same commits as before.
+- The check of `data.handovers.studio_code` follows the kit's list of modules
+  again (migration `0011_module_codes.sql`): it takes `CONNECT-*` and `WORK-*`
+  and no longer `CONNECTIONS-*`, so a code of Studio's answer that the kit
+  calls well formed is never refused by the database.

@@ -1,0 +1,70 @@
+# The image this repository builds and the documented deviations of the delivery
+# from "not root, no capabilities" (scripts/release_images.py, make check-images;
+# docs/images.md).
+#
+# The compose file of the add-on pins each image as name:version@sha256:digest.
+# `make image-build` builds the image for the platforms below from the listed
+# inputs only (Containerfile.dockerignore holds the same list); `make image-pin`
+# writes its digest.
+version = 1
+platforms = ["linux/amd64", "linux/arm64"]
+
+[[image]]
+name = "ghcr.io/fidonis/papaia-data"
+variable = "PAPAIA_DATA_IMAGE"
+dockerfile = "deploy/images/data/Containerfile"
+target = "service"
+inputs = ["pyproject.toml", "uv.lock", "apps/data/pyproject.toml", "apps/data/src", "schemas/data-handover-1.json", "vendor/papaia-kit"]
+
+# Floors of Debian packages: the first version that carries the fix of a high or
+# critical finding. `make image-packages` (after `make image-sbom`) fails when the
+# image of either platform carries an older version or lacks the package. A
+# package the Containerfile installs is named here with exactly that version; the
+# floor stays when the step goes because the base digest carries the fix.
+[[package]]
+name = "libzstd1"
+minimum = "1.5.7+dfsg-1+deb13u1"
+finding = "CVE-2026-124851"
+
+[[package]]
+name = "zlib1g"
+minimum = "1:1.3.dfsg+really1.3.1-1+deb13u1"
+finding = "CVE-2026-85091"
+
+# The writer service of the erasure journal runs as the account of the core's
+# configuration directory (contract generation 14, docs/adr/0026).
+[[deviation]]
+compose = "deploy/papaia-addon/docker-compose.yml"
+service = "data"
+rule = "owner"
+reason = "the core binds papaia-data.jsonl of the backup target into `data`, a file of the account of the configuration directory with mode 0600; `data` runs as that account (UID and GID of the core's .env) to write it, no capability"
+
+# Every other container runs as a numeric user other than 0 and adds no capability.
+# A deviation of the rule "capabilities" lists the capabilities; the check holds
+# `cap_add` of the service to exactly that list. Host namespaces, unconfined
+# profiles, devices and the runtime socket cannot be listed at all.
+[[deviation]]
+compose = "deploy/papaia-addon/docker-compose.yml"
+service = "data-db"
+rule = "root"
+reason = "the PostgreSQL entrypoint starts as root, hands the data directory and the socket directory to the postgres user (999) once and runs the server as that user"
+
+[[deviation]]
+compose = "deploy/papaia-addon/docker-compose.yml"
+service = "data-db"
+rule = "capabilities"
+capabilities = ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
+reason = "CHOWN, DAC_OVERRIDE, FOWNER, SETGID and SETUID for that one change of ownership and the drop to the postgres user; all others are dropped"
+
+[[deviation]]
+compose = "deploy/papaia-addon/docker-compose.yml"
+service = "data-erasure-key"
+rule = "root"
+reason = "one-shot copy of the core's installation key erasure-hmac and of PAPAIA_MODEL_KEY from the add-on's .env, which only the owner of the configuration directory may read (mode 0600), each handed with mode 0400 to that account, which `data` runs as, together with the volumes data-keys and papaia-erasure; no network, read-only, exits at once"
+
+[[deviation]]
+compose = "deploy/papaia-addon/docker-compose.yml"
+service = "data-erasure-key"
+rule = "capabilities"
+capabilities = ["CHOWN", "DAC_READ_SEARCH"]
+reason = "DAC_READ_SEARCH to read that key, the .env and the volumes the image created for uid 10001, CHOWN to give the copies and the volumes to the account of the configuration directory; all others are dropped"

@@ -1,0 +1,342 @@
+name: papaia-data
+version: 0.1.0
+addon_repo: papaia-data
+requires:
+  # Contract generations of the core this manifest builds on. Generations are
+  # additive; every module of the platform requires 12. Of the earlier ones only
+  # the part this manifest uses is named.
+  #  2  `networks.app_network` may be the `${PAPAIA_PROJECT:-papaia}-<name>-net` template
+  #  7  `exposes:`, rendering of `services.json`, declared roles, exchange scopes
+  #     `aud-<addon>`, `models.needs`; `keycloak` and `litellm` attachable
+  # 12  add-on ingress `integration.nginx`
+  # 13  `volumes[]` with `backup: include|exclude`, read by `backup`
+  # 14  reserved action `erasure-replay`, run by `restore` before the add-on starts
+  addon_api: [14]
+# Fallback for cores that do not read `requires` yet: 1.10.0 is the first core
+# serving addon_api 12.
+papaia_compat: ">=1.10.0"
+description: "Analytics and prediction: checked datasets, charts, dashboards and prediction models"
+
+# The software this add-on packages. `version` above counts the add-on itself;
+# each entry's `version` is the default tag of its `image_var` in
+# docker-compose.yml.
+components:
+  - id: papaia-data
+    name: papaia Data (interface, API, tool server surface)
+    role: primary
+    kind: fidonis
+    image_var: PAPAIA_DATA_IMAGE
+    version: "0.1.0"
+    source: https://github.com/Fidonis/papaia-data
+  - id: postgres
+    name: PostgreSQL
+    role: sidecar
+    kind: upstream
+    image_var: PAPAIA_DATA_DB_IMAGE
+    version: "16.16"
+    # PostgreSQL names no patch level beyond the minor; the catalog rule reads
+    # two parts as floating. The compose default pins the digest.
+    pinned: false
+    source: https://www.postgresql.org
+
+networks:
+  # The proxy reaches `data` on this network; the identity service joins it so
+  # that `data` can check the realm's discovery document at
+  # DATA_IDENTITY_INTERNAL_URL (https://keycloak:8443/realms/papaia). The model
+  # gateway joins it so that `data` asks for suggestions at DATA_MODEL_URL
+  # (http://litellm:4000/v1) with its module key. The database is on a
+  # second, internal network of the compose file that no core service joins.
+  app_network: "${PAPAIA_PROJECT:-papaia}-papaia-data-net"
+  attach: [nginx-proxy-manager, keycloak, litellm]
+
+# The bundled identity service's CA lies under $PAPAIA_CONFIG_DIR/certs. With an
+# external identity provider the core clears the variable, so the system CA
+# store applies.
+local_ca_env:
+  data: [SSL_CERT_FILE]
+
+env_prompts:
+
+  PAPAIA_CONFIG_DIR:
+    label: "papAIa config directory"
+    hint: "Path to the directory created by the core setup (PAPAIA_CONFIG_DIR)"
+    default_from_core: PAPAIA_CONFIG_DIR
+    type: text
+
+  DATA_IDENTITY_URL:
+    label: "Identity service issuer URL"
+    hint: "Issuer of the stack realm, must match OIDC_ISSUER from the core setup"
+    default_from_core: OIDC_ISSUER
+    type: url
+
+  DATA_PUBLIC_URL:
+    label: "Public address of Data"
+    hint: "https address of the host key data, as DATA_HOST in the core's .env"
+    default_from_core: DATA_HOST
+    type: url
+
+  DATA_DB_PASSWORD:
+    label: "Database password of Data"
+    hint: "Generated at install; owner of the schema, applies the migrations at start"
+    secret: true
+
+  DATA_DB_SERVICE_PASSWORD:
+    label: "Database password of the service role of Data"
+    hint: "Generated at install; the role data_service the service works with"
+    secret: true
+
+exposes:
+  - id: data.console
+    kind: ui
+    title: {de: "Data", en: "Data"}
+    description:
+      de: "Daten prüfen, auswerten und Vorhersagen erstellen, mit den Rechten der Quelle."
+      en: "Check data, analyse it and build predictions, within the rights of the source."
+    identity: [person]
+    ui:
+      - id: data
+        title: {de: "Data", en: "Data"}
+        summary: {de: "Daten prüfen, auswerten und Vorhersagen erstellen", en: "Check data, analyse it and build predictions"}
+        example: {de: "Auftragswert je Region der letzten zwölf Monate", en: "Order value per region over the last twelve months"}
+        icon: data
+        order: 20
+        host_key: data
+        path: /
+        visible_for_roles: [data-member, data-author, data-reviewer, data-admin]
+        opens_in: same_tab
+    # A question becomes a proposal of a metric (POST /api/v1/suggest, DAT-05):
+    # the alias for structured output, asked with the question and the names of
+    # the metrics a person may see. Fallback without json_schema: the same
+    # request without response_format, the answer checked locally (DAT-26-A2).
+    # The core makes the module key `module-papaia-data` for exactly this alias.
+    models:
+      needs:
+        - alias: papaia-structured
+          features: [chat, json_schema]
+          min_context: 8192
+          max_class: internal
+    roles:
+      - name: data-member
+        title: {de: "Data-Anwender", en: "Data member"}
+      - name: data-author
+        title: {de: "Data-Autor", en: "Data author"}
+      - name: data-reviewer
+        title: {de: "Data-Prüfer", en: "Data reviewer"}
+      - name: data-admin
+        title: {de: "Data-Verwalter", en: "Data administrator"}
+    requires:
+      addon_api: [12]
+    volumes:
+      - name: data-db
+        backup: include
+      # Private keys of papaia-data-ui and papaia-data: a restore keeps the
+      # keys the realm knows.
+      - name: data-keys
+        backup: include
+      # The erasure journal's local copy and the copy of its key are never
+      # backed up (top-level `volumes:` below names the reasons).
+      - name: papaia-erasure
+        backup: exclude
+        reason:
+          de: "Lokale Kopie des Löschjournals; das Journal liegt am Sicherungsziel."
+          en: "Local copy of the erasure journal; the journal is kept at the backup target."
+      - name: data-erasure-key
+        backup: exclude
+        reason:
+          de: "Kopie des Installationsschlüssels erasure-hmac; die Sicherung hält ihn im Konfigurationsverzeichnis."
+          en: "Copy of the installation key erasure-hmac; the backup holds it in the config directory."
+      - name: data-model-key
+        backup: exclude
+        reason:
+          de: "Kopie des Modellschlüssels von Data; der Kern stellt den Schlüssel neu aus."
+          en: "Copy of Data's model gateway key; the core makes the key again."
+
+  # Metrics as building blocks of the catalog (F-D12, DAT-14): read only, for
+  # persons only. A token without a person as subject (service account) is
+  # refused with 403 before any store or source is read (DAT-14-A5). Running a
+  # metric and its evidence join this entry with the query execution.
+  - id: data.metrics
+    kind: rest
+    title: {de: "Kennzahlen (Data)", en: "Metrics (Data)"}
+    description:
+      de: "Findet Datensätze und nennt ihre Kennzahlen, mit den Rechten der angemeldeten Person."
+      en: "Finds datasets and lists their metrics, within the rights of the signed-in person."
+    address: {service: data, port: 8080}
+    audience: papaia-data
+    identity: [person]
+    operations:
+      - name: find_dataset
+        version: 1
+        title: {de: "Datensatz finden", en: "Find dataset"}
+        description:
+          de: "Sucht Datensätze nach Titel und Synonymen; liefert Namen und Datenklasse, keine Werte."
+          en: "Searches datasets by title and synonyms; returns names and data class, no values."
+        via: rest
+        method: GET
+        path: /api/v1/catalog/datasets
+        effect: read
+        retry: safe
+        input_schema:
+          type: object
+          additionalProperties: false
+          required: [query]
+          properties:
+            query: {type: string, minLength: 1, maxLength: 120}
+        output_schema:
+          type: object
+          additionalProperties: false
+          required: [datasets, truncated]
+          properties:
+            datasets:
+              type: array
+              maxItems: 50
+              items:
+                type: object
+                additionalProperties: false
+                required: [id, version, title, data_class]
+                properties:
+                  id: {type: string, pattern: "^[a-z0-9-]{1,64}$"}
+                  version: {type: integer, minimum: 1}
+                  title: {type: string, minLength: 1, maxLength: 120}
+                  data_class: {type: string}
+            truncated: {type: boolean}
+        data_class_max: internal
+        rights_check: server
+        timeout: 10s
+      - name: list_metrics
+        version: 1
+        title: {de: "Kennzahlen auflisten", en: "List metrics"}
+        description:
+          de: "Nennt die Kennzahlen eines Datensatzes mit Prüfstatus und erlaubten Dimensionen; keine Werte."
+          en: "Lists the metrics of a dataset with review status and allowed dimensions; no values."
+        via: rest
+        method: GET
+        path: /api/v1/catalog/datasets/{dataset_id}/metrics
+        effect: read
+        retry: safe
+        input_schema:
+          type: object
+          additionalProperties: false
+          required: [dataset_id]
+          properties:
+            dataset_id: {type: string, pattern: "^[a-z0-9-]{1,64}$"}
+        output_schema:
+          type: object
+          additionalProperties: false
+          required: [dataset_id, metrics]
+          properties:
+            dataset_id: {type: string, pattern: "^[a-z0-9-]{1,64}$"}
+            metrics:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [id, version, title, status, dimensions]
+                properties:
+                  id: {type: string, pattern: "^[a-z0-9-]{1,64}$"}
+                  version: {type: integer, minimum: 1}
+                  title: {type: string, minLength: 1, maxLength: 120}
+                  status: {type: string}
+                  dimensions:
+                    type: array
+                    items: {type: string, pattern: "^[a-z_][a-z0-9_]{0,62}$"}
+        data_class_max: internal
+        resource: {type: dataset, id_field: dataset_id}
+        rights_check: server
+        timeout: 10s
+    requires:
+      addon_api: [12]
+
+  # Module API for the personal area (contract version 2, `personal_settings`
+  # below). No audience of its own: the personal area calls it with a person
+  # token exchanged for papaia-data.
+  - id: data.me
+    kind: me
+    title: {de: "Data in Mein Bereich", en: "Data in my area"}
+    address: {service: data, port: 8080, path: /api/v1/me}
+    audience: papaia-data
+    identity: [person]
+    requires:
+      addon_api: [12]
+
+# What Data keeps for each person, for the personal area (contract version 2).
+# The same mapping is papaia_data.me.declaration.DECLARATION, which the service
+# answers from; the tests keep both equal.
+personal_settings:
+  api: 2
+  module: papaia-data
+  title: {de: "Data", en: "Data"}
+  exposes: data.me
+  data:
+    summary: /api/v1/me/data/summary
+    export: /api/v1/me/data/export
+    erasure: self
+    categories:
+      - {id: projects, erasure: self, erasure_endpoint: /api/v1/me/data/projects/erase}
+      - {id: definitions, erasure: none}
+      - {id: used_definitions, erasure: none}
+  groups:
+    - id: console
+      title: {de: "Data-Oberfläche", en: "Data interface"}
+      description:
+        de: "Womit die Oberfläche von Data nach der Anmeldung beginnt."
+        en: "What Data's interface opens with after sign-in."
+      data_class: personal
+      settings:
+        - key: start_page
+          type: choice
+          default: projects
+          options:
+            - {value: projects, title: {de: "Meine Vorhaben", en: "My projects"}}
+            - {value: catalog, title: {de: "Kennzahlenkatalog", en: "Metric catalogue"}}
+          title: {de: "Startseite", en: "Start page"}
+
+# Public keys of Data's two clients (private_key_jwt): the sign-in client of
+# Data's own interface and the chain holder papaia-data, which exchanges the
+# tokens Data receives from Studio for the tool servers (policy data-chain).
+# `data` writes each public key set at its start; the core's realm sync
+# registers it at the client. The private keys stay in the volume data-keys.
+client_keys:
+  - client: papaia-data-ui
+    jwks_file: keys/papaia-data-ui.jwks.json
+  - client: papaia-data
+    jwks_file: keys/papaia-data.jwks.json
+
+integration:
+  # One public host for the interface of `data`; the core's proxy reaches the
+  # service on the add-on's network. No host port is published.
+  nginx:
+    - host_key: data
+      service: data
+      port: 8080
+
+# What `papaia-ctl backup` archives (contract generation 13); every volume of
+# docker-compose.yml is named here. The database is the only volume with
+# content (DAT-07-A3); it holds no result rows of a source (DAT-33-A3).
+volumes:
+  - name: data-db
+    backup: include
+    reason: "database: definitions with versions and review status, usages, projects, audit outbox"
+  - name: data-keys
+    backup: include
+    reason: "private keys of papaia-data-ui and papaia-data, known to the realm; the backup is encrypted"
+  - name: papaia-erasure
+    backup: exclude
+    reason: "local copy of the erasure journal; the journal is kept at the backup target"
+  - name: data-erasure-key
+    backup: exclude
+    reason: "copy of the installation key erasure-hmac; the backup holds it in the config directory"
+  - name: data-model-key
+    backup: exclude
+    reason: "copy of Data's model gateway key; the core makes the key again"
+
+# The reserved restore action (contract generation 14): `papaia-ctl restore`,
+# `rollback` and `recover-snapshot` run it with data-db up and before `data`
+# starts; `addon run` does not offer it. It migrates the restored database
+# and applies every erasure journal line after its applied seq again. Data
+# holds no delegations, so there is no `post-restore` step; the core start
+# gate reaches both actions over POST /internal/lifecycle (port 8443, mTLS).
+actions:
+  erasure-replay:
+    service: data
+    args: ["python", "-m", "papaia_data", "erasure-replay"]

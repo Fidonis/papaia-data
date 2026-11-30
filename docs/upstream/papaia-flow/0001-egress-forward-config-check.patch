@@ -1,0 +1,18 @@
+--- a/packages/flow-services/src/papaia_flow_services/egress.py
++++ b/packages/flow-services/src/papaia_flow_services/egress.py
+@@ -238,6 +238,15 @@
+     async def start(self) -> None:
+         for provider, spec in self.config["providers"].items():
+             listen = spec["listen"]
++            for fwd in spec.get("forwards", []):
++                # Fail at start, not on the first connection: a forward without
++                # these keys would otherwise raise inside the connection handler.
++                missing = {"connection", "listen_port", "host", "port"} - fwd.keys()
++                if missing:
++                    raise ValueError(
++                        f"provider {provider}: forward {fwd.get('listen_port', '?')} "
++                        f"lacks {', '.join(sorted(missing))}"
++                    )
+             allowed = {f"{c['host']}:{c['port']}".lower() for c in spec.get("connect", [])}
+             port = int(spec.get("connect_port", CONNECT_PORT))
+             self.servers.append(

@@ -1,0 +1,562 @@
+[
+  {
+    "key": "module.title",
+    "text": "Data",
+    "kind": "title"
+  },
+  {
+    "key": "nav.group.catalog",
+    "text": "Metric catalog",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.catalog",
+    "text": "Metric catalog",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.group.reviews",
+    "text": "Review",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.reviews",
+    "text": "Review tasks",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.group.admin",
+    "text": "Administration",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.admin.integrations",
+    "text": "Integrations",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.admin.settings",
+    "text": "Settings",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.admin.audit",
+    "text": "Audit log",
+    "kind": "nav"
+  },
+  {
+    "key": "page.overview.title",
+    "text": "Overview",
+    "kind": "title"
+  },
+  {
+    "key": "page.overview.text",
+    "text": "With Data you answer questions about your data with reviewed metrics and see for every number how it was calculated.",
+    "kind": "text"
+  },
+  {
+    "key": "page.overview.places",
+    "text": "Your places in Data",
+    "kind": "title"
+  },
+  {
+    "key": "overview.datasets",
+    "text": "Datasets",
+    "kind": "title"
+  },
+  {
+    "key": "overview.metrics",
+    "text": "Metrics",
+    "kind": "title"
+  },
+  {
+    "key": "overview.analyses",
+    "text": "My analyses",
+    "kind": "title"
+  },
+  {
+    "key": "overview.datasets.none",
+    "text": "No dataset has been created yet.",
+    "kind": "text"
+  },
+  {
+    "key": "overview.metrics.none",
+    "text": "No metric has been created yet.",
+    "kind": "text"
+  },
+  {
+    "key": "overview.analyses.none",
+    "text": "You have not saved an analysis yet.",
+    "kind": "text"
+  },
+  {
+    "key": "overview.responsible",
+    "text": "Responsible: {person}",
+    "kind": "text"
+  },
+  {
+    "key": "overview.you",
+    "text": "you",
+    "kind": "text"
+  },
+  {
+    "key": "page.catalog.title",
+    "text": "Metric catalog",
+    "kind": "title"
+  },
+  {
+    "key": "page.catalog.text",
+    "text": "The datasets and metrics appear here once they are created.",
+    "kind": "text"
+  },
+  {
+    "key": "page.reviews.title",
+    "text": "Review tasks",
+    "kind": "title"
+  },
+  {
+    "key": "page.reviews.text",
+    "text": "Metrics that wait for your review appear here.",
+    "kind": "text"
+  },
+  {
+    "key": "page.integrations.title",
+    "text": "Enable integrations",
+    "kind": "title"
+  },
+  {
+    "key": "page.integrations.text",
+    "text": "The integrations you can enable for Data appear here.",
+    "kind": "text"
+  },
+  {
+    "key": "page.settings.title",
+    "text": "Settings",
+    "kind": "title"
+  },
+  {
+    "key": "page.settings.text",
+    "text": "The settings of Data appear here.",
+    "kind": "text"
+  },
+  {
+    "key": "page.help.title",
+    "text": "Help",
+    "kind": "title"
+  },
+  {
+    "key": "page.help.terms",
+    "text": "Terms in Data",
+    "kind": "title"
+  },
+  {
+    "key": "page.help.text",
+    "text": "Data uses these terms on every page and in every message.",
+    "kind": "text"
+  },
+  {
+    "key": "page.help.topics",
+    "text": "Help topics",
+    "kind": "title"
+  },
+  {
+    "key": "archive.action",
+    "text": "Store in archive",
+    "kind": "button"
+  },
+  {
+    "key": "archive.confirm.title",
+    "text": "Store report in archive",
+    "kind": "title"
+  },
+  {
+    "key": "archive.confirm.final",
+    "text": "The report “{title}” will be stored in the archive “{target}”. This is final: Data cannot remove it from there.",
+    "kind": "text"
+  },
+  {
+    "key": "archive.confirm.submit",
+    "text": "Store",
+    "kind": "button"
+  },
+  {
+    "key": "archive.confirm.cancel",
+    "text": "Cancel",
+    "kind": "button"
+  },
+  {
+    "key": "archive.stored",
+    "text": "The report is stored in the archive.",
+    "kind": "message"
+  },
+  {
+    "key": "archive.no_write_right",
+    "text": "No write right in the archive. The report was not stored. Download it or ask the archive's administration for the write right.",
+    "kind": "message"
+  },
+  {
+    "key": "archive.unclear",
+    "text": "Storage unclear: the archive did not answer in time. The report may or may not be stored. Check in the archive before you store it again.",
+    "kind": "message"
+  },
+  {
+    "key": "nav.group.ask",
+    "text": "Ask",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.ask",
+    "text": "New question",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.projects",
+    "text": "My projects",
+    "kind": "nav"
+  },
+  {
+    "key": "page.ask.title",
+    "text": "New question",
+    "kind": "title"
+  },
+  {
+    "key": "page.projects.title",
+    "text": "My projects",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.steps",
+    "text": "Steps",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.step.question",
+    "text": "Question",
+    "kind": "nav"
+  },
+  {
+    "key": "dialog.step.dataset",
+    "text": "Dataset",
+    "kind": "nav"
+  },
+  {
+    "key": "dialog.step.metric",
+    "text": "Metric",
+    "kind": "nav"
+  },
+  {
+    "key": "dialog.step.preview",
+    "text": "Preview",
+    "kind": "nav"
+  },
+  {
+    "key": "dialog.step.confirm",
+    "text": "Confirmation",
+    "kind": "nav"
+  },
+  {
+    "key": "dialog.step.handover",
+    "text": "Handover",
+    "kind": "nav"
+  },
+  {
+    "key": "dialog.title.question",
+    "text": "Your question",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.title.dataset",
+    "text": "What would you like to know about?",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.title.metric",
+    "text": "Choose a metric",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.title.preview",
+    "text": "Preview",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.title.confirm",
+    "text": "Confirmation",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.title.handover",
+    "text": "Handover to Studio",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.next",
+    "text": "Next",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.back",
+    "text": "Back",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.ask.text",
+    "text": "Ask your question in your own words. Data suggests a matching metric; nothing runs before you confirm.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.ask.label",
+    "text": "Your question (optional)",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.ask.hint",
+    "text": "Without a question you choose yourself in the next step.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.question.proposal",
+    "text": "Suggestion",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.question.accept",
+    "text": "Use suggestion",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.question.manual",
+    "text": "Choose myself",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.question.choose",
+    "text": "Choose the dataset below that your question is about.",
+    "kind": "message"
+  },
+  {
+    "key": "dialog.question.unavailable",
+    "text": "Suggestion not available. Choose the dataset below that your question is about.",
+    "kind": "message"
+  },
+  {
+    "key": "dialog.dataset.label",
+    "text": "Dataset",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.dataset.search",
+    "text": "Search datasets",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.dataset.find",
+    "text": "Search",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.dataset.none",
+    "text": "No dataset matches your selection.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.metric.dimension",
+    "text": "Split by",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.metric.whole",
+    "text": "No split",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.metric.choose",
+    "text": "Choose this metric",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.metric.status.reviewed",
+    "text": "reviewed",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.metric.status.draft",
+    "text": "not reviewed",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.metric.status.outdated",
+    "text": "outdated",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.metric.note.draft",
+    "text": "Nobody has reviewed this metric yet. The numbers may change.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.metric.note.outdated",
+    "text": "This metric is marked as outdated.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.metric.none",
+    "text": "There is no metric for your selection yet. The person responsible for the dataset can create it.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.metric.request",
+    "text": "Request a metric",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.metric.requested",
+    "text": "Your request is with the person responsible for the dataset. You find the project under “My projects”.",
+    "kind": "message"
+  },
+  {
+    "key": "dialog.preview.sentence",
+    "text": "“{metric}” in the dataset “{dataset}”.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.preview.sentence_by",
+    "text": "“{metric}” by “{dimension}” in the dataset “{dataset}”.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.preview.table",
+    "text": "Preview, scrolls horizontally",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.preview.empty",
+    "text": "For this selection the connection returns no values you may see. No number is shown.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.preview.provenance",
+    "text": "Evidence: read with your rights from {object} through the integration {source}.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.preview.title",
+    "text": "Title",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.confirm.text",
+    "text": "When you confirm, Data saves your selection as an analysis. A later change becomes a new version.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.confirm.save",
+    "text": "Confirm and save",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.handover.saved",
+    "text": "The analysis “{title}” is saved (version {version}).",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.handover.build",
+    "text": "Build dashboard in Studio",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.handover.done",
+    "text": "The dashboard draft is created in Studio.",
+    "kind": "message"
+  },
+  {
+    "key": "dialog.handover.open",
+    "text": "Open draft in Studio",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.handover.function",
+    "text": "Create a dashboard draft",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.handover.unavailable",
+    "text": "Studio is not available in this installation. Your analysis stays saved.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.handover.kept",
+    "text": "You find your analysis under “My projects”.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.build_right.what",
+    "text": "You may not build dashboards in Studio.",
+    "kind": "message"
+  },
+  {
+    "key": "dialog.build_right.request",
+    "text": "Request build right",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.build_right.ask",
+    "text": "You get the build right from {contact}.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.build_right.contact",
+    "text": "the administration",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.build_right.requested",
+    "text": "Your request is with the administration. Once you have the build right, hand over the analysis again under “My projects”.",
+    "kind": "message"
+  },
+  {
+    "key": "dialog.projects.step",
+    "text": "Step reached",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.projects.state",
+    "text": "State",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.projects.changed",
+    "text": "Changed",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.projects.none",
+    "text": "You have no project yet. Start with a new question.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.state.offen",
+    "text": "In progress",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.state.wartet_auf_kennzahl",
+    "text": "Waiting for a metric",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.state.entwurf_in_studio",
+    "text": "Draft in Studio",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.state.wartet_auf_pruefung",
+    "text": "Waiting for review",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.state.geteilt",
+    "text": "Shared",
+    "kind": "text"
+  }
+]

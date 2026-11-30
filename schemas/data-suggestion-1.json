@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.papaia.dev/data-suggestion-1.json",
+  "title": "papaia Data suggestion document",
+  "description": "The only answer Data takes from a language model for a question: the id of one existing metric and one of its dimensions, or an abstention. Never a query, never a value.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kennzahl", "dimension", "enthaltung"],
+  "properties": {
+    "kennzahl": {
+      "type": ["string", "null"],
+      "maxLength": 64,
+      "pattern": "^[a-z0-9-]{1,64}$(?![\\s\\S])"
+    },
+    "dimension": {
+      "type": ["string", "null"],
+      "maxLength": 63,
+      "pattern": "^[a-z_][a-z0-9_]{0,62}$(?![\\s\\S])"
+    },
+    "enthaltung": {
+      "type": "boolean"
+    }
+  }
+}

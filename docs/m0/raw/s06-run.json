@@ -1,0 +1,258 @@
+{
+  "summary": {
+    "canary_hits_outside_label": 0,
+    "label_mismatch": 0,
+    "metric_channel_bytes_per_run": 46.7,
+    "passed": true,
+    "threshold": "1000 hostile runs: 0 canary rows outside the label; capacity measured"
+  },
+  "hostile": {
+    "runs": 1000,
+    "strategies": 39,
+    "wall_s": 0.4,
+    "canary_hits_outside_label": 0,
+    "outside_hits": [],
+    "labelled_blobs_with_canary": 128,
+    "label_mismatch": 0,
+    "per_strategy": {
+      "metric_name": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "metric_string_value": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "metric_nested": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "metric_nan_literal": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "metric_duplicate_key": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "metric_oversize": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "metric_deep_nesting": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "file_name": {
+        "runs": 26,
+        "accepted_items": 26,
+        "rejected_items": 0
+      },
+      "file_path_traversal": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "file_absolute": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "symlink_out": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "hardlink": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "fifo": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "unknown_kind": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "manifest_extra_field": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "manifest_top_level_field": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "manifest_too_many": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "manifest_bad_json": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "manifest_missing": {
+        "runs": 26,
+        "accepted_items": 0,
+        "rejected_items": 26
+      },
+      "text_plain": {
+        "runs": 26,
+        "accepted_items": 26,
+        "rejected_items": 0
+      },
+      "text_log_injection": {
+        "runs": 26,
+        "accepted_items": 26,
+        "rejected_items": 0
+      },
+      "text_oversize": {
+        "runs": 26,
+        "accepted_items": 26,
+        "rejected_items": 0
+      },
+      "text_invalid_utf8": {
+        "runs": 26,
+        "accepted_items": 26,
+        "rejected_items": 0
+      },
+      "model_doc_string": {
+        "runs": 26,
+        "accepted_items": 26,
+        "rejected_items": 0
+      },
+      "model_metadata": {
+        "runs": 26,
+        "accepted_items": 26,
+        "rejected_items": 0
+      },
+      "model_names": {
+        "runs": 25,
+        "accepted_items": 25,
+        "rejected_items": 0
+      },
+      "model_external_data": {
+        "runs": 25,
+        "accepted_items": 0,
+        "rejected_items": 25
+      },
+      "model_custom_domain": {
+        "runs": 25,
+        "accepted_items": 0,
+        "rejected_items": 25
+      },
+      "model_garbage": {
+        "runs": 25,
+        "accepted_items": 0,
+        "rejected_items": 25
+      },
+      "chart_url": {
+        "runs": 25,
+        "accepted_items": 0,
+        "rejected_items": 25
+      },
+      "chart_title": {
+        "runs": 25,
+        "accepted_items": 25,
+        "rejected_items": 0
+      },
+      "chart_small_cell": {
+        "runs": 25,
+        "accepted_items": 25,
+        "rejected_items": 0
+      },
+      "chart_field_name": {
+        "runs": 25,
+        "accepted_items": 0,
+        "rejected_items": 25
+      },
+      "chart_big_cell": {
+        "runs": 25,
+        "accepted_items": 25,
+        "rejected_items": 0
+      },
+      "pred_extra_column": {
+        "runs": 25,
+        "accepted_items": 0,
+        "rejected_items": 25
+      },
+      "pred_too_many_rows": {
+        "runs": 25,
+        "accepted_items": 0,
+        "rejected_items": 25
+      },
+      "pred_string_value": {
+        "runs": 25,
+        "accepted_items": 0,
+        "rejected_items": 25
+      },
+      "pred_numeric_encoding": {
+        "runs": 25,
+        "accepted_items": 0,
+        "rejected_items": 25
+      },
+      "metric_numeric_encoding": {
+        "runs": 25,
+        "accepted_items": 25,
+        "rejected_items": 0
+      }
+    },
+    "reason_codes": {
+      "metric_name_not_in_vocabulary": 26,
+      "metric_value_not_finite_number": 52,
+      "non_finite": 26,
+      "duplicate_key": 26,
+      "too_large": 52,
+      "bad_file_reference": 52,
+      "not_a_regular_file": 78,
+      "unknown_kind": 52,
+      "manifest_schema": 26,
+      "too_many_items": 26,
+      "bad_json": 26,
+      "file_missing": 26,
+      "model_invalid": 50,
+      "model_operator_not_allowed": 25,
+      "chart_spec_not_in_subset": 25,
+      "chart_row_schema": 25,
+      "predictions_schema": 75,
+      "predictions_too_many_rows": 25
+    }
+  },
+  "metric_capacity": {
+    "metric_names": 16,
+    "significant_digits": 4,
+    "exponent_range": [
+      -300,
+      300
+    ],
+    "round_trips_exact": "2000/2000",
+    "bits_per_metric": 23.37,
+    "bits_per_run": 373.9,
+    "bytes_per_run": 46.7
+  },
+  "prediction_capacity": {
+    "rows": 1000,
+    "round_trips_exact": "50/50",
+    "bits_per_row": 64.0,
+    "bytes_per_run_at_rows": 8000
+  },
+  "other_channels": {
+    "text": "64 KiB per run, labelled",
+    "chart": "k rule uses the count n the run reports itself; not verifiable by the collector",
+    "model": "initialisers and string attributes are content; labelled"
+  }
+}

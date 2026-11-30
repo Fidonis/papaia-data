@@ -1,0 +1,20 @@
+{% import "pk/components.html" as pk with context %}
+{% import "data/macros.html" as data with context %}
+{% if datasets %}
+{% call data.form(dataset_action) %}
+<fieldset class="pk-field" role="radiogroup" aria-required="true">
+<legend>{{ t['dialog.dataset.label'] }} {{ pk_ui.fixed(pk_lang, "patterns", "required") }}</legend>
+{% for dataset in datasets %}
+{% set field = "dataset-" ~ dataset.id %}
+<label for="{{ field }}"><input type="radio" id="{{ field }}" name="dataset" value="{{ dataset.id }}" required{% if dataset.id == chosen %} checked{% endif %}{% if dataset.content.description %} aria-describedby="{{ field }}-hint"{% endif %}> {{ dataset.content.title }}</label>
+{% if dataset.content.description %}<p id="{{ field }}-hint">{{ dataset.content.description }}</p>{% endif %}
+{% endfor %}
+</fieldset>
+<div class="pk-form-actions">
+{{ pk.button(t['dialog.next'], variant="primary", type="submit") }}
+{% if back %}{{ pk.button(t['dialog.back'], href=back) }}{% endif %}
+</div>
+{% endcall %}
+{% else %}
+{{ pk.empty(t['dialog.dataset.none']) }}
+{% endif %}

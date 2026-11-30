@@ -1,0 +1,7 @@
+D1118 08:22:55.445387       1 subprocess.go:314] [ 248: 248] PR_SET_SYSCALL_USER_DISPATCH isn't supported. User syscalls will be trapped by seccomp.
+D1118 08:22:55.445518       1 subprocess.go:314] [ 249: 249] PR_SET_SYSCALL_USER_DISPATCH isn't supported. User syscalls will be trapped by seccomp.
+D1118 08:22:55.445660       1 subprocess.go:314] [ 250: 250] PR_SET_SYSCALL_USER_DISPATCH isn't supported. User syscalls will be trapped by seccomp.
+D1118 08:22:55.445788       1 subprocess.go:314] [ 251: 251] PR_SET_SYSCALL_USER_DISPATCH isn't supported. User syscalls will be trapped by seccomp.
+panic: Unknown syscall 220 error: createSysmsgThread: failed to get clone
+
+goroutine 195 gp=0x20259c746960 m=12 mp=0x20259c700808 [running]:

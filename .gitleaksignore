@@ -1,0 +1,10 @@
+# Findings of the secret scan that are test data, not secrets (gitleaks
+# fingerprints path:rule:line, valid for the history scan and the tree scan).
+# tests/contract/vectors/data-handover-1.json: the example idempotency key (a UUID)
+# of the synthetic data-handover v1 contract vectors.
+tests/contract/vectors/data-handover-1.json:generic-api-key:6
+# apps/data/tests/test_definitions_store.py and test_handover_contract.py: example
+# idempotency keys (UUIDs) of the handover tests.
+apps/data/tests/test_definitions_store.py:generic-api-key:307
+apps/data/tests/test_definitions_store.py:generic-api-key:328
+apps/data/tests/test_handover_contract.py:generic-api-key:33

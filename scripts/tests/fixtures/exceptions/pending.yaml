@@ -1,0 +1,18 @@
+# Seeded exception file of the release check (scripts/tests/test_release_check.py).
+vulnerabilities:
+  - id: CVE-2026-990010
+    image: "docker.io/library/postgres:16.16@sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    package: libseeded-signed1
+    statement: >-
+      Seeded entry: Debian ships the fix, the upstream image is not rebuilt yet.
+    added: 2026-11-25
+    expires: 2026-12-09
+    countersignature: "signed 2026-11-25"
+  - id: CVE-2026-990011
+    image: "docker.io/library/postgres:16.16@sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    package: libseeded-pending1
+    statement: >-
+      Seeded entry: Debian ships the fix, the upstream image is not rebuilt yet.
+    added: 2026-11-25
+    expires: 2026-12-09
+    countersignature: pending

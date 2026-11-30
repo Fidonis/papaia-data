@@ -1,0 +1,38 @@
+{% import "pk/components.html" as pk with context %}
+{% import "data/macros.html" as data with context %}
+{% include "data/dialog-steps.html" %}
+<p>{{ t['dialog.handover.saved'].format(title=project.title, version=project.analysis_version) }}</p>
+{% if failure %}
+{{ failure }}
+{% if not build_right %}<p>{{ t['dialog.handover.kept'] }}</p>{% endif %}
+{% endif %}
+{% if draft %}
+{{ pk.alert(t['dialog.handover.done'], tone="success") }}
+<div class="pk-form-actions">
+{{ pk.button(t['dialog.handover.open'], variant="primary", href=draft) }}
+</div>
+{% elif requested %}
+{{ pk.alert(t['dialog.build_right.requested'], tone="info") }}
+{% elif build_right %}
+{{ build_right }}
+<p>{{ t['dialog.handover.kept'] }}</p>
+{% elif offered %}
+{#- Pattern 4: before anything is written into Studio the page names integration,
+    function and object; the dialog is drawn in the page, so it works without script. -#}
+<section class="pk-dialog" aria-labelledby="handover-title" aria-describedby="handover-details">
+<h2 id="handover-title">{{ pk_ui.fixed(pk_lang, "patterns", "confirm_title", integration=studio) }}</h2>
+<dl id="handover-details" class="pk-confirm">
+<dt>{{ pk_ui.fixed(pk_lang, "patterns", "confirm_integration") }}</dt><dd data-pk-confirm="integration">{{ studio }}</dd>
+<dt>{{ pk_ui.fixed(pk_lang, "patterns", "confirm_function") }}</dt><dd data-pk-confirm="function">{{ t['dialog.handover.function'] }}</dd>
+<dt>{{ pk_ui.fixed(pk_lang, "patterns", "confirm_object") }}</dt><dd data-pk-confirm="object">{{ project.title }}</dd>
+</dl>
+{% call data.form(action) %}
+<div class="pk-dialog-actions">
+{{ pk.button(t['dialog.handover.build'], variant="primary", type="submit") }}
+{{ pk.button(t['dialog.back'], href=back) }}
+</div>
+{% endcall %}
+</section>
+{% else %}
+<p>{{ t['dialog.handover.unavailable'] }}</p>
+{% endif %}

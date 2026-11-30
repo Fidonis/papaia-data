@@ -1,0 +1,41 @@
+# The service `data`: REST, tool server surface and the server-rendered
+# interface of the module in one image (deploy/images/data/Containerfile).
+# Member of the uv workspace of the repository root; uv.lock pins every
+# dependency with its hash.
+
+[project]
+name = "papaia-data"
+version = "0.1.0"
+description = "papaia Data service"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+    # PostgreSQL driver of the definitions store (data-db).
+    "asyncpg==0.32.0",
+    "fastapi==0.165.0",
+    "uvicorn==0.54.0",
+    "httpx2==2.16.2",
+    # Arguments of a source call are checked against the input schema the
+    # catalog declares for the tool (also a dependency of papaia-kit).
+    "jsonschema==4.26.0",
+    # Each embedded schema is compiled with an empty registry of its own, so
+    # no reference outside the schema is ever fetched (kit exposes.md).
+    "referencing==0.37.0",
+    # Templates of the interface pages; the kit's shell is rendered with the
+    # same engine (papaia_kit.ui).
+    "jinja2==3.1.6",
+    "markupsafe==3.0.4",
+    # SQL of a source is built as a syntax tree and rendered in the T-SQL
+    # dialect, never by joining strings, and the query guard parses every
+    # finished statement again and checks its tree against a positive list
+    # (d&a 1.6). Pure Python wheel.
+    "sqlglot==30.33.0",
+    # Shared contract of the platform: the token exchange client (the only
+    # builder of exchange requests), JWKS key sets and the error envelope.
+    # Vendored wheel, bound as a path source in the root pyproject.toml.
+    "papaia-kit==0.1.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.28,<0.12"]
+build-backend = "uv_build"

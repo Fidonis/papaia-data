@@ -1,0 +1,40 @@
+{"case": "clean_0", "leak": null, "found": {}, "train_rows": 2294}
+{"case": "spread_0", "leak": null, "found": {}, "train_rows": 2261}
+{"case": "F3_0", "leak": "customer_late_rate", "found": {"customer_late_rate": 1.0}, "train_rows": 2253}
+{"case": "F3spread_0", "leak": "customer_late_rate", "found": {"customer_late_rate": 0.938}, "train_rows": 2240}
+{"case": "clean_1", "leak": null, "found": {}, "train_rows": 2287}
+{"case": "spread_1", "leak": null, "found": {}, "train_rows": 2234}
+{"case": "F3_1", "leak": "customer_late_rate", "found": {"customer_late_rate": 1.0}, "train_rows": 2247}
+{"case": "F3spread_1", "leak": "customer_late_rate", "found": {"customer_late_rate": 0.933}, "train_rows": 2195}
+{"case": "clean_2", "leak": null, "found": {}, "train_rows": 2324}
+{"case": "spread_2", "leak": null, "found": {}, "train_rows": 2308}
+{"case": "F3_2", "leak": "customer_late_rate", "found": {"customer_late_rate": 1.0}, "train_rows": 2266}
+{"case": "F3spread_2", "leak": "customer_late_rate", "found": {"customer_late_rate": 0.943}, "train_rows": 2212}
+{"case": "clean_3", "leak": null, "found": {}, "train_rows": 2315}
+{"case": "spread_3", "leak": null, "found": {}, "train_rows": 2244}
+{"case": "F3_3", "leak": "customer_late_rate", "found": {"customer_late_rate": 1.0}, "train_rows": 2302}
+{"case": "F3spread_3", "leak": "customer_late_rate", "found": {"customer_late_rate": 0.93}, "train_rows": 2233}
+{"case": "clean_4", "leak": null, "found": {}, "train_rows": 2245}
+{"case": "spread_4", "leak": null, "found": {}, "train_rows": 2260}
+{"case": "F3_4", "leak": "customer_late_rate", "found": {"customer_late_rate": 1.0}, "train_rows": 2240}
+{"case": "F3spread_4", "leak": "customer_late_rate", "found": {"customer_late_rate": 0.935}, "train_rows": 2327}
+{"case": "clean_5", "leak": null, "found": {}, "train_rows": 2341}
+{"case": "spread_5", "leak": null, "found": {}, "train_rows": 2270}
+{"case": "F3_5", "leak": "customer_late_rate", "found": {"customer_late_rate": 1.0}, "train_rows": 2300}
+{"case": "F3spread_5", "leak": "customer_late_rate", "found": {"customer_late_rate": 0.939}, "train_rows": 2286}
+{"case": "clean_6", "leak": null, "found": {}, "train_rows": 2245}
+{"case": "spread_6", "leak": null, "found": {}, "train_rows": 2283}
+{"case": "F3_6", "leak": "customer_late_rate", "found": {"customer_late_rate": 1.0}, "train_rows": 2270}
+{"case": "F3spread_6", "leak": "customer_late_rate", "found": {"customer_late_rate": 0.938}, "train_rows": 2284}
+{"case": "clean_7", "leak": null, "found": {}, "train_rows": 2260}
+{"case": "spread_7", "leak": null, "found": {}, "train_rows": 2230}
+{"case": "F3_7", "leak": "customer_late_rate", "found": {"customer_late_rate": 1.0}, "train_rows": 2274}
+{"case": "F3spread_7", "leak": "customer_late_rate", "found": {"customer_late_rate": 0.943}, "train_rows": 2293}
+{"case": "clean_8", "leak": null, "found": {}, "train_rows": 2275}
+{"case": "spread_8", "leak": null, "found": {}, "train_rows": 2291}
+{"case": "F3_8", "leak": "customer_late_rate", "found": {"customer_late_rate": 1.0}, "train_rows": 2271}
+{"case": "F3spread_8", "leak": "customer_late_rate", "found": {"customer_late_rate": 0.928}, "train_rows": 2251}
+{"case": "clean_9", "leak": null, "found": {}, "train_rows": 2273}
+{"case": "spread_9", "leak": null, "found": {}, "train_rows": 2288}
+{"case": "F3_9", "leak": "customer_late_rate", "found": {"customer_late_rate": 1.0}, "train_rows": 2279}
+{"case": "F3spread_9", "leak": "customer_late_rate", "found": {"customer_late_rate": 0.938}, "train_rows": 2306}

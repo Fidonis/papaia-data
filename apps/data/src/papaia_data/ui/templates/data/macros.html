@@ -1,0 +1,31 @@
+{#- Data's own compositions of kit components. Import with context:
+    {% import "data/macros.html" as data with context %}; the context holds pk_lang. -#}
+{%- import "pk/components.html" as pk with context -%}
+
+{#- The head of a section with a count of what it lists: the kit's section head; the
+    count is a plain number, since the kit's count names open items only. -#}
+{%- macro section_head(title, id, count) -%}
+{%- set raw, shown = pk_ui.number(pk_lang, pk_ui.count("count", count), none) -%}
+<div class="pk-section-head">
+<h2 id="{{ pk_ui.ident('section id', id) }}">{{ pk_ui.text("section title", title) }}</h2>
+<span class="pk-section-count"><data value="{{ raw }}">{{ shown }}</data></span>
+</div>
+{%- endmacro -%}
+
+{#- The review state of a metric version as a kit badge (d&a 1.4). -#}
+{%- macro review_badge(status, text) -%}
+{%- set tones = {"reviewed": ("success", "circle-check"), "draft": ("warning", "warning"), "outdated": ("neutral", "clock")} -%}
+{%- set tone, symbol = tones[status] -%}
+{{ pk.badge(text, tone=tone, symbol=symbol) }}
+{%- endmacro -%}
+
+{#- The kit's form (pattern 2) with the CSRF field of a session; a request with a bearer
+    token has no session and gets the form without it (the token is not checked then). -#}
+{%- macro form(action, method="post", role=none) -%}
+<form class="pk-form" method="{{ pk_ui.choice('method', method, ['post', 'get']) }}" action="{{ pk_ui.href('action', action) }}"{% if role %} role="{{ pk_ui.choice('role', role, ['search']) }}"{% endif %}>
+{%- if method == "post" and pk_csrf %}
+<input type="hidden" name="pk_csrf" value="{{ pk_ui.csrf(pk_csrf) }}">
+{%- endif %}
+{{ caller() }}
+</form>
+{%- endmacro -%}

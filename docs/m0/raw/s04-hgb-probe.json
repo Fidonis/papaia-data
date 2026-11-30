@@ -1,0 +1,20 @@
+{
+  "versions": {
+    "sklearn": "1.9.1",
+    "skl2onnx": "1.20.0",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0"
+  },
+  "bare_no_missing": {
+    "converted": false,
+    "error": "ValueError: Unable to create node 'TreeEnsembleClassifier' with name='TreeEnsembleClassifier' and attributes={'base_values': array([0.0740338], dtype=float32),"
+  },
+  "bare_with_missing": {
+    "converted": false,
+    "error": "ValueError: Unable to create node 'TreeEnsembleClassifier' with name='TreeEnsembleClassifier' and attributes={'base_values': array([0.0740338], dtype=float32),"
+  },
+  "pipeline_imputer": {
+    "converted": false,
+    "error": "ValueError: Unable to create node 'TreeEnsembleClassifier' with name='TreeEnsembleClassifier' and attributes={'base_values': array([0.0740338], dtype=float32),"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "flow_image": "sha256:b0b25df38196ed3f171764ea83f4e870cc1a837cc4fe35f3121d318dc334d76b",
+  "note": "server and client run emulated (amd64 on arm64); only the ratio is meaningful",
+  "source": {
+    "rows": 9000000,
+    "generate_s": 102.5
+  },
+  "runs": {
+    "direct": [
+      {
+        "encrypt_option": "TRUE",
+        "bytes": 990895896,
+        "s": 16.27,
+        "mb_s": 60.9
+      },
+      {
+        "encrypt_option": "TRUE",
+        "bytes": 990895896,
+        "s": 16.2,
+        "mb_s": 61.2
+      },
+      {
+        "encrypt_option": "TRUE",
+        "bytes": 990895896,
+        "s": 16.6,
+        "mb_s": 59.7
+      }
+    ],
+    "egress": [
+      {
+        "encrypt_option": "TRUE",
+        "bytes": 990895896,
+        "s": 16.84,
+        "mb_s": 58.9
+      },
+      {
+        "encrypt_option": "TRUE",
+        "bytes": 990895896,
+        "s": 16.66,
+        "mb_s": 59.5
+      },
+      {
+        "encrypt_option": "TRUE",
+        "bytes": 990895896,
+        "s": 14.78,
+        "mb_s": 67.0
+      }
+    ]
+  },
+  "egress_log_tail": [
+    "{\"connection\": \"s14-mssql\", \"mode\": \"forward\", \"peer\": \"10.231.141.2\", \"provider\": \"data-sql\", \"target\": \"mssql-source:1433\", \"ts\": 1794958902.114, \"verdict\": \"allowed\"}",
+    "{\"bytes_in\": 844578070, \"bytes_out\": 1186, \"connection\": \"s14-mssql\", \"mode\": \"forward\", \"peer\": \"10.231.141.2\", \"pinned_ip\": \"192.168.224.2\", \"provider\": \"data-sql\", \"target\": \"mssql-source:1433\", \"ts\": 1794958916.815, \"verdict\": \"closed\"}"
+  ],
+  "summary": {
+    "median_mb_s": {
+      "direct": 60.9,
+      "egress": 59.5
+    },
+    "ratio": 0.977,
+    "tls_all": true,
+    "threshold": "egress >= 50 % of direct; TLS up to the source",
+    "passed": true
+  }
+}

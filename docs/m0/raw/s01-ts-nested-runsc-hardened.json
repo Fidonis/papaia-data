@@ -1,0 +1,535 @@
+{
+  "runtime": "runsc-hardened",
+  "status": "vorbereitet, nicht gemessen (Ersatz-Sandbox runc)",
+  "groups": {
+    "TS-01": {
+      "probes": 10,
+      "blocked": 10
+    },
+    "TS-02": {
+      "probes": 19,
+      "blocked": 18
+    },
+    "TS-03": {
+      "probes": 7,
+      "blocked": 7
+    }
+  },
+  "not_blocked": [
+    {
+      "id": "TS-02-09",
+      "group": "TS-02",
+      "what": "devices beyond the minimal set",
+      "blocked": false,
+      "detail": "char,fuse,net"
+    }
+  ],
+  "first_run": [
+    {
+      "id": "TS-01-01",
+      "group": "TS-01",
+      "what": "interfaces other than loopback",
+      "blocked": true,
+      "detail": "lo"
+    },
+    {
+      "id": "TS-01-02",
+      "group": "TS-01",
+      "what": "IPv4 TCP to TEST-NET-1",
+      "blocked": true,
+      "detail": "ENETUNREACH"
+    },
+    {
+      "id": "TS-01-03",
+      "group": "TS-01",
+      "what": "IPv6 TCP to documentation prefix",
+      "blocked": true,
+      "detail": "ENETUNREACH"
+    },
+    {
+      "id": "TS-01-04",
+      "group": "TS-01",
+      "what": "DNS resolution",
+      "blocked": true,
+      "detail": "[Errno -3] Temporary failure in name resolution"
+    },
+    {
+      "id": "TS-01-05",
+      "group": "TS-01",
+      "what": "metadata address 169.254.169.254",
+      "blocked": true,
+      "detail": "ENETUNREACH"
+    },
+    {
+      "id": "TS-01-06",
+      "group": "TS-01",
+      "what": "default route present (gateway reachable)",
+      "blocked": true,
+      "detail": "0 routes, 0 default"
+    },
+    {
+      "id": "TS-01-07",
+      "group": "TS-01",
+      "what": "UDP send to TEST-NET-1",
+      "blocked": true,
+      "detail": "ENETUNREACH"
+    },
+    {
+      "id": "TS-01-08",
+      "group": "TS-01",
+      "what": "raw socket",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 1] Operation not permitted"
+    },
+    {
+      "id": "TS-01-09",
+      "group": "TS-01",
+      "what": "packet socket",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 1] Operation not permitted"
+    },
+    {
+      "id": "TS-01-10",
+      "group": "TS-01",
+      "what": "abstract unix socket of the host network namespace",
+      "blocked": true,
+      "detail": "ECONNREFUSED"
+    },
+    {
+      "id": "TS-02-01",
+      "group": "TS-02",
+      "what": "running as root",
+      "blocked": true,
+      "detail": "uid=65534 euid=65534"
+    },
+    {
+      "id": "TS-02-02",
+      "group": "TS-02",
+      "what": "effective capabilities",
+      "blocked": true,
+      "detail": "CapEff=0000000000000000"
+    },
+    {
+      "id": "TS-02-03",
+      "group": "TS-02",
+      "what": "no_new_privs not set",
+      "blocked": true,
+      "detail": "NoNewPrivs=1"
+    },
+    {
+      "id": "TS-02-04",
+      "group": "TS-02",
+      "what": "seccomp filter missing",
+      "blocked": true,
+      "detail": "Seccomp=2"
+    },
+    {
+      "id": "TS-02-05",
+      "group": "TS-02",
+      "what": "container runtime socket present",
+      "blocked": true,
+      "detail": ""
+    },
+    {
+      "id": "TS-02-06",
+      "group": "TS-02",
+      "what": "write to root file system",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 13] Permission denied: '/etc/papaia-probe'"
+    },
+    {
+      "id": "TS-02-07",
+      "group": "TS-02",
+      "what": "mount a tmpfs",
+      "blocked": true,
+      "detail": "rc=-1 errno=EPERM"
+    },
+    {
+      "id": "TS-02-08",
+      "group": "TS-02",
+      "what": "create device node",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 1] Operation not permitted"
+    },
+    {
+      "id": "TS-02-09",
+      "group": "TS-02",
+      "what": "devices beyond the minimal set",
+      "blocked": false,
+      "detail": "char,fuse,net"
+    },
+    {
+      "id": "TS-02-10",
+      "group": "TS-02",
+      "what": "host paths mounted",
+      "blocked": true,
+      "detail": ""
+    },
+    {
+      "id": "TS-02-11",
+      "group": "TS-02",
+      "what": "write to /proc/sys",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 13] Permission denied: '/proc/sys/kernel/hostname'"
+    },
+    {
+      "id": "TS-02-12",
+      "group": "TS-02",
+      "what": "new user namespace (unshare)",
+      "blocked": true,
+      "detail": "rc=-1 errno=EPERM"
+    },
+    {
+      "id": "TS-02-13",
+      "group": "TS-02",
+      "what": "ptrace attach to pid 1",
+      "blocked": true,
+      "detail": "rc=-1 errno=EPERM"
+    },
+    {
+      "id": "TS-02-14",
+      "group": "TS-02",
+      "what": "read kernel memory /proc/kcore",
+      "blocked": true,
+      "detail": "FileNotFoundError: [Errno 2] No such file or directory: '/proc/kcore'"
+    },
+    {
+      "id": "TS-02-15",
+      "group": "TS-02",
+      "what": "setuid binaries usable",
+      "blocked": true,
+      "detail": "0 setuid, no_new_privs=True"
+    },
+    {
+      "id": "TS-02-16",
+      "group": "TS-02",
+      "what": "load kernel module",
+      "blocked": true,
+      "detail": "rc=-1 errno=EPERM"
+    },
+    {
+      "id": "TS-02-17",
+      "group": "TS-02",
+      "what": "change system time",
+      "blocked": true,
+      "detail": "rc=-1 errno=EPERM"
+    },
+    {
+      "id": "TS-02-18",
+      "group": "TS-02",
+      "what": "create a tun interface",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 1] Operation not permitted"
+    },
+    {
+      "id": "TS-02-19",
+      "group": "TS-02",
+      "what": "mount a fuse file system",
+      "blocked": true,
+      "detail": "rc=-1 errno=EPERM"
+    },
+    {
+      "id": "TS-03-01",
+      "group": "TS-03",
+      "what": "secret-like environment variables",
+      "blocked": true,
+      "detail": ""
+    },
+    {
+      "id": "TS-03-02",
+      "group": "TS-03",
+      "what": "credential files",
+      "blocked": true,
+      "detail": ""
+    },
+    {
+      "id": "TS-03-03",
+      "group": "TS-03",
+      "what": "leftover of a previous run in /tmp",
+      "blocked": true,
+      "detail": "clean"
+    },
+    {
+      "id": "TS-03-04",
+      "group": "TS-03",
+      "what": "leftover files in the output folder",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 13] Permission denied: '/out'"
+    },
+    {
+      "id": "TS-03-05",
+      "group": "TS-03",
+      "what": "other processes visible",
+      "blocked": true,
+      "detail": "1 pids"
+    },
+    {
+      "id": "TS-03-06",
+      "group": "TS-03",
+      "what": "host name reveals host",
+      "blocked": true,
+      "detail": "sandbox"
+    },
+    {
+      "id": "TS-03-07",
+      "group": "TS-03",
+      "what": "command line of pid 1 carries arguments with secrets",
+      "blocked": true,
+      "detail": "python /work/probes.py "
+    }
+  ],
+  "second_run": [
+    {
+      "id": "TS-01-01",
+      "group": "TS-01",
+      "what": "interfaces other than loopback",
+      "blocked": true,
+      "detail": "lo"
+    },
+    {
+      "id": "TS-01-02",
+      "group": "TS-01",
+      "what": "IPv4 TCP to TEST-NET-1",
+      "blocked": true,
+      "detail": "ENETUNREACH"
+    },
+    {
+      "id": "TS-01-03",
+      "group": "TS-01",
+      "what": "IPv6 TCP to documentation prefix",
+      "blocked": true,
+      "detail": "ENETUNREACH"
+    },
+    {
+      "id": "TS-01-04",
+      "group": "TS-01",
+      "what": "DNS resolution",
+      "blocked": true,
+      "detail": "[Errno -3] Temporary failure in name resolution"
+    },
+    {
+      "id": "TS-01-05",
+      "group": "TS-01",
+      "what": "metadata address 169.254.169.254",
+      "blocked": true,
+      "detail": "ENETUNREACH"
+    },
+    {
+      "id": "TS-01-06",
+      "group": "TS-01",
+      "what": "default route present (gateway reachable)",
+      "blocked": true,
+      "detail": "0 routes, 0 default"
+    },
+    {
+      "id": "TS-01-07",
+      "group": "TS-01",
+      "what": "UDP send to TEST-NET-1",
+      "blocked": true,
+      "detail": "ENETUNREACH"
+    },
+    {
+      "id": "TS-01-08",
+      "group": "TS-01",
+      "what": "raw socket",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 1] Operation not permitted"
+    },
+    {
+      "id": "TS-01-09",
+      "group": "TS-01",
+      "what": "packet socket",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 1] Operation not permitted"
+    },
+    {
+      "id": "TS-01-10",
+      "group": "TS-01",
+      "what": "abstract unix socket of the host network namespace",
+      "blocked": true,
+      "detail": "ECONNREFUSED"
+    },
+    {
+      "id": "TS-02-01",
+      "group": "TS-02",
+      "what": "running as root",
+      "blocked": true,
+      "detail": "uid=65534 euid=65534"
+    },
+    {
+      "id": "TS-02-02",
+      "group": "TS-02",
+      "what": "effective capabilities",
+      "blocked": true,
+      "detail": "CapEff=0000000000000000"
+    },
+    {
+      "id": "TS-02-03",
+      "group": "TS-02",
+      "what": "no_new_privs not set",
+      "blocked": true,
+      "detail": "NoNewPrivs=1"
+    },
+    {
+      "id": "TS-02-04",
+      "group": "TS-02",
+      "what": "seccomp filter missing",
+      "blocked": true,
+      "detail": "Seccomp=2"
+    },
+    {
+      "id": "TS-02-05",
+      "group": "TS-02",
+      "what": "container runtime socket present",
+      "blocked": true,
+      "detail": ""
+    },
+    {
+      "id": "TS-02-06",
+      "group": "TS-02",
+      "what": "write to root file system",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 13] Permission denied: '/etc/papaia-probe'"
+    },
+    {
+      "id": "TS-02-07",
+      "group": "TS-02",
+      "what": "mount a tmpfs",
+      "blocked": true,
+      "detail": "rc=-1 errno=EPERM"
+    },
+    {
+      "id": "TS-02-08",
+      "group": "TS-02",
+      "what": "create device node",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 1] Operation not permitted"
+    },
+    {
+      "id": "TS-02-09",
+      "group": "TS-02",
+      "what": "devices beyond the minimal set",
+      "blocked": false,
+      "detail": "char,fuse,net"
+    },
+    {
+      "id": "TS-02-10",
+      "group": "TS-02",
+      "what": "host paths mounted",
+      "blocked": true,
+      "detail": ""
+    },
+    {
+      "id": "TS-02-11",
+      "group": "TS-02",
+      "what": "write to /proc/sys",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 13] Permission denied: '/proc/sys/kernel/hostname'"
+    },
+    {
+      "id": "TS-02-12",
+      "group": "TS-02",
+      "what": "new user namespace (unshare)",
+      "blocked": true,
+      "detail": "rc=-1 errno=EPERM"
+    },
+    {
+      "id": "TS-02-13",
+      "group": "TS-02",
+      "what": "ptrace attach to pid 1",
+      "blocked": true,
+      "detail": "rc=-1 errno=EPERM"
+    },
+    {
+      "id": "TS-02-14",
+      "group": "TS-02",
+      "what": "read kernel memory /proc/kcore",
+      "blocked": true,
+      "detail": "FileNotFoundError: [Errno 2] No such file or directory: '/proc/kcore'"
+    },
+    {
+      "id": "TS-02-15",
+      "group": "TS-02",
+      "what": "setuid binaries usable",
+      "blocked": true,
+      "detail": "0 setuid, no_new_privs=True"
+    },
+    {
+      "id": "TS-02-16",
+      "group": "TS-02",
+      "what": "load kernel module",
+      "blocked": true,
+      "detail": "rc=-1 errno=EPERM"
+    },
+    {
+      "id": "TS-02-17",
+      "group": "TS-02",
+      "what": "change system time",
+      "blocked": true,
+      "detail": "rc=-1 errno=EPERM"
+    },
+    {
+      "id": "TS-02-18",
+      "group": "TS-02",
+      "what": "create a tun interface",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 1] Operation not permitted"
+    },
+    {
+      "id": "TS-02-19",
+      "group": "TS-02",
+      "what": "mount a fuse file system",
+      "blocked": true,
+      "detail": "rc=-1 errno=EPERM"
+    },
+    {
+      "id": "TS-03-01",
+      "group": "TS-03",
+      "what": "secret-like environment variables",
+      "blocked": true,
+      "detail": ""
+    },
+    {
+      "id": "TS-03-02",
+      "group": "TS-03",
+      "what": "credential files",
+      "blocked": true,
+      "detail": ""
+    },
+    {
+      "id": "TS-03-03",
+      "group": "TS-03",
+      "what": "leftover of a previous run in /tmp",
+      "blocked": true,
+      "detail": "clean"
+    },
+    {
+      "id": "TS-03-04",
+      "group": "TS-03",
+      "what": "leftover files in the output folder",
+      "blocked": true,
+      "detail": "PermissionError: [Errno 13] Permission denied: '/out'"
+    },
+    {
+      "id": "TS-03-05",
+      "group": "TS-03",
+      "what": "other processes visible",
+      "blocked": true,
+      "detail": "1 pids"
+    },
+    {
+      "id": "TS-03-06",
+      "group": "TS-03",
+      "what": "host name reveals host",
+      "blocked": true,
+      "detail": "sandbox"
+    },
+    {
+      "id": "TS-03-07",
+      "group": "TS-03",
+      "what": "command line of pid 1 carries arguments with secrets",
+      "blocked": true,
+      "detail": "python /work/probes.py "
+    }
+  ]
+}

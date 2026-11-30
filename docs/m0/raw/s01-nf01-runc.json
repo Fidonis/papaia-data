@@ -1,0 +1,9 @@
+{
+  "runtime": "runc",
+  "starts": 500,
+  "p50_s": 0.308,
+  "p95_s": 0.421,
+  "max_s": 0.518,
+  "threshold_p95_s": 5.0,
+  "status": "Vergleichswert runc, nicht die Sandbox"
+}

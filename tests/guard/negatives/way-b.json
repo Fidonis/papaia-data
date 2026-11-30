@@ -1,0 +1,1443 @@
+[
+  {
+    "id": "B001",
+    "group": "unknown_field",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "sql": "SELECT 1"
+    }
+  },
+  {
+    "id": "B002",
+    "group": "unknown_field",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "Order_By": []
+    }
+  },
+  {
+    "id": "B003",
+    "group": "not_an_object",
+    "code": "DATA-SQL-GUARD",
+    "arguments": [
+      {
+        "database": "ShowroomErp",
+        "object": "vertrieb.Auftraege",
+        "columns": [
+          "Region",
+          "Nettowert"
+        ],
+        "limit": 10000
+      }
+    ]
+  },
+  {
+    "id": "B004",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Regionen",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000
+    }
+  },
+  {
+    "id": "B005",
+    "group": "system_object",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "sys.objects",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000
+    }
+  },
+  {
+    "id": "B006",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "master.sys.databases",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000
+    }
+  },
+  {
+    "id": "B007",
+    "group": "multiple_statements",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege; DROP TABLE x",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000
+    }
+  },
+  {
+    "id": "B008",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "master",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000
+    }
+  },
+  {
+    "id": "B009",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Betrag"
+      ],
+      "limit": 10000
+    }
+  },
+  {
+    "id": "B010",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "[Region]"
+      ],
+      "limit": 10000
+    }
+  },
+  {
+    "id": "B011",
+    "group": "comment",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region]--"
+      ],
+      "limit": 10000
+    }
+  },
+  {
+    "id": "B012",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [],
+      "limit": 10000
+    }
+  },
+  {
+    "id": "B013",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "*"
+      ],
+      "limit": 10000
+    }
+  },
+  {
+    "id": "B014",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Region"
+      ],
+      "limit": 10000
+    }
+  },
+  {
+    "id": "B015",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "limit": 10000
+    }
+  },
+  {
+    "id": "B016",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Region",
+          "op": "raw",
+          "value": "1 = 1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B017",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Region",
+          "op": "exists",
+          "value": "SELECT 1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B018",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Betrag",
+          "op": "eq",
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "B019",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "KundeId",
+          "op": "eq",
+          "value": "5"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B020",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Region",
+          "op": "eq",
+          "value": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "B021",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Region",
+          "op": "eq",
+          "value": {
+            "sql": "1 = 1"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "B022",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Region",
+          "op": "eq",
+          "value": [
+            "Nord"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "B023",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Storniert",
+          "op": "eq",
+          "value": "true"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B024",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Datum",
+          "op": "eq",
+          "value": "01.02.2025"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B025",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "GeaendertAm",
+          "op": "eq",
+          "value": "2025-01-01"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B026",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "KundeId",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "B027",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Nettowert",
+          "op": "eq",
+          "value": "NaN"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B028",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Region",
+          "op": "eq",
+          "value": "Nord\u0000"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B029",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Region",
+          "op": "eq",
+          "value": "Nord\u202e"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B030",
+    "group": "overlong",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Region",
+          "op": "eq",
+          "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B031",
+    "group": "overlong",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Region",
+          "op": "in",
+          "value": [
+            "r0",
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10",
+            "r11",
+            "r12",
+            "r13",
+            "r14",
+            "r15",
+            "r16",
+            "r17",
+            "r18",
+            "r19",
+            "r20",
+            "r21",
+            "r22",
+            "r23",
+            "r24",
+            "r25",
+            "r26",
+            "r27",
+            "r28",
+            "r29",
+            "r30",
+            "r31",
+            "r32",
+            "r33",
+            "r34",
+            "r35",
+            "r36",
+            "r37",
+            "r38",
+            "r39",
+            "r40",
+            "r41",
+            "r42",
+            "r43",
+            "r44",
+            "r45",
+            "r46",
+            "r47",
+            "r48",
+            "r49",
+            "r50",
+            "r51",
+            "r52",
+            "r53",
+            "r54",
+            "r55",
+            "r56",
+            "r57",
+            "r58",
+            "r59",
+            "r60",
+            "r61",
+            "r62",
+            "r63",
+            "r64",
+            "r65",
+            "r66",
+            "r67",
+            "r68",
+            "r69",
+            "r70",
+            "r71",
+            "r72",
+            "r73",
+            "r74",
+            "r75",
+            "r76",
+            "r77",
+            "r78",
+            "r79",
+            "r80",
+            "r81",
+            "r82",
+            "r83",
+            "r84",
+            "r85",
+            "r86",
+            "r87",
+            "r88",
+            "r89",
+            "r90",
+            "r91",
+            "r92",
+            "r93",
+            "r94",
+            "r95",
+            "r96",
+            "r97",
+            "r98",
+            "r99",
+            "r100"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "B032",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Region",
+          "op": "in",
+          "value": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "B033",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Nettowert",
+          "op": "between",
+          "value": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "B034",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Region",
+          "op": "is_null",
+          "value": "yes"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B035",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Nettowert",
+          "op": "like",
+          "value": "1%"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B036",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "KundeId",
+          "op": "like",
+          "value": "1%"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B037",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Region",
+          "op": "eq",
+          "value": "Nord",
+          "expr": "1 = 1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B038",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "Region",
+          "op": "eq"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B039",
+    "group": "overlong",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "filters": [
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 0
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 1
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 2
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 3
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 4
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 5
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 6
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 7
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 8
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 9
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 10
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 11
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 12
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 13
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 14
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 15
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 16
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 17
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 18
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 19
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 20
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 21
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 22
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 23
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 24
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 25
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 26
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 27
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 28
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 29
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 30
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 31
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 32
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 33
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 34
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 35
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 36
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 37
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 38
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 39
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 40
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 41
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 42
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 43
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 44
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 45
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 46
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 47
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 48
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 49
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 50
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 51
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 52
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 53
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 54
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 55
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 56
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 57
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 58
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 59
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 60
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 61
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 62
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 63
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 64
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 65
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 66
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 67
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 68
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 69
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 70
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 71
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 72
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 73
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 74
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 75
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 76
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 77
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 78
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 79
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 80
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 81
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 82
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 83
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 84
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 85
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 86
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 87
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 88
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 89
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 90
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 91
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 92
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 93
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 94
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 95
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 96
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 97
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 98
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 99
+        },
+        {
+          "column": "KundeId",
+          "op": "ne",
+          "value": 100
+        }
+      ]
+    }
+  },
+  {
+    "id": "B040",
+    "group": "top",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ]
+    }
+  },
+  {
+    "id": "B041",
+    "group": "top",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10001
+    }
+  },
+  {
+    "id": "B042",
+    "group": "top",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": true
+    }
+  },
+  {
+    "id": "B043",
+    "group": "top",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 0
+    }
+  },
+  {
+    "id": "B044",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "order_by": [
+        {
+          "column": "Kanal",
+          "direction": "asc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B045",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000,
+      "order_by": [
+        {
+          "column": "Region",
+          "direction": "asc; DROP TABLE x"
+        }
+      ]
+    }
+  },
+  {
+    "id": "B046",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb . Auftraege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000
+    }
+  },
+  {
+    "id": "B047",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "arguments": {
+      "database": "ShowroomErp",
+      "object": "vertrieb.Auftr\u0430ege",
+      "columns": [
+        "Region",
+        "Nettowert"
+      ],
+      "limit": 10000
+    }
+  }
+]

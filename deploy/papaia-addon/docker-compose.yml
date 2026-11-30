@@ -1,0 +1,292 @@
+# papaia Data add-on: two containers and a one-shot copy of a key.
+#
+#   data              interface, API and tool server surface of the module
+#                     (one image); `papaia-ctl restore` also runs it once as
+#                     the module action `erasure-replay` (papaia-app.yaml)
+#   data-db           PostgreSQL 16 with the definitions, projects and audit
+#                     of Data
+#   data-erasure-key  hands a copy of the core's installation key erasure-hmac,
+#                     a copy of Data's key for the model gateway and the
+#                     volumes of `data` to the account of the configuration
+#                     directory and exits
+#
+# Networks:
+#   data-net  the add-on network; the core attaches its proxy, identity
+#             service and model gateway (papaia-app.yaml, networks.attach)
+#   data-db   internal: `data` and `data-db` only, no way out
+#
+# Volumes:
+#   data-db    the database
+#   data-keys  the private keys of the sign-in client papaia-data-ui and of
+#              the chain holder papaia-data, created by `data` at its first
+#              start (private_key_jwt)
+#   papaia-erasure    local copy of Data's erasure journal (references only);
+#                     never backed up, the journal lives at the backup target
+#   data-erasure-key  the copy of erasure-hmac; never backed up, the core's
+#                     backup holds the key in its configuration directory
+#   data-model-key    the copy of Data's key for the model gateway; never
+#                     backed up, the core makes the key again
+#
+# Erasure journal (BE-16): every deletion of the personal area writes one line
+# to <PAPAIA_BACKUP_DIR>/erasure-journal/papaia-data.jsonl before it commits,
+# naming the project and the HMAC of the person under erasure-hmac, never a
+# text. After a restore the module action applies the lines again; at every
+# start `data` compares its database with the journal and serves nothing but
+# its probes while it is behind (RE-65).
+#
+# This file mounts nothing of the backup target (contract generation 14, ADR
+# 0026): with its profile `lifecycle` the core creates papaia-data.jsonl (mode
+# 0600, owned by the account of the configuration directory) and binds that
+# one file into an empty folder of its own at /var/lib/papaia-backup/
+# erasure-journal of the writer services, here `data` alone (the service of
+# `erasure-replay` and of the `exposes` entry of kind `me`). So `data` runs as
+# that account (UID and GID of the core's .env). Without the profile there is
+# no journal at the target: deletions go to the local copy with a provisional
+# seq and the health of `data` reports it.
+#
+# Model key: the core writes Data's key for the model gateway as
+# PAPAIA_MODEL_KEY into the add-on's .env. `data` reads it as a file, never as
+# an environment variable: data-erasure-key reads the .env (read-only, no
+# network) and writes the key with mode 0400 into the volume data-model-key,
+# which `data` mounts read-only at /run/secrets. No Compose secret: Compose
+# 5.6 refuses a secret from an environment variable for a read-only service,
+# and the core writes no key file (ADR 0027).
+#
+# No service publishes a host port. Variables come from the add-on's .env,
+# which the core seeds from .env.example at `papaia-ctl addon install`.
+
+services:
+  data:
+    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:97dc9abbb70f25d59f289e76aaa4fd8974e150b0c9064c051364029a4b488e6d}
+    restart: unless-stopped
+    # The account of the configuration directory, which owns the erasure
+    # journal the core binds in (deviation `owner` in deploy/images/images.toml).
+    user: "${UID:-1000}:${GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:size=16m,mode=1777,noexec,nosuid,nodev
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    environment:
+      DATA_DB_HOST: data-db
+      DATA_DB_PORT: "5432"
+      DATA_DB_NAME: data
+      DATA_DB_USER: data
+      # Owner of the schema: applies the migrations at start, nothing else.
+      DATA_DB_PASSWORD: ${DATA_DB_PASSWORD:?set in .env}
+      # The role the service works with afterwards (data_service).
+      DATA_DB_SERVICE_PASSWORD: ${DATA_DB_SERVICE_PASSWORD:?set in .env}
+      DATA_IDENTITY_URL: ${DATA_IDENTITY_URL:?set in .env}
+      # The issuer above is the browser-facing address; the discovery document
+      # is fetched here instead (bundled identity service on data-net). Empty:
+      # the issuer address itself (external identity provider).
+      DATA_IDENTITY_INTERNAL_URL: ${DATA_IDENTITY_INTERNAL_URL:-}
+      # Browser-facing address of the interface (host key `data`); the
+      # sign-in of papaia-data-ui returns to <address>/auth/callback.
+      DATA_PUBLIC_URL: ${DATA_PUBLIC_URL:?set in .env}
+      DATA_UI_KEY_FILE: /var/lib/papaia-data/keys/papaia-data-ui.pem
+      DATA_UI_JWKS_FILE: /run/papaia-data/client-keys/papaia-data-ui.jwks.json
+      # Clients released for the audience papaia-data (the core's realm sync
+      # writes it from the pairings); a missing file releases nobody.
+      DATA_AZP_ALLOWLIST_FILE: /run/papaia/security/azp-allowlist.json
+      # Key of the chain holder papaia-data (private_key_jwt), in the same
+      # volume; its public key set goes to the same folder as above.
+      DATA_CHAIN_KEY_FILE: /var/lib/papaia-data/keys/papaia-data.pem
+      DATA_CHAIN_JWKS_FILE: /run/papaia-data/client-keys/papaia-data.jwks.json
+      # The platform catalog: the only place Data learns about sources, and
+      # the frame's module switcher, name and logo of the installation; a
+      # missing file is operation without a catalog. Studio's handover
+      # endpoint comes from there too.
+      DATA_CATALOG_FILE: /run/papaia/platform/services.json
+      # Limits per person over every source: calls at the same time and calls
+      # per minute. The defaults are the highest values allowed.
+      DATA_LIMIT_PERSON_CONCURRENT: ${DATA_LIMIT_PERSON_CONCURRENT:-2}
+      DATA_LIMIT_PERSON_PER_MINUTE: ${DATA_LIMIT_PERSON_PER_MINUTE:-60}
+      # Highest data class whose results may be exported as CSV (DAT-24).
+      DATA_EXPORT_CLASS_MAX: ${DATA_EXPORT_CLASS_MAX:-internal}
+      # The model gateway of the core (alias papaia-structured) and Data's key
+      # for it. Unset: the gateway on data-net. Empty: no suggestions, the
+      # choice by hand only; everything else works unchanged.
+      DATA_MODEL_URL: ${DATA_MODEL_URL-http://litellm:4000/v1}
+      DATA_MODEL_KEY_FILE: /run/secrets/data-model.key
+      # Erasure journal: the copy of the installation key, the folder in which
+      # the core binds papaia-data.jsonl of the backup target, and the local
+      # copy.
+      DATA_ERASURE_KEY_FILE: /run/papaia-data/erasure/erasure-hmac
+      DATA_ERASURE_TARGET_DIR: /var/lib/papaia-backup/erasure-journal
+      DATA_ERASURE_LOCAL_DIR: /var/lib/papaia-data/erasure
+      SSL_CERT_FILE: /certs/local-ca.crt
+    volumes:
+      - type: bind
+        source: ${PAPAIA_CONFIG_DIR:?set in .env}/certs
+        target: /certs
+        read_only: true
+      # Data's key for the model gateway (data-model.key), from data-erasure-key.
+      - type: volume
+        source: data-model-key
+        target: /run/secrets
+        read_only: true
+      # Private keys of papaia-data-ui and papaia-data; never leave this volume.
+      - type: volume
+        source: data-keys
+        target: /var/lib/papaia-data/keys
+      # Public key set only (client_keys in papaia-app.yaml): the core's realm
+      # sync registers it at papaia-data-ui.
+      - type: bind
+        source: ${PAPAIA_CONFIG_DIR:?set in .env}/addons/papaia-data/keys
+        target: /run/papaia-data/client-keys
+      # The allow list only, read-only; not the rest of the security folder.
+      - type: bind
+        source: ${PAPAIA_CONFIG_DIR:?set in .env}/security/azp-allowlist.json
+        target: /run/papaia/security/azp-allowlist.json
+        read_only: true
+      # The platform catalog and the logo next to it, read-only. The folder,
+      # not the file: the core replaces services.json by renaming.
+      - type: bind
+        source: ${PAPAIA_CONFIG_DIR:?set in .env}/platform
+        target: /run/papaia/platform
+        read_only: true
+      # No mount of the backup target: the core binds papaia-data.jsonl alone
+      # (overrides/addons/docker-compose.papaia-data-erasure-journal.override.yml).
+      - type: volume
+        source: papaia-erasure
+        target: /var/lib/papaia-data/erasure
+      - type: volume
+        source: data-erasure-key
+        target: /run/papaia-data/erasure
+        read_only: true
+    networks: [data-net, data-db]
+    depends_on:
+      data-db:
+        condition: service_healthy
+      data-erasure-key:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-m", "papaia_data.probe"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  data-db:
+    image: ${PAPAIA_DATA_DB_IMAGE:-docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a}
+    restart: unless-stopped
+    # The entrypoint starts as root, hands the data and socket directories to
+    # the postgres user once and drops to it; every other capability is
+    # dropped (deviation listed in deploy/images/images.toml).
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    tmpfs:
+      - /tmp:size=64m,mode=1777,noexec,nosuid,nodev
+      - /var/run/postgresql:size=8m,mode=2777,noexec,nosuid,nodev
+    environment:
+      POSTGRES_DB: data
+      POSTGRES_USER: data
+      POSTGRES_PASSWORD: ${DATA_DB_PASSWORD:?set in .env}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - data-db:/var/lib/postgresql/data
+    networks: [data-db]
+    security_opt: ["no-new-privileges:true"]
+    shm_size: 128m
+    mem_limit: 1g
+    pids_limit: 256
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=data --dbname=data"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  # Hands a copy of the core's installation key erasure-hmac (mode 0600 for
+  # the owner of the configuration directory), a copy of Data's key for the
+  # model gateway and the volumes `data` writes (its keys and the local copy
+  # of the journal; the image creates them for uid 10001) to the account of
+  # the configuration directory, which `data` runs as. The model key is
+  # PAPAIA_MODEL_KEY of the add-on's .env (mode 0600 for the same account),
+  # read the way the core reads that file: the last line of the variable,
+  # blanks and one pair of quotes around the value removed; without it the
+  # copy is empty and suggestions are off. The key never enters an
+  # environment. The only service that starts as root: one-shot, no network,
+  # read-only, two capabilities (read the key, the .env and the volumes, give
+  # them to that account), nothing else mounted. Each copy gets mode 0400
+  # while root still owns it; a staged copy replaces an earlier one by rename.
+  data-erasure-key:
+    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:97dc9abbb70f25d59f289e76aaa4fd8974e150b0c9064c051364029a4b488e6d}
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_READ_SEARCH]
+    security_opt: ["no-new-privileges:true"]
+    network_mode: none
+    mem_limit: 32m
+    cpus: 0.1
+    pids_limit: 16
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        set -eu;
+        owner=${UID:-1000}:${GID:-1000};
+        dst=/run/papaia-data/erasure/erasure-hmac;
+        rm -f "$$dst.new";
+        install -m 0400 /run/core/erasure-hmac "$$dst.new";
+        chown "$$owner" "$$dst.new";
+        mv -f "$$dst.new" "$$dst";
+        key=/run/papaia-data/model/data-model.key;
+        rm -f "$$key.new";
+        (umask 0377;
+        sed -n 's/^[[:space:]]*PAPAIA_MODEL_KEY[[:space:]]*=[[:space:]]*//p' /run/core/addon.env
+        | tail -n 1
+        | sed -e 's/[[:space:]]*$$//' -e 's/^"\(.*\)"$$/\1/' -e "s/^'\(.*\)'\$$/\1/"
+        > "$$key.new");
+        chown "$$owner" "$$key.new";
+        mv -f "$$key.new" "$$key";
+        chown -R "$$owner" /var/lib/papaia-data/keys /var/lib/papaia-data/erasure
+    volumes:
+      - type: bind
+        source: ${PAPAIA_CONFIG_DIR:?set in .env}/security/erasure-hmac
+        target: /run/core/erasure-hmac
+        read_only: true
+        bind:
+          create_host_path: false
+      # The add-on's .env, for PAPAIA_MODEL_KEY alone.
+      - type: bind
+        source: ${PAPAIA_CONFIG_DIR:?set in .env}/addons/papaia-data/.env
+        target: /run/core/addon.env
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: volume
+        source: data-erasure-key
+        target: /run/papaia-data/erasure
+      - type: volume
+        source: data-model-key
+        target: /run/papaia-data/model
+      - type: volume
+        source: data-keys
+        target: /var/lib/papaia-data/keys
+      - type: volume
+        source: papaia-erasure
+        target: /var/lib/papaia-data/erasure
+    healthcheck:
+      disable: true
+
+networks:
+  data-net:
+    name: ${PAPAIA_PROJECT:-papaia}-papaia-data-net
+  data-db:
+    name: ${PAPAIA_PROJECT:-papaia}-papaia-data-db
+    internal: true
+
+volumes:
+  data-db:
+  data-keys:
+  papaia-erasure:
+  data-erasure-key:
+  data-model-key:

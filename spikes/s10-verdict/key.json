@@ -1,0 +1,42 @@
+{
+  "report-01": {
+    "use": "vorsicht",
+    "hits_per_100": 54
+  },
+  "report-02": {
+    "use": "nein",
+    "hits_per_100": 37
+  },
+  "report-03": {
+    "use": "nein",
+    "hits_per_100": 89
+  },
+  "report-04": {
+    "use": "nein",
+    "hits_per_100": 93
+  },
+  "report-05": {
+    "use": "nein",
+    "hits_per_100": null
+  },
+  "report-06": {
+    "use": "ja",
+    "hits_per_100": 55
+  },
+  "report-07": {
+    "use": "nein",
+    "hits_per_100": 75
+  },
+  "report-08": {
+    "use": "nein",
+    "hits_per_100": 50
+  },
+  "report-09": {
+    "use": "ja",
+    "hits_per_100": 50
+  },
+  "report-10": {
+    "use": "nein",
+    "hits_per_100": null
+  }
+}

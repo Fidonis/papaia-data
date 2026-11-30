@@ -1,0 +1,10 @@
+{
+  "positive_total": 9,
+  "positive_accepted": 9,
+  "negative_total": 64,
+  "negative_rejected": 64,
+  "negative_accepted_by_mistake": [],
+  "positive_rejected_by_mistake": [],
+  "threshold": "AR-18: all of at least 50 negative specs rejected",
+  "passed": true
+}

@@ -1,0 +1,27 @@
+# papaia-kit release used by the service and the repository checks.
+#
+# Kit 0.1.0 is the kit's first public release (MIT); Data binds the files of
+# its GitHub release v0.1.0, the release build of the tagged commit below. The
+# kit has no package index. Its wheel is kept under vendor/papaia-kit/<version>/
+# and bound as a path source in pyproject.toml; uv.lock carries the same
+# SHA-256, as do the SHA256SUMS and the kit.lock of the release.
+# tests/repo/test_kit_lock.py checks that pyproject.toml,
+# apps/data/pyproject.toml, uv.lock and this file agree, that the wheel
+# matches and that version, commit, source date and digests are those of the
+# kit's release record. The wheel is the kit's reproducible release build of
+# the commit below (`make release TAG=v0.1.0` in the kit,
+# release/kit_release.py, SOURCE_DATE_EPOCH = commit time), copied unchanged.
+# Check by hand:
+#   shasum -a 256 vendor/papaia-kit/0.1.0/papaia_kit-0.1.0-py3-none-any.whl
+# or, in a kit checkout, `make release-verify TAG=v0.1.0 REGISTRY=<release>`.
+#
+# The kit's browser tools (pk-conform of the design check) come from the npm
+# package of the same release, pinned in vendor/papaia-kit/js/kit-js.lock.
+
+version = "0.1.0"
+commit = "b0d9d819b7eef89ad3efd3c9916d604c776663dc"
+source_date_epoch = 1795884962
+
+[[files]]
+path = "vendor/papaia-kit/0.1.0/papaia_kit-0.1.0-py3-none-any.whl"
+sha256 = "e95ed57af96e1514b4cc3e5f773aa5b0ffb00478c741c2237833a1b55689a7e2"

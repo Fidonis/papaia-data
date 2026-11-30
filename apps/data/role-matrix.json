@@ -1,0 +1,880 @@
+{
+  "format": "papaia-data.role-matrix/1",
+  "audience": "papaia-data",
+  "roles": [
+    "data-member",
+    "data-author",
+    "data-reviewer",
+    "data-admin"
+  ],
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/v1/session",
+      "operation": "read_session",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/datasets",
+      "operation": "list_datasets",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/datasets",
+      "operation": "create_dataset",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-author"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/datasets/{dataset_id}",
+      "operation": "read_dataset",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/datasets/{dataset_id}/versions",
+      "operation": "create_dataset_version",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-author"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/datasets/{dataset_id}/versions/{version}",
+      "operation": "read_dataset_version",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/metrics",
+      "operation": "list_metrics",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/metrics",
+      "operation": "create_metric",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-author"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/metrics/{metric_id}",
+      "operation": "read_metric",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/metrics/{metric_id}/versions",
+      "operation": "create_metric_version",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-author"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/metrics/{metric_id}/versions/{version}",
+      "operation": "read_metric_version",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/metrics/{metric_id}/versions/{version}/review",
+      "operation": "review_metric",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/metrics/{metric_id}/usages",
+      "operation": "read_metric_usages",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/metrics/{metric_id}/versions/{version}/query",
+      "operation": "query_metric",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/usages",
+      "operation": "record_metric_usage",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/usages",
+      "operation": "delete_metric_usage",
+      "catalog_id": "data.console",
+      "effect": "delete",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analyses",
+      "operation": "list_analyses",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/analyses",
+      "operation": "create_analysis",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analyses/{analysis_id}",
+      "operation": "read_analysis",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/analyses/{analysis_id}/versions",
+      "operation": "create_analysis_version",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analyses/{analysis_id}/versions/{version}",
+      "operation": "read_analysis_version",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/analyses/{analysis_id}/handover",
+      "operation": "hand_over_analysis",
+      "catalog_id": "data.console",
+      "effect": "send",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analyses/{analysis_id}/handover",
+      "operation": "read_analysis_handover",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/analyses/{analysis_id}/archive",
+      "operation": "archive_analysis",
+      "catalog_id": "data.console",
+      "effect": "send",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analyses/{analysis_id}/archive",
+      "operation": "read_archive_targets",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analyses/{analysis_id}/export",
+      "operation": "read_export_offer",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analyses/{analysis_id}/export/csv",
+      "operation": "export_analysis",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/definitions/export",
+      "operation": "export_definitions",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/suggest",
+      "operation": "suggest_metric",
+      "catalog_id": "data.console",
+      "effect": "send",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{project_id}/metric-request",
+      "operation": "request_metric",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/metric-requests/{request_id}/refuse",
+      "operation": "refuse_metric_request",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-author",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects",
+      "operation": "list_projects",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects",
+      "operation": "create_project",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{project_id}",
+      "operation": "read_project",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/projects/{project_id}",
+      "operation": "update_project",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sources",
+      "operation": "list_sources",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sources/{source_id}/protection",
+      "operation": "read_source_protection",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-admin"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sources/{source_id}/limits",
+      "operation": "set_source_limits",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sources/{source_id}/lock",
+      "operation": "lock_source",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sources/{source_id}/unlock",
+      "operation": "unlock_source",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory",
+      "operation": "read_inventory",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/evidence/{evidence_id}",
+      "operation": "read_evidence",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/evidence/{evidence_id}/sample",
+      "operation": "read_evidence_sample",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "operation": "view_overview",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "operation": "view_catalog",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/reviews",
+      "operation": "view_reviews",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/integrations",
+      "operation": "view_admin_integrations",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/settings",
+      "operation": "view_admin_settings",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/help",
+      "operation": "view_help",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/_kit/specimen",
+      "operation": "view_specimen",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/ask",
+      "operation": "view_ask",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/ask",
+      "operation": "ask_question",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/projects",
+      "operation": "view_projects",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/projects/{project_id}/steps/{step}",
+      "operation": "view_project_step",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/projects/{project_id}/steps/{step}",
+      "operation": "save_project",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/projects/{project_id}/build-request",
+      "operation": "request_build_right",
+      "catalog_id": "data.console",
+      "effect": "send",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/_kit/sidebar",
+      "operation": "set_sidebar",
+      "catalog_id": "data.console",
+      "effect": "write",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/_kit/appearance",
+      "operation": "open_appearance",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/_kit/language",
+      "operation": "open_language",
+      "catalog_id": "data.console",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/datasets",
+      "operation": "find_dataset",
+      "catalog_id": "data.metrics",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/datasets/{dataset_id}/metrics",
+      "operation": "list_metrics",
+      "catalog_id": "data.metrics",
+      "effect": "read",
+      "roles": [
+        "data-member",
+        "data-author",
+        "data-reviewer",
+        "data-admin"
+      ]
+    }
+  ],
+  "me_routes": [
+    {
+      "method": "GET",
+      "path": "/api/v1/me",
+      "operation": "me_read",
+      "effect": "read"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/{group}",
+      "operation": "me_replace_settings",
+      "effect": "write"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/data/summary",
+      "operation": "me_read_summary",
+      "effect": "read"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/data/export",
+      "operation": "me_export",
+      "effect": "read"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/data/projects/erase",
+      "operation": "me_erase_projects",
+      "effect": "delete"
+    }
+  ],
+  "task_routes": [
+    {
+      "method": "GET",
+      "path": "/api/v1/me/tasks",
+      "operation": "me_read_tasks",
+      "effect": "read",
+      "callers": [
+        "flow-console",
+        "papaia-me",
+        "papaia-studio-gateway"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/tasks/summary",
+      "operation": "me_read_task_summary",
+      "effect": "read",
+      "callers": [
+        "flow-console",
+        "papaia-me",
+        "papaia-studio-gateway"
+      ]
+    }
+  ],
+  "confined": {
+    "flow-console": [
+      "me_read_task_summary",
+      "me_read_tasks"
+    ],
+    "papaia-me": [
+      "me_erase_projects",
+      "me_export",
+      "me_read",
+      "me_read_summary",
+      "me_read_task_summary",
+      "me_read_tasks",
+      "me_replace_settings"
+    ]
+  },
+  "public": [
+    {
+      "method": "GET",
+      "path": "/healthz",
+      "reason": "health state only, no content"
+    },
+    {
+      "method": "GET",
+      "path": "/readyz",
+      "reason": "health state only, no content"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/login",
+      "reason": "starts the sign-in of papaia-data-ui"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/callback",
+      "reason": "finishes the sign-in of papaia-data-ui"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "reason": "ends the caller's own session"
+    },
+    {
+      "method": "GET",
+      "path": "/review",
+      "reason": "moved permanently to /reviews, no content"
+    },
+    {
+      "method": "GET",
+      "path": "/_kit/brand/logo",
+      "reason": "logo of the installation pinned by the catalog, no content"
+    },
+    {
+      "method": "GET",
+      "path": "/_kit/{version}/{folder}/{name}",
+      "reason": "stylesheet, script, symbols, fonts of the kit"
+    }
+  ]
+}

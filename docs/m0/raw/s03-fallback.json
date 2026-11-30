@@ -1,0 +1,14 @@
+{
+  "lake_sha256": "14218b22d33b275008370e67626665d59bec2e8a3d27f5db63474066ca9feb4c",
+  "aggregate_rows": {
+    "agg_store": 4379952,
+    "agg_product": 5474447
+  },
+  "refresh_s": 2.2,
+  "queries": 300,
+  "p50_s": 0.088,
+  "p95_s": 0.156,
+  "max_s": 0.192,
+  "threshold_p95_s": 3.0,
+  "passed": true
+}

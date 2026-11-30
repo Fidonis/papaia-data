@@ -1,0 +1,280 @@
+# Accepted findings of the image scan (make image-scan; docs/images.md,
+# section "Findings").
+#
+# The scan fails on every finding of severity "high" or "critical" that has a
+# fixed version; findings without one never fail it and are listed in
+# no-fix.txt of the run instead (section "Monthly review"). An entry here
+# therefore only ever covers a fixable finding, and an entry that covers only
+# findings without a fix fails the run.
+#
+# Third-party image: one entry per finding and package of one pinned digest
+# (`image`: repository[:tag]@sha256:digest), for a finding whose distribution
+# ships the fix while the upstream image is not rebuilt with it: `id`,
+# `image`, `package`, `statement`, `added`, `expires` (at most 14 days after
+# `added`) and `countersignature` (`pending` until the security officer signs,
+# then `signed YYYY-MM-DD`). An expired entry, a longer term, a missing digest
+# or a digest the add-on no longer pins fail the run.
+#
+# The statement proves the upstream state (R1): the checked tag, the digest it
+# points to with the date of the check, and the platforms scanned. While
+# entries exist, the job `upstream` of the workflow Images resolves the tag
+# every week (make image-upstream) and fails when it has moved; re-pin within
+# 3 working days and delete the entries the new digest no longer needs. A
+# re-pin never extends a term: a carried-over entry keeps `added` and
+# `expires`. Any other new entry needs a new submission to the security
+# officer.
+#
+# A pending entry holds on milestone branches only: no release is tagged while
+# any entry is pending or has no countersignature (make release-check, job
+# release; docs/images.md, "No release with a pending entry").
+#
+# Own image: a finding with a fix is fixed, not excepted. The form for it
+# stays `id`, `paths` or `purls`, `statement`, `expired_at` (at most 90 days
+# ahead) and holds for the own image only; there is no such entry.
+#
+# Entries below: postgres:16.16, re-pinned on 2026-11-25 to the rebuild of
+# 2026-11-24 (Debian 13.8), which carries the fixed Kerberos and zlib packages.
+# The scan of linux/amd64 and linux/arm64 (2026-11-25) leaves zstd
+# (CVE-2026-124851, fix in trixie-security only) and the Go standard library
+# inside gosu (go1.24.6). The security officer pre-approved exactly these
+# entries for the re-pinned digest on 2026-11-25 and signs them with it.
+# Upstream then re-published the tag with a rebuilt linux/riscv64 image only;
+# on 2026-11-27 the add-on follows it to the index the platform core pins. The
+# linux/amd64 and linux/arm64 manifests are those of the signed digest and the
+# scan of both (2026-11-27) gives the same findings: the entries are carried
+# over with `added`, `expires` and the countersignature unchanged.
+# On 2026-11-29 the tag still points to the pinned index and the scan of both
+# platforms gives the same 28 fixable findings, so no fixed digest exists to
+# re-pin to. The signed entries end on 2026-12-09; they are renewed as a new
+# submission to the security officer, added 2026-11-29 and ending 2026-12-13;
+# the security officer countersigned all 28 on 2026-11-30.
+vulnerabilities:
+  - id: CVE-2026-124851
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: libzstd1
+    statement: &zstd >-
+      Debian ships the fix (zstd 1.5.7+dfsg-1+deb13u1) in
+      trixie-security only; Debian 13.8 and the official image keep
+      1.5.7+dfsg-1. The tag postgres:16.16 points to
+      sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+      (checked 2026-11-29), the pinned digest, unchanged since 2026-11-27;
+      upstream re-published the tag with a rebuilt linux/riscv64 image only,
+      its linux/amd64 and linux/arm64 manifests are those of
+      sha256:07abc3f43c9395b0bdbbab36bc25ddb0e8d83cd4fcafb5fb7d6abe14ff156dd8
+      (pinned and signed 2026-11-25). Its scan on linux/amd64 and linux/arm64
+      (2026-11-29) shows libzstd1 and zstd 1.5.7+dfsg-1, the same findings as
+      on 2026-11-25 and 2026-11-27. data-db is reachable only by the service
+      data on an internal network. Renewal of the entry signed on 2026-11-25,
+      which ends on 2026-12-09: new submission to the security officer on
+      2026-11-29, countersigned on 2026-11-30. Re-pin and delete the entry
+      when upstream rebuilds with the fix.
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-124851
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: zstd
+    statement: *zstd
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2025-61726
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: &gosu >-
+      Go standard library inside the helper gosu of postgres:16.16, built with
+      go1.24.6; Go ships the fix, the official image is not rebuilt with a
+      newer gosu. The tag postgres:16.16 points to
+      sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+      (checked 2026-11-29), the pinned digest, unchanged since 2026-11-27;
+      upstream re-published the tag with a rebuilt linux/riscv64 image only,
+      its linux/amd64 and linux/arm64 manifests are those of
+      sha256:07abc3f43c9395b0bdbbab36bc25ddb0e8d83cd4fcafb5fb7d6abe14ff156dd8
+      (pinned and signed 2026-11-25). Its scan on linux/amd64 and linux/arm64
+      (2026-11-29) shows usr/local/bin/gosu built with go1.24.6, the same
+      findings as on 2026-11-25 and 2026-11-27.
+      The entrypoint uses gosu once to change from root to the postgres user:
+      gosu calls setgroups, setuid and exec only and opens no connection,
+      parses no URL, certificate, mail, MIME, XML or template, and uses no
+      os.Root, so the affected code never runs. Renewal of the entry signed on
+      2026-11-25, which ends on 2026-12-09: new submission to the security
+      officer on 2026-11-29, countersigned on 2026-11-30. Re-pin and delete the
+      entry when upstream rebuilds with a fixed gosu.
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2025-61729
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2025-68121
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-25679
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-27145
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-32280
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-32281
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-32283
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-33811
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-33814
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-33818
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-39820
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-39821
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-39822
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-39836
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-42499
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-42504
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-56853
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-56858
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-56859
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-56860
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-56862
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-78667
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-78669
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-97031
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"
+  - id: CVE-2026-111943
+    image: "docker.io/library/postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    package: stdlib
+    statement: *gosu
+    added: 2026-11-29
+    expires: 2026-12-13
+    countersignature: "signed 2026-11-30"

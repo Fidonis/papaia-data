@@ -1,0 +1,200 @@
+[
+  {
+    "scenario": "sauber",
+    "rows": 3023,
+    "train_pos": 628,
+    "test_pos": 226,
+    "test_rows": 757,
+    "verdict": "gelb",
+    "warnings": [
+      "schwankend"
+    ],
+    "top_feature": "direct_debit",
+    "swing": 0.421,
+    "swing_chance_p95": 0.325,
+    "months": 7,
+    "pr_auc_model": 0.549,
+    "pr_auc_rule": 0.397,
+    "model_precision": 54,
+    "model_recall": 52,
+    "rule_precision": 39,
+    "rule_recall": 38,
+    "share_late": 30
+  },
+  {
+    "scenario": "nur_rauschen",
+    "rows": 2973,
+    "train_pos": 743,
+    "test_pos": 260,
+    "test_rows": 744,
+    "verdict": "rot",
+    "warnings": [
+      "nicht_besser"
+    ],
+    "top_feature": "prior_late_count",
+    "swing": 0.166,
+    "swing_chance_p95": 0.49,
+    "months": 7,
+    "pr_auc_model": 0.366,
+    "pr_auc_rule": 0.373,
+    "model_precision": 37,
+    "model_recall": 37,
+    "rule_precision": 35,
+    "rule_recall": 36,
+    "share_late": 35
+  },
+  {
+    "scenario": "zielkopie",
+    "rows": 2989,
+    "train_pos": 896,
+    "test_pos": 282,
+    "test_rows": 752,
+    "verdict": "rot",
+    "warnings": [
+      "zu_gut"
+    ],
+    "top_feature": "settlement_score",
+    "swing": 0.0,
+    "swing_chance_p95": 0.0,
+    "months": 6,
+    "pr_auc_model": 1.0,
+    "pr_auc_rule": 0.523,
+    "model_precision": 89,
+    "model_recall": 100,
+    "rule_precision": 48,
+    "rule_recall": 54,
+    "share_late": 38
+  },
+  {
+    "scenario": "mahnstufe",
+    "rows": 3066,
+    "train_pos": 893,
+    "test_pos": 302,
+    "test_rows": 767,
+    "verdict": "rot",
+    "warnings": [
+      "zu_gut",
+      "merkmal_unbekannt"
+    ],
+    "top_feature": "mahnstufe",
+    "swing": 0.039,
+    "swing_chance_p95": 0.074,
+    "months": 6,
+    "pr_auc_model": 0.978,
+    "pr_auc_rule": 0.53,
+    "model_precision": 93,
+    "model_recall": 98,
+    "rule_precision": 50,
+    "rule_recall": 52,
+    "share_late": 39
+  },
+  {
+    "scenario": "zu_wenig",
+    "rows": 187,
+    "train_pos": 47,
+    "test_pos": 23,
+    "test_rows": 47,
+    "verdict": "absage",
+    "missing": [
+      "mindestens 100 versp\u00e4tete Rechnungen zum Lernen (vorhanden: 47)",
+      "mindestens 30 versp\u00e4tete Rechnungen zum Pr\u00fcfen (vorhanden: 23)"
+    ],
+    "warnings": []
+  },
+  {
+    "scenario": "sauber_gross",
+    "rows": 7514,
+    "train_pos": 1576,
+    "test_pos": 575,
+    "test_rows": 1883,
+    "verdict": "gruen",
+    "warnings": [],
+    "top_feature": "direct_debit",
+    "swing": 0.134,
+    "swing_chance_p95": 0.313,
+    "months": 7,
+    "pr_auc_model": 0.568,
+    "pr_auc_rule": 0.413,
+    "model_precision": 55,
+    "model_recall": 53,
+    "rule_precision": 41,
+    "rule_recall": 39,
+    "share_late": 31
+  },
+  {
+    "scenario": "zeitleck",
+    "rows": 3074,
+    "train_pos": 826,
+    "test_pos": 311,
+    "test_rows": 769,
+    "verdict": "rot",
+    "warnings": [
+      "zu_gut"
+    ],
+    "top_feature": "customer_late_rate",
+    "swing": 0.138,
+    "swing_chance_p95": 0.192,
+    "months": 6,
+    "pr_auc_model": 0.827,
+    "pr_auc_rule": 0.51,
+    "model_precision": 75,
+    "model_recall": 71,
+    "rule_precision": 48,
+    "rule_recall": 45,
+    "share_late": 40
+  },
+  {
+    "scenario": "schwankend",
+    "rows": 4526,
+    "train_pos": 836,
+    "test_pos": 419,
+    "test_rows": 1133,
+    "verdict": "rot",
+    "warnings": [
+      "nicht_besser"
+    ],
+    "top_feature": "prior_late_count",
+    "swing": 0.113,
+    "swing_chance_p95": 0.245,
+    "months": 6,
+    "pr_auc_model": 0.459,
+    "pr_auc_rule": 0.473,
+    "model_precision": 50,
+    "model_recall": 36,
+    "rule_precision": 46,
+    "rule_recall": 33,
+    "share_late": 37
+  },
+  {
+    "scenario": "sauber_2",
+    "rows": 4517,
+    "train_pos": 900,
+    "test_pos": 345,
+    "test_rows": 1137,
+    "verdict": "gruen",
+    "warnings": [],
+    "top_feature": "direct_debit",
+    "swing": 0.193,
+    "swing_chance_p95": 0.385,
+    "months": 7,
+    "pr_auc_model": 0.548,
+    "pr_auc_rule": 0.39,
+    "model_precision": 50,
+    "model_recall": 47,
+    "rule_precision": 38,
+    "rule_recall": 35,
+    "share_late": 30
+  },
+  {
+    "scenario": "zu_wenig_2",
+    "rows": 358,
+    "train_pos": 96,
+    "test_pos": 46,
+    "test_rows": 91,
+    "verdict": "absage",
+    "missing": [
+      "mindestens 100 versp\u00e4tete Rechnungen zum Lernen (vorhanden: 96)"
+    ],
+    "warnings": []
+  }
+]

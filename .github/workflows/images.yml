@@ -1,0 +1,210 @@
+name: Images
+
+# Every change and every night: build the image for both platforms, list its
+# contents (CycloneDX) and scan it, the pinned images and the lock file; the
+# scan reports are kept as the artifact image-scan-reports for 90 days; nothing
+# is pushed and the job holds no secret. Only a version tag on the default
+# branch pushes the image, and only after the build gave the digest the add-on
+# pins; it is then signed, its lists are attached and both are verified
+# (docs/images.md). The jobs need a container engine, so unlike ci.yml they run
+# on the runner itself; the tools come from scripts/ci/install-tools.sh as there.
+# Tools, scanner cache and builder are per job; the jobs that build set up the
+# emulation for the second platform (binfmt) before the builder.
+on:
+  push:
+    branches: [main, "releases/**"]
+    tags: ["v*"]
+  pull_request:
+  schedule:
+    # PLT-36-A9: a finding published after the last change fails the next night.
+    - cron: "23 2 * * *"
+    # R1: weekly, the tag of every excepted third-party image is resolved again
+    # (job upstream); a moved tag is re-pinned within 3 working days.
+    - cron: "41 5 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  UV_PYTHON_DOWNLOADS: never
+  # The builder is fixed as well: another BuildKit may pack the same files differently.
+  BUILDKIT_IMAGE: docker.io/moby/buildkit:v0.27.1@sha256:1e110c71d389d6d24f67b9438e2f7b8da749a6ff407b22a1631e025c95599368
+
+jobs:
+  images:
+    name: Build, list and scan (DAT-30, PLT-36)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Paths of this job
+        run: |
+          {
+            echo "CI_TOOLS=${RUNNER_TEMP}/ci-tools"
+            echo "TRIVY_CACHE=${RUNNER_TEMP}/trivy-cache"
+            echo "BUILDX_BUILDER=data-images-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          } >> "${GITHUB_ENV}"
+      - name: Install pinned tools
+        run: scripts/ci/install-tools.sh uv osv-scanner
+      # A gate that stopped gating is noticed: the seeded fixable report must
+      # fail it, the seeded report without a fix must pass (docs/images.md).
+      - name: Gate self test
+        run: make scan-gate-selftest
+      # Emulation for the second platform (binfmt) on the hosted runner.
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - name: Builder for both platforms
+        run: |
+          docker buildx create --name "${BUILDX_BUILDER}" --driver docker-container \
+            --driver-opt "image=${BUILDKIT_IMAGE}" --platform linux/amd64,linux/arm64
+      # Pushes to a release branch and pull requests into one build with the pin
+      # check: a stale pin fails at the change, not on the day of the tag. The
+      # release digest is the one of this build (docs/images.md).
+      - name: Build
+        id: build
+        env:
+          PIN_CHECK: ${{ startsWith(github.ref, 'refs/heads/releases/') || startsWith(github.base_ref, 'releases/') }}
+        run: |
+          if [[ "${PIN_CHECK}" == "true" ]]; then
+            make image-build IMAGE_BUILD_FLAGS=--verify-pin
+          else
+            make image-build
+          fi
+      # Also after a failed pin check: the summary names the digest to pin.
+      - name: Built reference and manifests
+        if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
+        run: make image-summary >> "${GITHUB_STEP_SUMMARY}"
+      - name: List the contents
+        run: make image-sbom
+      - name: Fixed Debian packages
+        run: make image-packages
+      # Fixable "critical" and "high" findings fail; the others are listed in
+      # no-fix.txt and the step summary (docs/images.md, monthly review).
+      - name: Scan the images
+        id: scan
+        run: make image-scan
+      - name: Keep the scan reports
+        if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-scan-reports
+          path: dist/images/scan/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Scan the lock file
+        run: make vulns
+      - name: Remove the builder
+        if: always()
+        run: docker buildx rm "${BUILDX_BUILDER}" || true
+
+  # Reads the registry index of each tag only, anonymously; holds no secret and
+  # needs no container engine.
+  upstream:
+    name: Upstream tags of excepted images (weekly)
+    if: github.event_name == 'schedule' && github.event.schedule == '41 5 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Paths of this job
+        run: echo "CI_TOOLS=${RUNNER_TEMP}/ci-tools" >> "${GITHUB_ENV}"
+      - name: Install pinned tools
+        run: scripts/ci/install-tools.sh uv
+      - name: The tags still point to the pinned digests
+        run: make image-upstream
+
+  release:
+    name: Push, sign and verify (version tag only)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [images]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # The signing secrets belong to the protected environment `release` only.
+    environment: release
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE_PUSH_PREFIX: ${{ vars.IMAGE_PUSH_PREFIX }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history: the tag is placed against the default branch.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tag is on the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git rev-parse --verify --quiet "refs/remotes/origin/${DEFAULT_BRANCH}" >/dev/null \
+            || { echo "default branch ${DEFAULT_BRANCH} not found"; exit 1; }
+          git merge-base --is-ancestor "${GITHUB_SHA}" "origin/${DEFAULT_BRANCH}" \
+            || { echo "the tagged commit is not on ${DEFAULT_BRANCH}; nothing is pushed or signed"; exit 1; }
+      - name: Paths of this job
+        run: |
+          {
+            echo "CI_TOOLS=${RUNNER_TEMP}/ci-tools"
+            echo "TRIVY_CACHE=${RUNNER_TEMP}/trivy-cache"
+            echo "BUILDX_BUILDER=data-release-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          } >> "${GITHUB_ENV}"
+      - name: Install pinned tools
+        run: scripts/ci/install-tools.sh uv
+      # R2: no release while an exception entry lacks the countersignature;
+      # the step names each such entry.
+      - name: The tag is the version of the manifest, the package and the image; every exception is signed
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          export PATH="${CI_TOOLS}/bin:${PATH}"
+          uv run --locked python scripts/release_images.py tag "${TAG}"
+          make check-images
+      # The registry sign-in stays in this job's own directory.
+      - name: Own client configuration
+        run: |
+          install -d -m 0700 "${RUNNER_TEMP}/docker-config"
+          echo "DOCKER_CONFIG=${RUNNER_TEMP}/docker-config" >> "${GITHUB_ENV}"
+      # Emulation for the second platform (binfmt) on the hosted runner.
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - name: Builder for both platforms
+        run: |
+          docker buildx create --name "${BUILDX_BUILDER}" --driver docker-container \
+            --driver-opt "image=${BUILDKIT_IMAGE}" --platform linux/amd64,linux/arm64
+      - name: Build, list and scan the pinned image
+        run: |
+          make image-build IMAGE_BUILD_FLAGS=--verify-pin
+          make image-sbom image-packages image-scan
+      - name: Sign in to the registry
+        env:
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "${REGISTRY_TOKEN}" | docker login "${IMAGE_PUSH_PREFIX%%/*}" -u "${REGISTRY_USER}" --password-stdin
+      # `make image-push` builds the archive again and compares its digest with
+      # the pin before any command names the registry; a different digest fails
+      # the job with nothing published. The registry build is compared as well.
+      - name: Push
+        run: make image-push
+      - name: Sign and attach the lists
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: make image-sign
+      - name: Verify with the public key of the release
+        env:
+          COSIGN_PUBLIC_KEY_TEXT: ${{ vars.COSIGN_PUBLIC_KEY }}
+        run: |
+          key="$(mktemp)"
+          printf '%s\n' "${COSIGN_PUBLIC_KEY_TEXT}" > "${key}"
+          COSIGN_PUBLIC_KEY="${key}" make image-verify
+      - name: Sign out and remove the builder
+        if: always()
+        run: |
+          docker logout "${IMAGE_PUSH_PREFIX%%/*}" || true
+          docker buildx rm "${BUILDX_BUILDER}" || true

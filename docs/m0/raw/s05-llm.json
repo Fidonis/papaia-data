@@ -1,0 +1,6 @@
+{
+  "status": "vorbereitet, nicht gemessen",
+  "reason": "kein Sprachmodell-Endpunkt konfiguriert (DATA_LLM_BASE_URL leer)",
+  "questions": 100,
+  "threshold": ">= 95 % valid after <= 2 corrections"
+}

@@ -1,0 +1,15 @@
+{
+  "runs_s": {
+    "runc": [
+      5.718,
+      5.743,
+      5.674
+    ]
+  },
+  "median_s": {
+    "runc": 5.718
+  },
+  "overhead": null,
+  "threshold": 0.3,
+  "status": "vorbereitet, nicht gemessen"
+}

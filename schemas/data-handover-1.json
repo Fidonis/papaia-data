@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.papaia.dev/data-handover-1.json",
+  "title": "papaia.data-handover/1",
+  "description": "Handover of one analysis version from papaia Data to Studio: a versioned reference without data. It carries identifiers and versions only, never result rows, query text, tokens, credentials or addresses to fetch values from. This file is the only authoritative copy; Studio pins its digest (sha256 over the RFC 8785 canonical form).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "idempotency_key", "title", "analysis", "dataset", "metrics",
+               "charts", "data_class", "review_status", "return_url"],
+  "properties": {
+    "contract_version": {"const": "papaia.data-handover/1"},
+    "idempotency_key": {
+      "description": "One UUID per analysis version; a repeated handover returns the first answer.",
+      "type": "string", "format": "uuid", "minLength": 36, "maxLength": 36
+    },
+    "title": {"description": "Title of the analysis.", "type": "string", "minLength": 1, "maxLength": 120},
+    "analysis": {"$ref": "#/$defs/Ref"},
+    "dataset": {"$ref": "#/$defs/Ref"},
+    "metrics": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/Ref"}},
+    "charts": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/Chart"}},
+    "data_class": {
+      "description": "Highest data class of the metrics involved.",
+      "$ref": "#/$defs/DataClass"
+    },
+    "review_status": {"enum": ["geprueft", "ungeprueft"]},
+    "return_url": {
+      "description": "Address of the analysis in Data in exactly this version (way back).",
+      "type": "string", "maxLength": 2048, "pattern": "^https://[^/?#@\\s]+(?:[/?#]\\S*)?$"
+    }
+  },
+  "$defs": {
+    "Ref": {
+      "description": "Identifier and version of an object in Data.",
+      "type": "object", "additionalProperties": false, "required": ["id", "version"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1, "maxLength": 200},
+        "version": {"type": "integer", "minimum": 1}
+      }
+    },
+    "Chart": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "metric"],
+      "properties": {
+        "kind": {"enum": ["kachel", "balken", "linie", "tabelle"]},
+        "metric": {"$ref": "#/$defs/Ref"},
+        "dimensions": {"type": "array", "maxItems": 16,
+                       "items": {"type": "string", "minLength": 1, "maxLength": 200}},
+        "filters": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/Filter"}}
+      }
+    },
+    "Filter": {
+      "type": "object", "additionalProperties": false, "required": ["field", "op", "viewer_changeable"],
+      "properties": {
+        "field": {"type": "string", "minLength": 1, "maxLength": 200},
+        "op": {"enum": ["eq", "in", "between", "gte", "lte"]},
+        "value": {
+          "description": "Filter condition, never a result: one scalar or a short list of scalars.",
+          "oneOf": [
+            {"$ref": "#/$defs/Scalar"},
+            {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/Scalar"}}
+          ]
+        },
+        "viewer_changeable": {"type": "boolean"}
+      }
+    },
+    "Scalar": {
+      "oneOf": [
+        {"type": "string", "maxLength": 200},
+        {"type": "number"},
+        {"type": "boolean"}
+      ]
+    },
+    "DataClass": {
+      "enum": ["public", "internal", "partner_contact", "personal", "employee",
+               "confidential", "special", "professional_secret"]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "provider_subnets": ["10.231.141.0/24"],
+  "providers": {
+    "data-sql": {
+      "listen": "10.231.141.10",
+      "connect": [],
+      "forwards": [
+        {"connection": "s14-pg", "listen_port": 15432, "host": "pg-source", "port": 5432},
+        {"connection": "s14-mssql", "listen_port": 11433, "host": "mssql-source", "port": 1433}
+      ]
+    }
+  }
+}

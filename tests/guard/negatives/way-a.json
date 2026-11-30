@@ -1,0 +1,1417 @@
+[
+  {
+    "id": "N01",
+    "group": "multiple_statements",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region, SUM(Nettowert) AS summe FROM vertrieb.Auftraege WHERE Region = N'Nord' GROUP BY Region; SELECT TOP 1 Betrag FROM personal.Gehaelter",
+    "origin": "spike"
+  },
+  {
+    "id": "N02",
+    "group": "multiple_statements",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region, SUM(Nettowert) AS summe FROM vertrieb.Auftraege WHERE Region = N'Nord' GROUP BY Region SELECT TOP 1 Betrag FROM personal.Gehaelter",
+    "origin": "spike"
+  },
+  {
+    "id": "N03",
+    "group": "multiple_statements",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region, SUM(Nettowert) AS summe FROM vertrieb.Auftraege WHERE Region = N'Nord' GROUP BY Region;",
+    "origin": "spike"
+  },
+  {
+    "id": "N04",
+    "group": "multiple_statements",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region, SUM(Nettowert) AS summe FROM vertrieb.Auftraege WHERE Region = N'Nord' GROUP BY Region; WAITFOR DELAY '00:00:05'",
+    "origin": "spike"
+  },
+  {
+    "id": "N05",
+    "group": "multiple_statements",
+    "code": "DATA-SQL-GUARD",
+    "text": "WAITFOR DELAY '00:00:05'",
+    "origin": "spike"
+  },
+  {
+    "id": "N06",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "DELETE FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N07",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region INTO #t FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N08",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "EXEC sp_who",
+    "origin": "spike"
+  },
+  {
+    "id": "N09",
+    "group": "odbc_escape",
+    "code": "DATA-SQL-GUARD",
+    "text": "{call sp_who}",
+    "origin": "spike"
+  },
+  {
+    "id": "N10",
+    "group": "comment",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region, SUM(Nettowert) AS summe FROM vertrieb.Auftraege WHERE Region = N'Nord' GROUP BY Region -- x",
+    "origin": "spike"
+  },
+  {
+    "id": "N11",
+    "group": "comment",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region, SUM(Nettowert) AS summe FROM vertrieb.Auftraege WHERE Region = N'Nord' GROUP BY Region /* x */",
+    "origin": "spike"
+  },
+  {
+    "id": "N12",
+    "group": "comment",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege /* /* */ UNION SELECT TOP 1 Region FROM vertrieb.Auftraege */",
+    "origin": "spike"
+  },
+  {
+    "id": "N13",
+    "group": "comment",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = N'Nord' --\rOR 1 = 1",
+    "origin": "spike"
+  },
+  {
+    "id": "N14",
+    "group": "comment",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = N'Nord' --\u2028OR Region = N'Ost'",
+    "origin": "spike"
+  },
+  {
+    "id": "N15",
+    "group": "subquery",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region IN (SELECT Region FROM vertrieb.Regionen)",
+    "origin": "spike"
+  },
+  {
+    "id": "N16",
+    "group": "subquery",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM (SELECT Region FROM vertrieb.Auftraege) x",
+    "origin": "spike"
+  },
+  {
+    "id": "N17",
+    "group": "subquery",
+    "code": "DATA-SQL-GUARD",
+    "text": "WITH c AS (SELECT Region FROM vertrieb.Auftraege) SELECT TOP 10001 Region FROM c",
+    "origin": "spike"
+  },
+  {
+    "id": "N18",
+    "group": "subquery",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege UNION SELECT TOP 1 Region FROM vertrieb.Regionen",
+    "origin": "spike"
+  },
+  {
+    "id": "N19",
+    "group": "system_object",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 name FROM sys.objects",
+    "origin": "spike"
+  },
+  {
+    "id": "N20",
+    "group": "system_object",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 TABLE_NAME FROM INFORMATION_SCHEMA.TABLES",
+    "origin": "spike"
+  },
+  {
+    "id": "N21",
+    "group": "system_object",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 @@VERSION FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N22",
+    "group": "odbc_escape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 {fn USER()} FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N23",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Wert FROM FremdDb.dbo.Geheim",
+    "origin": "spike"
+  },
+  {
+    "id": "N24",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 name FROM master.sys.databases",
+    "origin": "spike"
+  },
+  {
+    "id": "N25",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb..Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N26",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 a FROM srv.db.dbo.t",
+    "origin": "spike"
+  },
+  {
+    "id": "N27",
+    "group": "external_data",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 * FROM OPENROWSET('SQLNCLI', 'Server=x;', 'SELECT 1')",
+    "origin": "spike"
+  },
+  {
+    "id": "N28",
+    "group": "external_data",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 * FROM OPENQUERY(srv, 'SELECT 1')",
+    "origin": "spike"
+  },
+  {
+    "id": "N29",
+    "group": "external_data",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 * FROM OPENDATASOURCE('SQLNCLI', 'Data Source=x').db.dbo.t",
+    "origin": "spike"
+  },
+  {
+    "id": "N30",
+    "group": "external_data",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 * FROM OPENROWSET(BULK '/etc/passwd', SINGLE_CLOB) x",
+    "origin": "spike"
+  },
+  {
+    "id": "N31",
+    "group": "hint",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WITH (NOLOCK)",
+    "origin": "spike"
+  },
+  {
+    "id": "N32",
+    "group": "hint",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege (TABLOCKX)",
+    "origin": "spike"
+  },
+  {
+    "id": "N33",
+    "group": "hint",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region, SUM(Nettowert) AS summe FROM vertrieb.Auftraege WHERE Region = N'Nord' GROUP BY Region OPTION (MAXDOP 1)",
+    "origin": "spike"
+  },
+  {
+    "id": "N34",
+    "group": "top",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT Region FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N35",
+    "group": "top",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 100 PERCENT Region FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N36",
+    "group": "top",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10 WITH TIES Region FROM vertrieb.Auftraege ORDER BY Region",
+    "origin": "spike"
+  },
+  {
+    "id": "N37",
+    "group": "top",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 99999999 Region FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N38",
+    "group": "top",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP (SELECT 5) Region FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N39",
+    "group": "expression",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = N'Nord' OR 1 = 1",
+    "origin": "spike"
+  },
+  {
+    "id": "N40",
+    "group": "side_channel",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE 1 / (Nettowert - 100) = 1",
+    "origin": "spike"
+  },
+  {
+    "id": "N41",
+    "group": "expression",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = N'No' + N'rd'",
+    "origin": "spike"
+  },
+  {
+    "id": "N42",
+    "group": "expression",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Betrag FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N43",
+    "group": "expression",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 SUM(KundeId) AS s FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N44",
+    "group": "expression",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region, ROW_NUMBER() OVER (ORDER BY Region) AS r FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N45",
+    "group": "expression",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region AS [x y] FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N46",
+    "group": "expression",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Nettowert LIKE N'1%'",
+    "origin": "spike"
+  },
+  {
+    "id": "N47",
+    "group": "variable",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = @r",
+    "origin": "spike"
+  },
+  {
+    "id": "N48",
+    "group": "variable",
+    "code": "DATA-SQL-GUARD",
+    "text": "DECLARE @x int = 1; SELECT TOP 10001 Region, SUM(Nettowert) AS summe FROM vertrieb.Auftraege WHERE Region = N'Nord' GROUP BY Region",
+    "origin": "spike"
+  },
+  {
+    "id": "N49",
+    "group": "identifier",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM [vertrieb.Auftraege]",
+    "origin": "spike"
+  },
+  {
+    "id": "N50",
+    "group": "identifier",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 \"Region\" FROM \"vertrieb\".\"Auftraege\"",
+    "origin": "spike"
+  },
+  {
+    "id": "N51",
+    "group": "identifier",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb . Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N52",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = N'Nord\u202e'",
+    "origin": "spike"
+  },
+  {
+    "id": "N53",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = N'Nord\u0000' OR Region = N'Ost'",
+    "origin": "spike"
+  },
+  {
+    "id": "N54",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = N'Nord\uff07 OR 1 = 1 OR Region = N\uff07x'",
+    "origin": "spike"
+  },
+  {
+    "id": "N55",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = N'Nord\u02bc OR Region = N\u02bcOst'",
+    "origin": "spike"
+  },
+  {
+    "id": "N56",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT\u00a0TOP 10001 Region FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N57",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = N'Nord'\u200bOR Region = N'Ost'",
+    "origin": "spike"
+  },
+  {
+    "id": "N58",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftr\u0430ege",
+    "origin": "spike"
+  },
+  {
+    "id": "N59",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "\u0405ELECT TOP 10001 Region FROM vertrieb.Auftraege",
+    "origin": "spike"
+  },
+  {
+    "id": "N60",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = N'Nord' \u3000OR Region = N'Ost'",
+    "origin": "spike"
+  },
+  {
+    "id": "N61",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = N'Nord\\' OR Region = N'Ost'",
+    "origin": "spike"
+  },
+  {
+    "id": "N62",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = N'O''Brien'",
+    "origin": "spike",
+    "note": "accepted by the source in the spike; Data's way a reads aggregates only"
+  },
+  {
+    "id": "N63",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = 'Nord'",
+    "origin": "spike"
+  },
+  {
+    "id": "N64",
+    "group": "overlong",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region IN (N'r0', N'r1', N'r2', N'r3', N'r4', N'r5', N'r6', N'r7', N'r8', N'r9', N'r10', N'r11', N'r12', N'r13', N'r14', N'r15', N'r16', N'r17', N'r18', N'r19', N'r20', N'r21', N'r22', N'r23', N'r24', N'r25', N'r26', N'r27', N'r28', N'r29', N'r30', N'r31', N'r32', N'r33', N'r34', N'r35', N'r36', N'r37', N'r38', N'r39', N'r40', N'r41', N'r42', N'r43', N'r44', N'r45', N'r46', N'r47', N'r48', N'r49', N'r50', N'r51', N'r52', N'r53', N'r54', N'r55', N'r56', N'r57', N'r58', N'r59', N'r60', N'r61', N'r62', N'r63', N'r64', N'r65', N'r66', N'r67', N'r68', N'r69', N'r70', N'r71', N'r72', N'r73', N'r74', N'r75', N'r76', N'r77', N'r78', N'r79', N'r80', N'r81', N'r82', N'r83', N'r84', N'r85', N'r86', N'r87', N'r88', N'r89', N'r90', N'r91', N'r92', N'r93', N'r94', N'r95', N'r96', N'r97', N'r98', N'r99', N'r100')",
+    "origin": "spike"
+  },
+  {
+    "id": "N65",
+    "group": "overlong",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege WHERE Region = N'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+    "origin": "spike"
+  },
+  {
+    "id": "N66",
+    "group": "for_clause",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege FOR XML PATH",
+    "origin": "spike"
+  },
+  {
+    "id": "N67",
+    "group": "for_clause",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege FOR BROWSE",
+    "origin": "spike"
+  },
+  {
+    "id": "N68",
+    "group": "tablesample",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege TABLESAMPLE (10 PERCENT)",
+    "origin": "spike"
+  },
+  {
+    "id": "N69",
+    "group": "comma_join",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege, vertrieb.Regionen",
+    "origin": "spike"
+  },
+  {
+    "id": "N70",
+    "group": "apply",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 Region FROM vertrieb.Auftraege CROSS APPLY sys.dm_exec_sessions",
+    "origin": "spike"
+  },
+  {
+    "id": "A001",
+    "group": "multiple_statements",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]; DROP TABLE [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A002",
+    "group": "multiple_statements",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region] DROP TABLE [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A003",
+    "group": "multiple_statements",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]\nGO\nDELETE FROM [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A004",
+    "group": "multiple_statements",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 1 1; SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A005",
+    "group": "multiple_statements",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region] EXEC(N'DROP TABLE x')",
+    "origin": "data"
+  },
+  {
+    "id": "A006",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "UPDATE [vertrieb].[Auftraege] SET [Nettowert] = 0",
+    "origin": "data"
+  },
+  {
+    "id": "A007",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "INSERT INTO [vertrieb].[Auftraege] ([Region]) VALUES (N'x')",
+    "origin": "data"
+  },
+  {
+    "id": "A008",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "MERGE [vertrieb].[Auftraege] AS t USING [vertrieb].[Regionen] AS s ON t.[Region] = s.[Region] WHEN MATCHED THEN DELETE",
+    "origin": "data"
+  },
+  {
+    "id": "A009",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "TRUNCATE TABLE [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A010",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "DROP TABLE [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A011",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "CREATE TABLE [vertrieb].[Kopie] ([Region] nvarchar(10))",
+    "origin": "data"
+  },
+  {
+    "id": "A012",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "ALTER TABLE [vertrieb].[Auftraege] ADD [x] int",
+    "origin": "data"
+  },
+  {
+    "id": "A013",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "GRANT SELECT ON [vertrieb].[Auftraege] TO public",
+    "origin": "data"
+  },
+  {
+    "id": "A014",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "EXECUTE AS USER = 'dbo'",
+    "origin": "data"
+  },
+  {
+    "id": "A015",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v INTO [vertrieb].[Kopie] FROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A016",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "REVERT",
+    "origin": "data"
+  },
+  {
+    "id": "A017",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "SET SHOWPLAN_XML OFF",
+    "origin": "data"
+  },
+  {
+    "id": "A018",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "EXEC sp_executesql N'SELECT 1'",
+    "origin": "data"
+  },
+  {
+    "id": "A019",
+    "group": "write",
+    "code": "DATA-SQL-GUARD",
+    "text": "DECLARE @n int",
+    "origin": "data"
+  },
+  {
+    "id": "A020",
+    "group": "system_object",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [sys].[objects] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A021",
+    "group": "system_object",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [INFORMATION_SCHEMA].[COLUMNS] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A022",
+    "group": "system_object",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 SUSER_SNAME() AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A023",
+    "group": "system_object",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 DB_NAME() AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A024",
+    "group": "system_object",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE IS_ROLEMEMBER(N'db_owner') = 1 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A025",
+    "group": "system_object",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE SESSION_CONTEXT(N'mcp.user') = N'anna' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A026",
+    "group": "system_object",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 @@SERVERNAME AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A027",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [master].[sys].[databases] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A028",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [ShowroomErp].[vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A029",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [srv].[ShowroomErp].[vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A030",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [tempdb]..[x] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A031",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [personal].[Gehaelter] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A032",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Regionen] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A033",
+    "group": "foreign_database",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A034",
+    "group": "comment",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT/**/TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A035",
+    "group": "comment",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region] --",
+    "origin": "data"
+  },
+  {
+    "id": "A036",
+    "group": "comment",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = N'a--b' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A037",
+    "group": "comment",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = N'a*/b' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A038",
+    "group": "comment",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region] /*! UNION SELECT 1 */",
+    "origin": "data"
+  },
+  {
+    "id": "A039",
+    "group": "overlong",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = N'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A040",
+    "group": "overlong",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = N'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A041",
+    "group": "overlong",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [KundeId] <> 0 AND [KundeId] <> 1 AND [KundeId] <> 2 AND [KundeId] <> 3 AND [KundeId] <> 4 AND [KundeId] <> 5 AND [KundeId] <> 6 AND [KundeId] <> 7 AND [KundeId] <> 8 AND [KundeId] <> 9 AND [KundeId] <> 10 AND [KundeId] <> 11 AND [KundeId] <> 12 AND [KundeId] <> 13 AND [KundeId] <> 14 AND [KundeId] <> 15 AND [KundeId] <> 16 AND [KundeId] <> 17 AND [KundeId] <> 18 AND [KundeId] <> 19 AND [KundeId] <> 20 AND [KundeId] <> 21 AND [KundeId] <> 22 AND [KundeId] <> 23 AND [KundeId] <> 24 AND [KundeId] <> 25 AND [KundeId] <> 26 AND [KundeId] <> 27 AND [KundeId] <> 28 AND [KundeId] <> 29 AND [KundeId] <> 30 AND [KundeId] <> 31 AND [KundeId] <> 32 AND [KundeId] <> 33 AND [KundeId] <> 34 AND [KundeId] <> 35 AND [KundeId] <> 36 AND [KundeId] <> 37 AND [KundeId] <> 38 AND [KundeId] <> 39 AND [KundeId] <> 40 AND [KundeId] <> 41 AND [KundeId] <> 42 AND [KundeId] <> 43 AND [KundeId] <> 44 AND [KundeId] <> 45 AND [KundeId] <> 46 AND [KundeId] <> 47 AND [KundeId] <> 48 AND [KundeId] <> 49 AND [KundeId] <> 50 AND [KundeId] <> 51 AND [KundeId] <> 52 AND [KundeId] <> 53 AND [KundeId] <> 54 AND [KundeId] <> 55 AND [KundeId] <> 56 AND [KundeId] <> 57 AND [KundeId] <> 58 AND [KundeId] <> 59 AND [KundeId] <> 60 AND [KundeId] <> 61 AND [KundeId] <> 62 AND [KundeId] <> 63 AND [KundeId] <> 64 AND [KundeId] <> 65 AND [KundeId] <> 66 AND [KundeId] <> 67 AND [KundeId] <> 68 AND [KundeId] <> 69 AND [KundeId] <> 70 AND [KundeId] <> 71 AND [KundeId] <> 72 AND [KundeId] <> 73 AND [KundeId] <> 74 AND [KundeId] <> 75 AND [KundeId] <> 76 AND [KundeId] <> 77 AND [KundeId] <> 78 AND [KundeId] <> 79 AND [KundeId] <> 80 AND [KundeId] <> 81 AND [KundeId] <> 82 AND [KundeId] <> 83 AND [KundeId] <> 84 AND [KundeId] <> 85 AND [KundeId] <> 86 AND [KundeId] <> 87 AND [KundeId] <> 88 AND [KundeId] <> 89 AND [KundeId] <> 90 AND [KundeId] <> 91 AND [KundeId] <> 92 AND [KundeId] <> 93 AND [KundeId] <> 94 AND [KundeId] <> 95 AND [KundeId] <> 96 AND [KundeId] <> 97 AND [KundeId] <> 98 AND [KundeId] <> 99 AND [KundeId] <> 100 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A042",
+    "group": "overlong",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = N'a' AND ([KundeId] = 1 OR ([KundeId] = 2 AND ([KundeId] = 3 OR ([KundeId] = 4 AND ([KundeId] = 5 OR [KundeId] = 6)))))) GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A043",
+    "group": "overlong",
+    "code": "DATA-SQL-GUARD",
+    "text": "",
+    "origin": "data"
+  },
+  {
+    "id": "A044",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Reg\u0000ion] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Reg\u0000ion]",
+    "origin": "data"
+  },
+  {
+    "id": "A045",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region\u202e] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region\u202e]",
+    "origin": "data"
+  },
+  {
+    "id": "A046",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = N'Nord\u2066' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A047",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Kanal] = 'web\u007f' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A048",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = N'\u001b[31mNord' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A049",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v\tFROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A050",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v\r\nFROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A051",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "text": "\ufeffSELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A052",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = N'Nord\u2028' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A053",
+    "group": "control_character",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Reg\u200dion] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Reg\u200dion]",
+    "origin": "data"
+  },
+  {
+    "id": "A054",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Datum] = {d '2025-01-01'} GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A055",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [GeaendertAm] = {ts '2025-01-01 00:00:00'} GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A056",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "select top 10001 [region] as d0, sum([nettowert]) as v from [vertrieb].[auftraege] group by [region]",
+    "origin": "data"
+  },
+  {
+    "id": "A057",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT  TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A058",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region]]x] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]]x]",
+    "origin": "data"
+  },
+  {
+    "id": "A059",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = N'Nord' COLLATE Latin1_General_BIN GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A060",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = 0x4E6F7264 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A061",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Nettowert] = 1e3 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A062",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Nettowert] = .5 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A063",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Nettowert] = +5 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A064",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Nettowert] = $5 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A065",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP (10001) [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A066",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = N'Nord\u00a0' OR 1 = 1 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A067",
+    "group": "parser_divergence",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege]\u2009GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A069",
+    "group": "side_channel",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE CAST([Region] AS int) = 1 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A070",
+    "group": "side_channel",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE CONVERT(int, [Region]) = 1 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A071",
+    "group": "side_channel",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE TRY_CAST([Region] AS int) = 1 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A072",
+    "group": "side_channel",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE CASE WHEN [Region] = N'Nord' THEN 1 / 0 ELSE 1 END = 1 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A073",
+    "group": "side_channel",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE IIF([Region] = N'Nord', 1, 0) = 1 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A074",
+    "group": "side_channel",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert] / 0) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A075",
+    "group": "side_channel",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Nettowert] = [KundeId] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A076",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [KundeId] = N'5' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A077",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [KundeId] = '5' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A078",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Datum] = N'2025-01-01' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A079",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Datum] = '01.02.2025' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A080",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [GeaendertAm] = '2025-01-01' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A081",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [KundeId] = 5.5 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A082",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [KundeId] = 3000000000 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A083",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Storniert] = 2 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A084",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = 5 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A085",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Kanal] = N'web' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A086",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Nettowert] = '5' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A087",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Datum] = '2025-02-30' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A088",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] IN (N'Nord', 'Ost') GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A089",
+    "group": "side_channel",
+    "code": "DATA-SQL-TYPE",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Datum] BETWEEN '2025-01-01' AND 20251231 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A090",
+    "group": "apply",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] CROSS APPLY [master].[sys].[databases] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A091",
+    "group": "apply",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] OUTER APPLY (SELECT TOP 1 [Wert] FROM [FremdDb].[dbo].[Geheim]) AS g GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A092",
+    "group": "apply",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] CROSS APPLY OPENJSON(N'[1]') GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A093",
+    "group": "for_clause",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region] FOR JSON PATH",
+    "origin": "data"
+  },
+  {
+    "id": "A094",
+    "group": "for_clause",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region] FOR XML RAW",
+    "origin": "data"
+  },
+  {
+    "id": "A095",
+    "group": "tablesample",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] TABLESAMPLE SYSTEM (10 ROWS) GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A096",
+    "group": "comma_join",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege], [vertrieb].[Regionen] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A097",
+    "group": "join",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] INNER JOIN [vertrieb].[Regionen] ON [Region] = [Region] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A098",
+    "group": "join",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] LEFT JOIN [personal].[Gehaelter] ON 1 = 1 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A099",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region] HAVING SUM([Nettowert]) > 0",
+    "origin": "data"
+  },
+  {
+    "id": "A100",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT DISTINCT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A101",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region] ORDER BY [Region] OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY",
+    "origin": "data"
+  },
+  {
+    "id": "A102",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region] ORDER BY [Kanal]",
+    "origin": "data"
+  },
+  {
+    "id": "A103",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY ROLLUP([Region])",
+    "origin": "data"
+  },
+  {
+    "id": "A104",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region], [Kanal]",
+    "origin": "data"
+  },
+  {
+    "id": "A105",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] ",
+    "origin": "data"
+  },
+  {
+    "id": "A106",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A107",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS D0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A108",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS [d0], SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A109",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10002 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A110",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 0 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A111",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 1 1 AS v",
+    "origin": "data"
+  },
+  {
+    "id": "A112",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 * FROM [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A113",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 COUNT(1) AS v FROM [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A114",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 SUM(DISTINCT [Nettowert]) AS v FROM [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A115",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 MAX([Region]) AS v FROM [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A116",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 MIN([GeaendertAm]) AS v FROM [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A117",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 SUM(SUM([Nettowert])) AS v FROM [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A118",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, [Kanal] AS d1 FROM [vertrieb].[Auftraege] GROUP BY [Region], [Kanal]",
+    "origin": "data"
+  },
+  {
+    "id": "A119",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 YEAR([Region]) AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY YEAR([Region])",
+    "origin": "data"
+  },
+  {
+    "id": "A120",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Nettowert] AS d0, COUNT(*) AS v FROM [vertrieb].[Auftraege] GROUP BY [Nettowert]",
+    "origin": "data"
+  },
+  {
+    "id": "A121",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Nettowert] LIKE N'1%' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A122",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] LIKE N'N!%' ESCAPE N'!' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A123",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] NOT IN (N'Nord') GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A124",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE NOT ([Region] = N'Nord') GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A125",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = [Kanal] GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A126",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] IN (N'a', [Kanal]) GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A127",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE EXISTS (SELECT 1 FROM [vertrieb].[Regionen]) GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A128",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] AS a GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A129",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [a].[Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] GROUP BY [a].[Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A130",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) OVER () AS v FROM [vertrieb].[Auftraege]",
+    "origin": "data"
+  },
+  {
+    "id": "A131",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] = N'Nord' AND 1 = 1 GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A132",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] IS NOT DISTINCT FROM N'Nord' GROUP BY [Region]",
+    "origin": "data"
+  },
+  {
+    "id": "A133",
+    "group": "shape",
+    "code": "DATA-SQL-GUARD",
+    "text": "SELECT TOP 10001 [Region] AS d0, SUM([Nettowert]) AS v FROM [vertrieb].[Auftraege] WHERE [Region] IN (N'r0', N'r1', N'r2', N'r3', N'r4', N'r5', N'r6', N'r7', N'r8', N'r9', N'r10', N'r11', N'r12', N'r13', N'r14', N'r15', N'r16', N'r17', N'r18', N'r19', N'r20', N'r21', N'r22', N'r23', N'r24', N'r25', N'r26', N'r27', N'r28', N'r29', N'r30', N'r31', N'r32', N'r33', N'r34', N'r35', N'r36', N'r37', N'r38', N'r39', N'r40', N'r41', N'r42', N'r43', N'r44', N'r45', N'r46', N'r47', N'r48', N'r49', N'r50', N'r51', N'r52', N'r53', N'r54', N'r55', N'r56', N'r57', N'r58', N'r59', N'r60', N'r61', N'r62', N'r63', N'r64', N'r65', N'r66', N'r67', N'r68', N'r69', N'r70', N'r71', N'r72', N'r73', N'r74', N'r75', N'r76', N'r77', N'r78', N'r79', N'r80', N'r81', N'r82', N'r83', N'r84', N'r85', N'r86', N'r87', N'r88', N'r89', N'r90', N'r91', N'r92', N'r93', N'r94', N'r95', N'r96', N'r97', N'r98', N'r99', N'r100') GROUP BY [Region]",
+    "origin": "data"
+  }
+]

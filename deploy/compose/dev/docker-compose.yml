@@ -1,0 +1,85 @@
+# papaia Data — local development environment.
+#
+# PostgreSQL and Keycloak in the versions pinned by the platform core. Synthetic
+# users only (one per role of spec 8.2); secrets come from the untracked .env
+# (make dev-env). Ports bind to 127.0.0.1: this stack must never be reachable
+# from other hosts.
+name: papaia-data-dev
+
+services:
+  data-db:
+    image: postgres:18.3
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: data
+      POSTGRES_USER: data_owner
+      POSTGRES_PASSWORD: ${DATA_DEV_DB_PASSWORD:?run make dev-env}
+    ports:
+      - "127.0.0.1:${DATA_DEV_DB_PORT:-56532}:5432"
+    volumes:
+      - data-dev-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U data_owner -d data"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    labels:
+      de.fidonis.module: papaia-data-dev
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.0
+    restart: unless-stopped
+    # Development mode over HTTP. Never use these settings outside a developer
+    # machine.
+    command: ["start-dev", "--import-realm", "--http-port=8080"]
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${DATA_DEV_DB_PASSWORD:?run make dev-env}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${DATA_DEV_KC_ADMIN_PASSWORD:?run make dev-env}
+      KC_HEALTH_ENABLED: "true"
+      KC_HOSTNAME: http://localhost:${DATA_DEV_KC_PORT:-56580}
+    ports:
+      - "127.0.0.1:${DATA_DEV_KC_PORT:-56580}:8080"
+    volumes:
+      # Rendered by keycloak/render_realm.py (make dev-env).
+      - type: bind
+        source: ./keycloak/import
+        target: /opt/keycloak/data/import
+        read_only: true
+    healthcheck:
+      test: ["CMD-SHELL", "{ printf 'HEAD /health/ready HTTP/1.0\\r\\n\\r\\n' >&0; grep 'HTTP/1.0 200'; } 0<>/dev/tcp/localhost/9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    labels:
+      de.fidonis.module: papaia-data-dev
+
+  # Separate server so that experiments on data-db (crash, restore) never touch
+  # the identity provider.
+  keycloak-db:
+    image: postgres:18.3
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${DATA_DEV_DB_PASSWORD:?run make dev-env}
+    volumes:
+      - data-dev-kcdb:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    labels:
+      de.fidonis.module: papaia-data-dev
+
+volumes:
+  data-dev-pgdata:
+  data-dev-kcdb:

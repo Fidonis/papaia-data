@@ -1,0 +1,12 @@
+{% import "pk/components.html" as pk with context %}
+{#- The steps of the guided dialog as a kit list: reached steps are links with the done
+    symbol, the current step is marked, later steps are plain text. -#}
+<nav aria-label="{{ t['dialog.steps'] }}">
+<ol class="pk-list" data-pk-density="compact">
+{% for item in steps %}
+{% set symbol = "arrow-right" if item.current else ("circle-check" if item.href else "clock") %}
+<li class="pk-list-row"{% if item.href and not item.current %} data-pk-linked{% endif %}><span class="pk-list-symbol">{{ pk.icon(symbol) }}</span><div class="pk-list-body">
+<p class="pk-list-primary">{% if item.current %}<span aria-current="step"><strong>{{ item.label }}</strong></span>{% elif item.href %}<a class="pk-list-link" href="{{ item.href }}">{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}</p></div></li>
+{% endfor %}
+</ol>
+</nav>

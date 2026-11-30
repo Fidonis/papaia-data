@@ -1,0 +1,7 @@
+{% import "pk/components.html" as pk with context %}
+{{ pk.lead(t["page.help.text"]) }}
+{% call pk.section(t["page.help.topics"], "help-topics") %}
+{% call pk.card(t["page.help.terms"], "help-terms") %}
+{{ pk.dl(terms) }}
+{% endcall %}
+{% endcall %}

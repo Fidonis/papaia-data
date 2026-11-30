@@ -1,0 +1,185 @@
+name: CI
+
+# One pipeline for hosted CI and for the local run of repositories without a
+# remote: plain `run:` steps in a job container pinned by digest, no
+# expressions, no third-party actions besides the checkout (whose only input
+# is the fetch depth; the token is read-only through `permissions`). Every
+# step calls a make target, so `make ci` locally runs the same checks.
+# CONTRIBUTING.md lists the jobs; tests/repo/test_ci_workflow.py keeps both
+# in step.
+#
+# The job containers run as root, while a job of this repository that runs on
+# the runner itself (images.yml) must be able to clean the checkout. The last
+# step of every job therefore hands the checkout back to the owner of its
+# directory, whatever the job's outcome.
+
+on:
+  push:
+    branches: [main, "releases/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Pinned tools of scripts/ci/install-tools.sh; the Makefile puts them first
+  # on the PATH.
+  CI_TOOLS: /tmp/ci-tools
+  # Python comes from the job container, never from a download.
+  UV_PYTHON_DOWNLOADS: never
+  # Virtual environments live in the job's /tmp next to the uv cache, not in
+  # the checkout: fewer writes through a shared mount and hardlinks instead of
+  # copies. Spike environments get their own path (see the Makefile).
+  UV_PROJECT_ENVIRONMENT: /tmp/venv
+  # Fewer files open at once; a shared runner host can run out of file handles.
+  UV_CONCURRENT_INSTALLS: "4"
+  # The checkout belongs to the runner's user, the job container runs as root:
+  # git refuses such a repository ("dubious ownership") and every check that
+  # lists or reads tracked files fails. Trust it for the job's git calls only,
+  # as command-scope configuration through the environment; the container is
+  # discarded after the job.
+  GIT_CONFIG_COUNT: "1"
+  GIT_CONFIG_KEY_0: safe.directory
+  GIT_CONFIG_VALUE_0: "*"
+
+jobs:
+  lint:
+    name: Lint, type check, wording, foreign marks, allowlist
+    runs-on: ubuntu-latest
+    # Includes the license allowlist of every spike environment (large packages).
+    timeout-minutes: 60
+    container:
+      image: docker.io/library/python:3.12.13-trixie@sha256:dd4fe98ab39f91e936f8e7e7a65a3ce59ecfb11e32f9a125b3132779920ba7f7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install pinned tools
+        run: scripts/ci/install-tools.sh uv shellcheck hadolint
+      - name: Lint
+        run: make lint
+      - name: Hand the checkout back to the runner's user
+        if: always()
+        run: make ci-restore-owner
+
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: docker.io/library/python:3.12.13-trixie@sha256:dd4fe98ab39f91e936f8e7e7a65a3ce59ecfb11e32f9a125b3132779920ba7f7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install pinned tools
+        run: scripts/ci/install-tools.sh uv
+      - name: Tests
+        run: make test
+      - name: Hand the checkout back to the runner's user
+        if: always()
+        run: make ci-restore-owner
+
+  licenses:
+    name: License policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: docker.io/library/python:3.12.13-trixie@sha256:dd4fe98ab39f91e936f8e7e7a65a3ce59ecfb11e32f9a125b3132779920ba7f7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install pinned tools
+        run: scripts/ci/install-tools.sh uv
+      # Includes a self test: a seeded forbidden license must fail the check.
+      - name: Licenses against the shared policy
+        run: make check-licenses-policy
+      - name: Hand the checkout back to the runner's user
+        if: always()
+        run: make ci-restore-owner
+
+  discipline:
+    name: Repository rules and conformance static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: docker.io/library/python:3.12.13-trixie@sha256:dd4fe98ab39f91e936f8e7e7a65a3ce59ecfb11e32f9a125b3132779920ba7f7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install pinned tools
+        run: scripts/ci/install-tools.sh uv
+      - name: Commit metadata of the whole history
+        run: make check-history
+      - name: Sign-off, rights register and titles of the whole history
+        run: make check-commits RANGE=HEAD
+      - name: Conformance static checks
+        run: make check-static
+      - name: Handover schema digest against its pin
+        run: make check-handover
+      - name: Injection corpus (attack collection) against Data
+        run: make check-injection
+      - name: Hand the checkout back to the runner's user
+        if: always()
+        run: make ci-restore-owner
+
+  design:
+    name: Design check of the console (kit pk-conform --design)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: docker.io/library/python:3.12.13-trixie@sha256:dd4fe98ab39f91e936f8e7e7a65a3ce59ecfb11e32f9a125b3132779920ba7f7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install pinned tools
+        run: scripts/ci/install-tools.sh uv node
+      # pk-conform from the vendored npm package of the kit (digest in
+      # vendor/papaia-kit/js/kit-js.lock), contract files from the installed
+      # wheel; no checkout of the kit and no secret. Findings that only the
+      # page rebuild removes are listed in ui/design-known.yaml.
+      - name: Design checks over the pages of ui/pages.yaml, both themes
+        run: make design
+      - name: Hand the checkout back to the runner's user
+        if: always()
+        run: make ci-restore-owner
+
+  secrets:
+    name: Secret scan (full history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: docker.io/library/python:3.12.13-trixie@sha256:dd4fe98ab39f91e936f8e7e7a65a3ce59ecfb11e32f9a125b3132779920ba7f7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: a secret removed in a later commit is still leaked.
+          fetch-depth: 0
+      - name: Install pinned tools
+        run: scripts/ci/install-tools.sh gitleaks
+      - name: Scan repository history
+        run: make secrets
+      - name: Hand the checkout back to the runner's user
+        if: always()
+        run: make ci-restore-owner
+
+  vulnerabilities:
+    name: Dependency vulnerability scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: docker.io/library/python:3.12.13-trixie@sha256:dd4fe98ab39f91e936f8e7e7a65a3ce59ecfb11e32f9a125b3132779920ba7f7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install pinned tools
+        run: scripts/ci/install-tools.sh osv-scanner
+      - name: Known vulnerabilities of the locked dependencies
+        run: make vulns
+      - name: Hand the checkout back to the runner's user
+        if: always()
+        run: make ci-restore-owner

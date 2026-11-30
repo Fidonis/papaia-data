@@ -1,0 +1,9 @@
+{
+  "runtime": "runsc-hardened",
+  "starts": 500,
+  "p50_s": 0.079,
+  "p95_s": 0.097,
+  "max_s": 0.131,
+  "threshold_p95_s": 5.0,
+  "status": "measured"
+}

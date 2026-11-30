@@ -1,0 +1,7 @@
+{% import "pk/components.html" as pk with context %}
+<div class="pk-error" role="alert">
+  {{ pk.icon("circle-x") }}
+  <p data-pk-part="what">{{ what }}{% if consequence %} <span data-pk-part="consequence">{{ consequence }}</span>{% endif %}</p>
+  <p data-pk-part="todo">{{ todo }}</p>
+  <p data-pk-part="id">{{ label }}: <code>{{ reference }}</code></p>
+</div>

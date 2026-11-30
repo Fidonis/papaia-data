@@ -1,0 +1,319 @@
+{
+  "skl2onnx": "1.20.0",
+  "onnxruntime": "1.32.0",
+  "tolerance": 1e-05,
+  "pipelines": 22,
+  "passed": 19,
+  "share": 0.864,
+  "threshold_share": 0.9,
+  "spike_passed": false,
+  "not_in_set": "time series (exponential smoothing, theta, Croston/TSB): no ONNX converter; forecasts are tables, see README",
+  "results": [
+    {
+      "pipeline": "clf_logreg",
+      "task": "clf",
+      "double": {
+        "error": "NotImplemented: [ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Imputer(1) node with name 'Imputer'",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 1.0067736322394438e-07,
+        "ok": true,
+        "convert_s": 0.01
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "clf_rf",
+      "task": "clf",
+      "double": {
+        "error": "NotImplemented: [ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Imputer(1) node with name 'Imputer'",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 3.1943733180828104e-07,
+        "ok": true,
+        "convert_s": 0.23
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "clf_hgb",
+      "task": "clf",
+      "double": {
+        "error": "ValueError: Unable to create node 'TreeEnsembleClassifier' with name='TreeEnsembleClassifier' and attributes={'base_values': array([0.15866536], dtype=float32),\n 'class_ids",
+        "ok": false
+      },
+      "float": {
+        "error": "ValueError: Unable to create node 'TreeEnsembleClassifier' with name='TreeEnsembleClassifier' and attributes={'base_values': array([0.15866536], dtype=float32),\n 'class_ids",
+        "ok": false
+      },
+      "passed": false
+    },
+    {
+      "pipeline": "clf_gb",
+      "task": "clf",
+      "double": {
+        "error": "Fail: [ONNXRuntimeError] : 1 : FAIL : Type Error: Type (tensor(double)) of output arg (probabilities) of node (N10) does not match expected type (tensor(float)).",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 1.0009619555439997e-07,
+        "ok": true,
+        "convert_s": 0.03
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "clf_extratrees",
+      "task": "clf",
+      "double": {
+        "error": "Fail: [ONNXRuntimeError] : 1 : FAIL : Type Error: Type (tensor(double)) of output arg (probabilities) of node (TreeEnsembleClassifier) does not match expected type (t",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 2.590889519593631e-07,
+        "ok": true,
+        "convert_s": 0.21
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "clf_tree",
+      "task": "clf",
+      "double": {
+        "error": "Fail: [ONNXRuntimeError] : 1 : FAIL : Type Error: Type (tensor(double)) of output arg (probabilities) of node (TreeEnsembleClassifier) does not match expected type (t",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 2.5915062984438464e-08,
+        "ok": true,
+        "convert_s": 0.02
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "clf_knn",
+      "task": "clf",
+      "double": {
+        "error": "NotImplemented: [ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Imputer(1) node with name 'Imputer'",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 2.781550090258378e-08,
+        "ok": true,
+        "convert_s": 0.07
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "clf_svc_rbf",
+      "task": "clf",
+      "double": {
+        "error": "NotImplemented: [ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Imputer(1) node with name 'Imputer'",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 7.990796815349199e-07,
+        "ok": true,
+        "convert_s": 0.03
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "clf_nb",
+      "task": "clf",
+      "double": {
+        "error": "NotImplemented: [ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Imputer(1) node with name 'Imputer'",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 1.0251282359097225e-06,
+        "ok": true,
+        "convert_s": 0.02
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "clf_mlp",
+      "task": "clf",
+      "double": {
+        "error": "NotImplemented: [ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Imputer(1) node with name 'Imputer'",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 1.7729524642851047e-07,
+        "ok": true,
+        "convert_s": 0.03
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "clf_poly_logreg",
+      "task": "clf",
+      "double": {
+        "error": "Fail: [ONNXRuntimeError] : 1 : FAIL : Type Error: Type parameter (T) of Optype (Concat) bound to different types (tensor(float) and tensor(double) in node (Concat1).",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 3.5365376588325503e-07,
+        "ok": true,
+        "convert_s": 0.04
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "clf_logreg_balanced",
+      "task": "clf",
+      "double": {
+        "error": "NotImplemented: [ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Imputer(1) node with name 'Imputer'",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 1.1707943936567489e-07,
+        "ok": true,
+        "convert_s": 0.02
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "reg_ridge",
+      "task": "reg",
+      "double": {
+        "error": "NotImplemented: [ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Imputer(1) node with name 'Imputer'",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 1.7954415305609928e-06,
+        "ok": true,
+        "convert_s": 0.02
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "reg_lasso",
+      "task": "reg",
+      "double": {
+        "error": "NotImplemented: [ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Imputer(1) node with name 'Imputer'",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 1.5321582953475854e-06,
+        "ok": true,
+        "convert_s": 0.02
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "reg_rf",
+      "task": "reg",
+      "double": {
+        "error": "Fail: [ONNXRuntimeError] : 1 : FAIL : Type Error: Type (tensor(double)) of output arg (variable) of node (TreeEnsembleRegressor) does not match expected type (tensor(",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 3.0535888395633037e-06,
+        "ok": true,
+        "convert_s": 0.41
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "reg_hgb",
+      "task": "reg",
+      "double": {
+        "error": "ValueError: Unable to create node 'TreeEnsembleRegressor' with name='TreeEnsembleRegressor' and attributes={'base_values': array([-0.27345267]),\n 'n_targets': 1,\n 'nodes_fa",
+        "ok": false
+      },
+      "float": {
+        "error": "ValueError: Unable to create node 'TreeEnsembleRegressor' with name='TreeEnsembleRegressor' and attributes={'base_values': array([-0.27345267], dtype=float32),\n 'n_targets'",
+        "ok": false
+      },
+      "passed": false
+    },
+    {
+      "pipeline": "reg_gb",
+      "task": "reg",
+      "double": {
+        "error": "Fail: [ONNXRuntimeError] : 1 : FAIL : Type Error: Type (tensor(double)) of output arg (variable) of node (TreeEnsembleRegressor) does not match expected type (tensor(",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 2.3814024121548982e-06,
+        "ok": true,
+        "convert_s": 0.03
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "reg_knn",
+      "task": "reg",
+      "double": {
+        "error": "NotImplemented: [ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Imputer(1) node with name 'Imputer'",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 8.925666561410139e-07,
+        "ok": true,
+        "convert_s": 0.07
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "reg_svr",
+      "task": "reg",
+      "double": {
+        "error": "NotImplemented: [ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Imputer(1) node with name 'Imputer'",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 1.53993034182065e-05,
+        "ok": false,
+        "convert_s": 0.05
+      },
+      "passed": false
+    },
+    {
+      "pipeline": "reg_poly_ridge",
+      "task": "reg",
+      "double": {
+        "error": "Fail: [ONNXRuntimeError] : 1 : FAIL : Type Error: Type parameter (T) of Optype (Concat) bound to different types (tensor(float) and tensor(double) in node (Concat1).",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 6.422664961647229e-06,
+        "ok": true,
+        "convert_s": 0.04
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "anom_isoforest",
+      "task": "anom",
+      "double": {
+        "error": "RuntimeError: Conflicted constraint 'T', got types [FloatTensorType(shape=[]), DoubleTensorType(shape=[])] operator=Add.",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 1.9322612854200116e-07,
+        "ok": true,
+        "convert_s": 3.32
+      },
+      "passed": true
+    },
+    {
+      "pipeline": "clu_kmeans",
+      "task": "clu",
+      "double": {
+        "error": "NotImplemented: [ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for Imputer(1) node with name 'Imputer'",
+        "ok": false
+      },
+      "float": {
+        "max_abs_dev": 0.0,
+        "ok": true,
+        "convert_s": 0.01
+      },
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+[
+ {
+  "role": "vertrieb-alle",
+  "database": "ShowroomErp",
+  "schema": "vertrieb",
+  "object": "Regionen",
+  "purpose": "Liste der Regionen"
+ },
+ {
+  "role": "vertrieb-alle",
+  "database": "ShowroomErp",
+  "schema": "vertrieb",
+  "object": "Auftraege",
+  "free_sql": true,
+  "purpose": "Auftragswert je Region"
+ },
+ {
+  "role": "vertrieb-sued-west-ost",
+  "database": "ShowroomErp",
+  "schema": "vertrieb",
+  "object": "Regionen",
+  "purpose": "Liste der Regionen"
+ },
+ {
+  "role": "vertrieb-sued-west-ost",
+  "database": "ShowroomErp",
+  "schema": "vertrieb",
+  "object": "Auftraege",
+  "free_sql": true,
+  "purpose": "Auftragswert je Region"
+ },
+ {
+  "role": "vertrieb-alle",
+  "database": "ShowroomErp",
+  "schema": "vertrieb",
+  "object": "Kunden",
+  "identity_policy": {
+   "any_of": [
+    {
+     "column": "Betreuer",
+     "claim": "preferred_username"
+    }
+   ]
+  },
+  "purpose": "eigene Kunden"
+ },
+ {
+  "role": "vertrieb-sued-west-ost",
+  "database": "ShowroomErp",
+  "schema": "vertrieb",
+  "object": "Kunden",
+  "columns": {
+   "mode": "exclude",
+   "names": [
+    "Kreditlimit"
+   ]
+  },
+  "row_policy": {
+   "default": "deny",
+   "conditions": [
+    {
+     "column": "Region",
+     "mode": "allow",
+     "values": [
+      "Süd",
+      "West",
+      "Ost"
+     ]
+    }
+   ]
+  },
+  "purpose": "Kunden der Regionen"
+ },
+ {
+  "role": "vertrieb-alle",
+  "database": "ShowroomErp",
+  "schema": "vertrieb",
+  "object": "Kontakte",
+  "row_policy": {
+   "default": "deny",
+   "conditions": [
+    {
+     "column": "Region",
+     "mode": "allow",
+     "values": [
+      "Nord",
+      "Süd",
+      "West",
+      "Ost"
+     ]
+    }
+   ]
+  },
+  "purpose": "Kontaktverlauf"
+ },
+ {
+  "role": "vertrieb-sued-west-ost",
+  "database": "ShowroomErp",
+  "schema": "vertrieb",
+  "object": "Kontakte",
+  "row_policy": {
+   "default": "deny",
+   "conditions": [
+    {
+     "column": "Region",
+     "mode": "allow",
+     "values": [
+      "Süd",
+      "West",
+      "Ost"
+     ]
+    }
+   ]
+  },
+  "purpose": "Kontaktverlauf der Regionen"
+ },
+ {
+  "role": "hr",
+  "database": "ShowroomErp",
+  "schema": "personal",
+  "object": "Gehaelter",
+  "purpose": "Gehaltsbänder"
+ }
+]

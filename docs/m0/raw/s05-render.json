@@ -1,0 +1,56 @@
+{
+  "node": "v26.7.0",
+  "codeGenerationBlocked": true,
+  "vega": "6.4.0",
+  "vegaLite": "6.5.0",
+  "positive": 9,
+  "renderedOk": 9,
+  "controlWithoutInterpreter": "failed as expected: EvalError: Code generation from strings disallowed for this context",
+  "results": {
+    "bar": {
+      "svgBytes": 7989,
+      "external": false,
+      "error": null
+    },
+    "grouped_bar": {
+      "svgBytes": 16094,
+      "external": false,
+      "error": null
+    },
+    "line": {
+      "svgBytes": 13940,
+      "external": false,
+      "error": null
+    },
+    "area": {
+      "svgBytes": 16024,
+      "external": false,
+      "error": null
+    },
+    "point": {
+      "svgBytes": 41851,
+      "external": false,
+      "error": null
+    },
+    "histogram": {
+      "svgBytes": 15214,
+      "external": false,
+      "error": null
+    },
+    "boxplot": {
+      "svgBytes": 9841,
+      "external": false,
+      "error": null
+    },
+    "heatmap": {
+      "svgBytes": 10983,
+      "external": false,
+      "error": null
+    },
+    "filtered": {
+      "svgBytes": 5201,
+      "external": false,
+      "error": null
+    }
+  }
+}

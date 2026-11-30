@@ -1,0 +1,99 @@
+# papaia Data uv project root.
+#
+# The root is not a distributable package: it pins the tool chain for the
+# repository checks under scripts/ and carries the shared lint, type and test
+# configuration. Product code lives in members of the uv workspace (apps/data:
+# the service `data`). Spikes have their own project in spikes/ so that
+# throw-away dependencies never enter this lockfile.
+
+[project]
+name = "papaia-data-repo"
+version = "0.0.0"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["papaia-data"]
+
+[tool.uv]
+package = false
+# papaia-kit accepts cryptography from 46.0.7; releases before 50.0.0 have
+# known vulnerabilities (make vulns), so the floor is raised here.
+override-dependencies = ["cryptography>=50.0.0"]
+
+[tool.uv.workspace]
+members = ["apps/data"]
+
+[tool.uv.sources]
+# Never resolved from a package index.
+papaia-kit = { path = "vendor/papaia-kit/0.1.0/papaia_kit-0.1.0-py3-none-any.whl" }
+papaia-data = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4",
+    "pytest-cov>=6.2",
+    "ruff>=0.12",
+    "mypy>=1.17",
+    "yamllint>=1.37",
+    "pyyaml>=6.0.3",
+    "types-pyyaml>=6.0.12.20250915",
+    "types-jsonschema>=4.25.1.20251009",
+    # Shared repository checks of the platform (license policy, commit
+    # metadata, conformance static checks). The wheel is vendored; kit.lock
+    # names its version, source commit and SHA-256, and uv.lock pins the hash.
+    "papaia-kit==0.1.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["docs/spec", "spikes"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "N", "RET", "SIM", "ASYNC", "S", "PL"]
+ignore = ["PLR0913"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**/*.py" = ["S101", "S105", "S106", "S108", "S311", "S603", "S607", "PLR2004", "PLC0415"]
+# The repository checks call git and uv and read files by design.
+"scripts/*.py" = ["S603", "S607"]
+
+[tool.ruff.format]
+quote-style = "double"
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+explicit_package_bases = true
+mypy_path = ["scripts", "apps/data/src"]
+
+[[tool.mypy.overrides]]
+# The PostgreSQL driver and the schema validator ship no type information.
+module = ["asyncpg", "asyncpg.*", "jsonschema", "jsonschema.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+pythonpath = ["scripts", "apps/data/tests"]
+addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config", "-ra"]
+xfail_strict = true
+filterwarnings = ["error"]
+markers = [
+    "core: installs the add-on with a checkout of the core (PAPAIA_CORE; make test-core)",
+    "live: builds the image and runs the add-on's compose file (Docker; make test-live)",
+    "registry: release round trip on a throwaway registry (Docker, buildx; make test-images)",
+    "db: runs against a throwaway PostgreSQL in DATA_TEST_DATABASE_URL (Docker; make test-db)",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "check_licenses",
+    "check_commits",
+    "check_doc_links",
+    "check_foreign_marks",
+    "check_root_markdown",
+    "release_images",
+    "papaia_data",
+]

@@ -1,0 +1,16 @@
+{% import "pk/components.html" as pk with context %}
+{% import "data/macros.html" as data with context %}
+{% include "data/dialog-steps.html" %}
+{#- The dialog of the kit drawn in the page, so the step works without script; saving
+    in Data's own store is pattern 3 (no integration is written). -#}
+<section class="pk-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+<h2 id="confirm-title">{{ t['dialog.title.confirm'] }}</h2>
+{{ pk.dl(summary) }}
+{% call data.form(action) %}
+<p id="confirm-text">{{ t['dialog.confirm.text'] }}</p>
+<div class="pk-dialog-actions">
+{{ pk.button(t['dialog.confirm.save'], variant="primary", type="submit") }}
+{{ pk.button(t['dialog.back'], href=back) }}
+</div>
+{% endcall %}
+</section>

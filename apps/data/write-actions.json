@@ -1,0 +1,120 @@
+{
+  "format": "papaia-data.write-actions/1",
+  "actions": [
+    {
+      "operation": "create_dataset",
+      "class": "wirkt_auf_andere",
+      "reason": "A new dataset appears in the metric catalog of every person with a Data role."
+    },
+    {
+      "operation": "create_dataset_version",
+      "class": "wirkt_auf_andere",
+      "reason": "A new dataset version is offered to every author who builds metrics on the dataset."
+    },
+    {
+      "operation": "create_metric",
+      "class": "wirkt_auf_andere",
+      "reason": "A new metric appears in the metric catalog of every person with a Data role."
+    },
+    {
+      "operation": "create_metric_version",
+      "class": "wirkt_auf_andere",
+      "reason": "A new metric version is offered to every person who uses the metric in analyses."
+    },
+    {
+      "operation": "review_metric",
+      "class": "wirkt_auf_andere",
+      "reason": "The review status is shown with every number of the metric version, in Data and in Studio dashboards that use it."
+    },
+    {
+      "operation": "create_analysis",
+      "class": "endgueltig",
+      "reason": "Versions are never changed or deleted; the analysis stays as created."
+    },
+    {
+      "operation": "create_analysis_version",
+      "class": "endgueltig",
+      "reason": "Versions are never changed or deleted; a later version replaces it only in use."
+    },
+    {
+      "operation": "hand_over_analysis",
+      "class": "endgueltig",
+      "reason": "The draft in Studio exists once per analysis version and is not taken back by Data."
+    },
+    {
+      "operation": "record_metric_usage",
+      "class": "wirkt_auf_andere",
+      "reason": "The usage is listed to the metric's responsible person and reviewers, and the used version can no longer be withdrawn."
+    },
+    {
+      "operation": "delete_metric_usage",
+      "class": "wirkt_auf_andere",
+      "reason": "The app leaves the usage list of the metric, and the metric version can be withdrawn again by its responsible person."
+    },
+    {
+      "operation": "archive_analysis",
+      "class": "endgueltig",
+      "reason": "The report lands in the archive once, at most once, and Data cannot take it back out."
+    },
+    {
+      "operation": "request_metric",
+      "class": "wirkt_auf_andere",
+      "reason": "The request appears as a task in \"Meine Aufgaben\" of its recipients, and the project waits for the metric until the request ends."
+    },
+    {
+      "operation": "refuse_metric_request",
+      "class": "endgueltig",
+      "reason": "A request ends once; the refusal and its reason reach the requester and the project is open again without a metric."
+    },
+    {
+      "operation": "set_source_limits",
+      "class": "wirkt_auf_andere",
+      "reason": "The limits of a source apply to every person's calls to it through Data."
+    },
+    {
+      "operation": "lock_source",
+      "class": "wirkt_auf_andere",
+      "reason": "A locked source answers no call of any person through Data, analyses and reports included."
+    },
+    {
+      "operation": "unlock_source",
+      "class": "wirkt_auf_andere",
+      "reason": "Unlocking lets every person's calls reach the source again."
+    },
+    {
+      "operation": "set_sidebar",
+      "class": "umkehrbar",
+      "reason": "The sidebar state of this browser is switched back with the same control."
+    },
+    {
+      "operation": "suggest_metric",
+      "class": "umkehrbar",
+      "reason": "Nothing is stored or changed: the question goes to the model gateway and the proposal is only shown until the person confirms it."
+    },
+    {
+      "operation": "create_project",
+      "class": "umkehrbar",
+      "reason": "A new project is visible to its owner only; the owner deletes it in the personal area."
+    },
+    {
+      "operation": "update_project",
+      "class": "umkehrbar",
+      "reason": "Title, selection and step of the owner's own project; the owner changes them again at any time."
+    },
+    {
+      "operation": "ask_question",
+      "class": "umkehrbar",
+      "reason": "Starts a project of the person, visible to them only; the owner deletes it in the personal area."
+    },
+    {
+      "operation": "save_project",
+      "class": "umkehrbar",
+      "reason": "A choice in a step of the owner's own project; going back changes it again. The handover itself is its own action."
+    },
+    {
+      "operation": "request_build_right",
+      "class": "wirkt_auf_andere",
+      "reason": "The request appears as a task \"Baurecht für <Name>\" for every Studio administrator; Data cannot take it back."
+    }
+  ]
+}

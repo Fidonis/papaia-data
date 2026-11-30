@@ -1,0 +1,14 @@
+{% import "pk/components.html" as pk with context %}
+<div class="pk-error" role="alert">
+  {{ pk.icon("circle-x") }}
+  <p data-pk-part="what">{{ t['dialog.build_right.what'] }}{% if consequence %} <span data-pk-part="consequence">{{ consequence }}</span>{% endif %}</p>
+  {% if request_action %}
+  <form method="post" action="{{ request_action }}" data-pk-part="todo">
+    <input type="hidden" name="pk_csrf" value="{{ csrf }}">
+    <button type="submit" class="pk-btn" data-pk-variant="primary">{{ t['dialog.build_right.request'] }}</button>
+  </form>
+  {% else %}
+  <p data-pk-part="todo">{{ ask }}</p>
+  {% endif %}
+  <p data-pk-part="id">{{ label }}: <code>{{ reference }}</code></p>
+</div>

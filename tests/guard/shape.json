@@ -1,0 +1,45 @@
+{
+  "database": "ShowroomErp",
+  "schema": "vertrieb",
+  "table": "Auftraege",
+  "row_limit": 10000,
+  "measure": "Nettowert",
+  "stand": "GeaendertAm",
+  "columns": [
+    {
+      "name": "Region",
+      "sql_type": "nvarchar",
+      "role": "dimension"
+    },
+    {
+      "name": "KundeId",
+      "sql_type": "int",
+      "role": "dimension"
+    },
+    {
+      "name": "Kanal",
+      "sql_type": "varchar",
+      "role": "dimension"
+    },
+    {
+      "name": "Storniert",
+      "sql_type": "bit",
+      "role": "dimension"
+    },
+    {
+      "name": "Datum",
+      "sql_type": "date",
+      "role": "time"
+    },
+    {
+      "name": "GeaendertAm",
+      "sql_type": "datetime2",
+      "role": "time"
+    },
+    {
+      "name": "Nettowert",
+      "sql_type": "decimal",
+      "role": "measure"
+    }
+  ]
+}

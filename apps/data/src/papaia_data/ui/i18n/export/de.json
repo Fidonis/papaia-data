@@ -1,0 +1,562 @@
+[
+  {
+    "key": "module.title",
+    "text": "Data",
+    "kind": "title"
+  },
+  {
+    "key": "nav.group.catalog",
+    "text": "Kennzahlenkatalog",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.catalog",
+    "text": "Kennzahlenkatalog",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.group.reviews",
+    "text": "Prüfen",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.reviews",
+    "text": "Prüfaufgaben",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.group.admin",
+    "text": "Verwaltung",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.admin.integrations",
+    "text": "Anbindungen",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.admin.settings",
+    "text": "Einstellungen",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.admin.audit",
+    "text": "Audit-Log",
+    "kind": "nav"
+  },
+  {
+    "key": "page.overview.title",
+    "text": "Übersicht",
+    "kind": "title"
+  },
+  {
+    "key": "page.overview.text",
+    "text": "Mit Data beantworten Sie Fragen an Ihre Daten mit geprüften Kennzahlen und sehen zu jeder Zahl, wie sie berechnet wurde.",
+    "kind": "text"
+  },
+  {
+    "key": "page.overview.places",
+    "text": "Ihre Bereiche in Data",
+    "kind": "title"
+  },
+  {
+    "key": "overview.datasets",
+    "text": "Datensätze",
+    "kind": "title"
+  },
+  {
+    "key": "overview.metrics",
+    "text": "Kennzahlen",
+    "kind": "title"
+  },
+  {
+    "key": "overview.analyses",
+    "text": "Meine Auswertungen",
+    "kind": "title"
+  },
+  {
+    "key": "overview.datasets.none",
+    "text": "Noch ist kein Datensatz angelegt.",
+    "kind": "text"
+  },
+  {
+    "key": "overview.metrics.none",
+    "text": "Noch ist keine Kennzahl angelegt.",
+    "kind": "text"
+  },
+  {
+    "key": "overview.analyses.none",
+    "text": "Sie haben noch keine Auswertung gespeichert.",
+    "kind": "text"
+  },
+  {
+    "key": "overview.responsible",
+    "text": "Verantwortlich: {person}",
+    "kind": "text"
+  },
+  {
+    "key": "overview.you",
+    "text": "Sie",
+    "kind": "text"
+  },
+  {
+    "key": "page.catalog.title",
+    "text": "Kennzahlenkatalog",
+    "kind": "title"
+  },
+  {
+    "key": "page.catalog.text",
+    "text": "Hier erscheinen die Datensätze und Kennzahlen, sobald sie angelegt sind.",
+    "kind": "text"
+  },
+  {
+    "key": "page.reviews.title",
+    "text": "Prüfaufgaben",
+    "kind": "title"
+  },
+  {
+    "key": "page.reviews.text",
+    "text": "Hier erscheinen Kennzahlen, die auf Ihre Prüfung warten.",
+    "kind": "text"
+  },
+  {
+    "key": "page.integrations.title",
+    "text": "Anbindungen freischalten",
+    "kind": "title"
+  },
+  {
+    "key": "page.integrations.text",
+    "text": "Hier erscheinen die Anbindungen, die Sie für Data freischalten können.",
+    "kind": "text"
+  },
+  {
+    "key": "page.settings.title",
+    "text": "Einstellungen",
+    "kind": "title"
+  },
+  {
+    "key": "page.settings.text",
+    "text": "Hier erscheinen die Einstellungen von Data.",
+    "kind": "text"
+  },
+  {
+    "key": "page.help.title",
+    "text": "Hilfe",
+    "kind": "title"
+  },
+  {
+    "key": "page.help.terms",
+    "text": "Begriffe in Data",
+    "kind": "title"
+  },
+  {
+    "key": "page.help.text",
+    "text": "Diese Begriffe verwendet Data auf allen Seiten und in allen Meldungen.",
+    "kind": "text"
+  },
+  {
+    "key": "page.help.topics",
+    "text": "Hilfethemen",
+    "kind": "title"
+  },
+  {
+    "key": "archive.action",
+    "text": "Im Archiv ablegen",
+    "kind": "button"
+  },
+  {
+    "key": "archive.confirm.title",
+    "text": "Bericht im Archiv ablegen",
+    "kind": "title"
+  },
+  {
+    "key": "archive.confirm.final",
+    "text": "Der Bericht „{title}“ wird im Archiv „{target}“ abgelegt. Das ist endgültig: Data kann ihn dort nicht wieder entfernen.",
+    "kind": "text"
+  },
+  {
+    "key": "archive.confirm.submit",
+    "text": "Ablegen",
+    "kind": "button"
+  },
+  {
+    "key": "archive.confirm.cancel",
+    "text": "Abbrechen",
+    "kind": "button"
+  },
+  {
+    "key": "archive.stored",
+    "text": "Der Bericht ist im Archiv abgelegt.",
+    "kind": "message"
+  },
+  {
+    "key": "archive.no_write_right",
+    "text": "Kein Schreibrecht im Archiv. Der Bericht wurde nicht abgelegt. Laden Sie ihn herunter oder bitten Sie die Verwaltung des Archivs um das Schreibrecht.",
+    "kind": "message"
+  },
+  {
+    "key": "archive.unclear",
+    "text": "Ablage unklar: Das Archiv hat nicht rechtzeitig geantwortet. Der Bericht kann abgelegt sein oder nicht. Prüfen Sie im Archiv, bevor Sie erneut ablegen.",
+    "kind": "message"
+  },
+  {
+    "key": "nav.group.ask",
+    "text": "Fragen",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.ask",
+    "text": "Neue Frage",
+    "kind": "nav"
+  },
+  {
+    "key": "nav.projects",
+    "text": "Meine Vorhaben",
+    "kind": "nav"
+  },
+  {
+    "key": "page.ask.title",
+    "text": "Neue Frage",
+    "kind": "title"
+  },
+  {
+    "key": "page.projects.title",
+    "text": "Meine Vorhaben",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.steps",
+    "text": "Schritte",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.step.question",
+    "text": "Frage",
+    "kind": "nav"
+  },
+  {
+    "key": "dialog.step.dataset",
+    "text": "Datensatz",
+    "kind": "nav"
+  },
+  {
+    "key": "dialog.step.metric",
+    "text": "Kennzahl",
+    "kind": "nav"
+  },
+  {
+    "key": "dialog.step.preview",
+    "text": "Vorschau",
+    "kind": "nav"
+  },
+  {
+    "key": "dialog.step.confirm",
+    "text": "Bestätigung",
+    "kind": "nav"
+  },
+  {
+    "key": "dialog.step.handover",
+    "text": "Übergabe",
+    "kind": "nav"
+  },
+  {
+    "key": "dialog.title.question",
+    "text": "Ihre Frage",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.title.dataset",
+    "text": "Worüber möchten Sie etwas wissen?",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.title.metric",
+    "text": "Kennzahl wählen",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.title.preview",
+    "text": "Vorschau",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.title.confirm",
+    "text": "Bestätigung",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.title.handover",
+    "text": "Übergabe an Studio",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.next",
+    "text": "Weiter",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.back",
+    "text": "Zurück",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.ask.text",
+    "text": "Stellen Sie Ihre Frage in eigenen Worten. Data schlägt eine passende Kennzahl vor; ausgeführt wird erst nach Ihrer Bestätigung.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.ask.label",
+    "text": "Ihre Frage (freiwillig)",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.ask.hint",
+    "text": "Ohne Frage wählen Sie im nächsten Schritt selbst aus.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.question.proposal",
+    "text": "Vorschlag",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.question.accept",
+    "text": "Vorschlag übernehmen",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.question.manual",
+    "text": "Selbst auswählen",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.question.choose",
+    "text": "Wählen Sie unten den Datensatz, zu dem Ihre Frage passt.",
+    "kind": "message"
+  },
+  {
+    "key": "dialog.question.unavailable",
+    "text": "Vorschlag nicht verfügbar. Wählen Sie unten den Datensatz, zu dem Ihre Frage passt.",
+    "kind": "message"
+  },
+  {
+    "key": "dialog.dataset.label",
+    "text": "Datensatz",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.dataset.search",
+    "text": "Datensatz suchen",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.dataset.find",
+    "text": "Suchen",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.dataset.none",
+    "text": "Kein Datensatz passt zu Ihrer Auswahl.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.metric.dimension",
+    "text": "Aufteilen nach",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.metric.whole",
+    "text": "Ohne Aufteilung",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.metric.choose",
+    "text": "Diese Kennzahl wählen",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.metric.status.reviewed",
+    "text": "geprüft",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.metric.status.draft",
+    "text": "ungeprüft",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.metric.status.outdated",
+    "text": "veraltet",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.metric.note.draft",
+    "text": "Diese Kennzahl hat noch niemand geprüft. Die Zahlen können sich ändern.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.metric.note.outdated",
+    "text": "Diese Kennzahl ist als veraltet markiert.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.metric.none",
+    "text": "Zu Ihrer Auswahl gibt es noch keine Kennzahl. Die verantwortliche Person des Datensatzes kann sie anlegen.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.metric.request",
+    "text": "Kennzahl anfragen",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.metric.requested",
+    "text": "Ihre Anfrage ist bei der verantwortlichen Person des Datensatzes. Sie finden das Vorhaben unter „Meine Vorhaben“.",
+    "kind": "message"
+  },
+  {
+    "key": "dialog.preview.sentence",
+    "text": "„{metric}“ im Datensatz „{dataset}“.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.preview.sentence_by",
+    "text": "„{metric}“ je „{dimension}“ im Datensatz „{dataset}“.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.preview.table",
+    "text": "Vorschau, waagerecht rollbar",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.preview.empty",
+    "text": "Für diese Auswahl liefert die Anbindung keine Werte, die Sie sehen dürfen. Es wird keine Zahl angezeigt.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.preview.provenance",
+    "text": "Nachweis: gelesen mit Ihren Rechten aus {object} über die Anbindung {source}.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.preview.title",
+    "text": "Titel",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.confirm.text",
+    "text": "Mit der Bestätigung speichert Data Ihre Auswahl als Auswertung. Eine spätere Änderung wird eine neue Version.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.confirm.save",
+    "text": "Bestätigen und speichern",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.handover.saved",
+    "text": "Die Auswertung „{title}“ ist gespeichert (Version {version}).",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.handover.build",
+    "text": "Dashboard in Studio bauen",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.handover.done",
+    "text": "Der Dashboard-Entwurf ist in Studio angelegt.",
+    "kind": "message"
+  },
+  {
+    "key": "dialog.handover.open",
+    "text": "Entwurf in Studio öffnen",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.handover.function",
+    "text": "Dashboard-Entwurf anlegen",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.handover.unavailable",
+    "text": "Studio ist in dieser Installation nicht verfügbar. Ihre Auswertung bleibt gespeichert.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.handover.kept",
+    "text": "Ihre Auswertung finden Sie unter „Meine Vorhaben“.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.build_right.what",
+    "text": "Sie dürfen in Studio keine Dashboards bauen.",
+    "kind": "message"
+  },
+  {
+    "key": "dialog.build_right.request",
+    "text": "Baurecht anfragen",
+    "kind": "button"
+  },
+  {
+    "key": "dialog.build_right.ask",
+    "text": "Baurecht erhalten Sie über {contact}.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.build_right.contact",
+    "text": "die Verwaltung",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.build_right.requested",
+    "text": "Ihre Anfrage ist bei der Verwaltung. Sobald Sie Baurecht haben, übergeben Sie die Auswertung unter „Meine Vorhaben“ erneut.",
+    "kind": "message"
+  },
+  {
+    "key": "dialog.projects.step",
+    "text": "Erreichter Schritt",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.projects.state",
+    "text": "Zustand",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.projects.changed",
+    "text": "Geändert",
+    "kind": "title"
+  },
+  {
+    "key": "dialog.projects.none",
+    "text": "Sie haben noch kein Vorhaben. Beginnen Sie mit einer neuen Frage.",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.state.offen",
+    "text": "In Arbeit",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.state.wartet_auf_kennzahl",
+    "text": "Wartet auf eine Kennzahl",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.state.entwurf_in_studio",
+    "text": "Entwurf in Studio",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.state.wartet_auf_pruefung",
+    "text": "Wartet auf Prüfung",
+    "kind": "text"
+  },
+  {
+    "key": "dialog.state.geteilt",
+    "text": "Geteilt",
+    "kind": "text"
+  }
+]

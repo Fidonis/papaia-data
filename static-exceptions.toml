@@ -1,0 +1,41 @@
+# Exceptions of this repository from `papaia-kit conformance static`
+# (generated code execution, query and scope building, model names).
+#
+# One entry per place: rule, file, enclosing function or class (`within`),
+# reported subject, `input` (`fixed` or `operator-config`), reason, expiry and
+# approval. A value a person, an event or a model can feed is never an
+# exception. Entries whose approved_by says "countersignature pending" hold
+# only until the joint acceptance, which requires the security officer's
+# countersignature for every entry.
+
+version = 1
+
+[[exception]]
+rule = "code-exec"
+path = "scripts/check_commits.py"
+within = "commits"
+subject = "subprocess.run"
+input = "operator-config"
+reason = "Repository check run in CI only: fixed git log argument list without a shell; the revision range comes from the make call."
+expires = 2027-05-20
+approved_by = "data maintainers (security officer countersignature pending)"
+
+[[exception]]
+rule = "code-exec"
+path = "scripts/release_images.py"
+within = "dirty_inputs"
+subject = "subprocess.run"
+input = "operator-config"
+reason = "Release build check: fixed git status argument list without a shell; the paths come from deploy/images/images.toml and are validated as regular files inside the repository, not symlinks."
+expires = 2027-05-20
+approved_by = "data maintainers (security officer countersignature pending)"
+
+[[exception]]
+rule = "code-exec"
+path = "scripts/release_images.py"
+within = "build"
+subject = "subprocess.run"
+input = "operator-config"
+reason = "Release build: docker buildx argument list from build_command without a shell; version, platforms and paths are checked by pattern and the registry prefix from the environment by checked_prefix before they enter the list; all other flags are fixed."
+expires = 2027-05-20
+approved_by = "data maintainers (security officer countersignature pending)"

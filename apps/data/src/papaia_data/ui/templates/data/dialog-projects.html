@@ -1,0 +1,33 @@
+{% import "pk/components.html" as pk with context %}
+{% if projects %}
+<div class="pk-table-scroll" tabindex="0" role="region" aria-label="{{ t['page.projects.title'] }}">
+  <table class="pk-table">
+    <thead>
+      <tr>
+        <th scope="col">{{ t['dialog.preview.title'] }}</th>
+        <th scope="col">{{ t['dialog.projects.step'] }}</th>
+        <th scope="col">{{ t['dialog.projects.state'] }}</th>
+        <th scope="col">{{ t['dialog.projects.changed'] }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for project in projects %}
+      <tr>
+        <td><a href="{{ project.href }}">{{ project.title }}</a></td>
+        <td>{{ project.step }}</td>
+        <td>{{ project.state }}</td>
+        <td><time datetime="{{ project.updated.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{{ project.updated.strftime('%d.%m.%Y') }}</time></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="pk-empty" data-pk-state="empty">
+  {{ pk.icon("inbox", size="lg") }}
+  <p>{{ t['dialog.projects.none'] }}</p>
+</div>
+{% endif %}
+<div class="pk-form-actions">
+  <a class="pk-btn" data-pk-variant="primary" href="/ask">{{ t['page.ask.title'] }}</a>
+</div>

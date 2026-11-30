@@ -1,0 +1,76 @@
+{
+  "contract": "papaia.data-handover/1",
+  "note": "Synthetic vectors for schemas/data-handover-1.json. Each case applies its edits to base: set replaces the value at a path (list of keys and indices), delete removes it. Valid cases must validate, invalid cases must not.",
+  "base": {
+    "contract_version": "papaia.data-handover/1",
+    "idempotency_key": "6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f",
+    "title": "Umsatz je Region",
+    "analysis": {"id": "an-umsatz-region", "version": 3},
+    "dataset": {"id": "ds-auftraege", "version": 7},
+    "metrics": [
+      {"id": "km-umsatz", "version": 2},
+      {"id": "km-auftragszahl", "version": 1}
+    ],
+    "charts": [
+      {
+        "kind": "balken",
+        "metric": {"id": "km-umsatz", "version": 2},
+        "dimensions": ["region"],
+        "filters": [
+          {"field": "jahr", "op": "eq", "value": 2026, "viewer_changeable": true}
+        ]
+      },
+      {"kind": "kachel", "metric": {"id": "km-auftragszahl", "version": 1}}
+    ],
+    "data_class": "internal",
+    "review_status": "geprueft",
+    "return_url": "https://data.example.test/analyses/an-umsatz-region/versions/3"
+  },
+  "valid": [
+    {"name": "base"},
+    {"name": "unchecked analysis", "set": [[["review_status"], "ungeprueft"]]},
+    {"name": "highest data class", "set": [[["data_class"], "professional_secret"]]},
+    {"name": "chart without dimensions and filters", "delete": [["charts", 0, "dimensions"], ["charts", 0, "filters"]]},
+    {"name": "line chart", "set": [[["charts", 0, "kind"], "linie"]]},
+    {"name": "table", "set": [[["charts", 0, "kind"], "tabelle"]]},
+    {"name": "filter with a list of values", "set": [[["charts", 0, "filters", 0], {"field": "region", "op": "in", "value": ["Nord", "Sued"], "viewer_changeable": false}]]},
+    {"name": "filter with a range", "set": [[["charts", 0, "filters", 0], {"field": "monat", "op": "between", "value": [1, 6], "viewer_changeable": true}]]},
+    {"name": "filter without a value", "set": [[["charts", 0, "filters", 0], {"field": "aktiv", "op": "eq", "viewer_changeable": false}]]},
+    {"name": "title of 120 characters", "set": [[["title"], "Tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"]]},
+    {"name": "return url with origin marker", "set": [[["return_url"], "https://data.example.test/analyses/an-umsatz-region/versions/3?from=studio"]]}
+  ],
+  "invalid": [
+    {"name": "other contract version", "set": [[["contract_version"], "papaia.data-handover/2"]]},
+    {"name": "missing contract version", "delete": [["contract_version"]]},
+    {"name": "result rows", "set": [[["rows"], [["Nord", 1200], ["Sued", 900]]]]},
+    {"name": "query text", "set": [[["query"], "SELECT region, sum(betrag) FROM auftraege GROUP BY region"]]},
+    {"name": "token", "set": [[["token"], "synthetic-token-value"]]},
+    {"name": "credentials", "set": [[["credentials"], {"user": "synthetic", "password": "synthetic"}]]},
+    {"name": "fetch url", "set": [[["fetch_url"], "https://data.example.test/api/v1/metrics/km-umsatz/versions/2/query"]]},
+    {"name": "evidence url", "set": [[["evidence_url"], "https://data.example.test/evidence/1"]]},
+    {"name": "person in the object", "set": [[["responsible"], "anton.analyst"]]},
+    {"name": "rows inside a reference", "set": [[["dataset", "rows"], [[1]]]]},
+    {"name": "query inside a chart", "set": [[["charts", 0, "query"], "SELECT 1"]]},
+    {"name": "rows as a filter value", "set": [[["charts", 0, "filters", 0, "value"], {"rows": [["Nord", 1200]]}]]},
+    {"name": "nested list as a filter value", "set": [[["charts", 0, "filters", 0, "value"], [["Nord", 1200]]]]},
+    {"name": "unknown field in a filter", "set": [[["charts", 0, "filters", 0, "sql"], "region = 'Nord'"]]},
+    {"name": "idempotency key not a uuid", "set": [[["idempotency_key"], "not-a-uuid"]]},
+    {"name": "empty title", "set": [[["title"], ""]]},
+    {"name": "title of 121 characters", "set": [[["title"], "Ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"]]},
+    {"name": "version zero", "set": [[["analysis", "version"], 0]]},
+    {"name": "version as text", "set": [[["dataset", "version"], "7"]]},
+    {"name": "reference without version", "delete": [["metrics", 0, "version"]]},
+    {"name": "empty id", "set": [[["metrics", 0, "id"], ""]]},
+    {"name": "no metrics", "set": [[["metrics"], []]]},
+    {"name": "no charts", "set": [[["charts"], []]]},
+    {"name": "unknown chart kind", "set": [[["charts", 0, "kind"], "torte"]]},
+    {"name": "unknown filter operator", "set": [[["charts", 0, "filters", 0, "op"], "like"]]},
+    {"name": "filter without viewer flag", "delete": [["charts", 0, "filters", 0, "viewer_changeable"]]},
+    {"name": "unknown data class", "set": [[["data_class"], "secret"]]},
+    {"name": "unknown review status", "set": [[["review_status"], "freigegeben"]]},
+    {"name": "plain http return url", "set": [[["return_url"], "http://data.example.test/analyses/an-umsatz-region/versions/3"]]},
+    {"name": "return url with user info", "set": [[["return_url"], "https://user:pw@data.example.test/analyses/x"]]},
+    {"name": "missing return url", "delete": [["return_url"]]},
+    {"name": "missing analysis", "delete": [["analysis"]]}
+  ]
+}

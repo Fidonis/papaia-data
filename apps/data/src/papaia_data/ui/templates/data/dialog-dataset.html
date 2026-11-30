@@ -1,0 +1,10 @@
+{% import "pk/components.html" as pk with context %}
+{% import "data/macros.html" as data with context %}
+{% include "data/dialog-steps.html" %}
+{% call data.form(action, method="get", role="search") %}
+{{ pk.field("search", "q", t['dialog.dataset.search'], id="search", value=search) | limited("q", limits.q) }}
+<div class="pk-form-actions">
+{{ pk.button(t['dialog.dataset.find'], variant="ghost", type="submit") }}
+</div>
+{% endcall %}
+{% include "data/dialog-choose.html" %}

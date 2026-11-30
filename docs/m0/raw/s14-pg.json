@@ -1,0 +1,67 @@
+{
+  "flow_image": "sha256:b0b25df38196ed3f171764ea83f4e870cc1a837cc4fe35f3121d318dc334d76b",
+  "source": {
+    "rows": 9000000,
+    "table_bytes": 1117265920,
+    "generate_s": 19.8
+  },
+  "runs": {
+    "direct": [
+      {
+        "ssl": "t|TLSv1.3|TLS_AES_256_GCM_SHA384",
+        "bytes": 1054246896,
+        "s": 6.99,
+        "mb_s": 150.9
+      },
+      {
+        "ssl": "t|TLSv1.3|TLS_AES_256_GCM_SHA384",
+        "bytes": 1054246896,
+        "s": 5.39,
+        "mb_s": 195.5
+      },
+      {
+        "ssl": "t|TLSv1.3|TLS_AES_256_GCM_SHA384",
+        "bytes": 1054246896,
+        "s": 5.15,
+        "mb_s": 204.7
+      }
+    ],
+    "egress": [
+      {
+        "ssl": "t|TLSv1.3|TLS_AES_256_GCM_SHA384",
+        "bytes": 1054246896,
+        "s": 4.95,
+        "mb_s": 212.8
+      },
+      {
+        "ssl": "t|TLSv1.3|TLS_AES_256_GCM_SHA384",
+        "bytes": 1054246896,
+        "s": 5.09,
+        "mb_s": 207.1
+      },
+      {
+        "ssl": "t|TLSv1.3|TLS_AES_256_GCM_SHA384",
+        "bytes": 1054246896,
+        "s": 4.8,
+        "mb_s": 219.8
+      }
+    ]
+  },
+  "plain_tcp_through_egress": "rejected: psql: error: connection to server at \"10.231.141.10\", port 15432 failed: FATAL:  pg_hba.conf rejects connection for host \"192.168.224.3\", user \"reader\", databas",
+  "egress_log_tail": [
+    "{\"connection\": \"s14-pg\", \"mode\": \"forward\", \"peer\": \"10.231.141.2\", \"provider\": \"data-sql\", \"target\": \"pg-source:5432\", \"ts\": 1794958608.045, \"verdict\": \"allowed\"}",
+    "{\"bytes_in\": 1102200883, \"bytes_out\": 1815, \"connection\": \"s14-pg\", \"mode\": \"forward\", \"peer\": \"10.231.141.2\", \"pinned_ip\": \"192.168.224.2\", \"provider\": \"data-sql\", \"target\": \"pg-source:5432\", \"ts\": 1794958612.821, \"verdict\": \"closed\"}",
+    "{\"connection\": \"s14-pg\", \"mode\": \"forward\", \"peer\": \"10.231.141.2\", \"provider\": \"data-sql\", \"target\": \"pg-source:5432\", \"ts\": 1794958613.341, \"verdict\": \"allowed\"}",
+    "{\"bytes_in\": 165, \"bytes_out\": 56, \"connection\": \"s14-pg\", \"mode\": \"forward\", \"peer\": \"10.231.141.2\", \"pinned_ip\": \"192.168.224.2\", \"provider\": \"data-sql\", \"target\": \"pg-source:5432\", \"ts\": 1794958613.343, \"verdict\": \"closed\"}"
+  ],
+  "summary": {
+    "median_mb_s": {
+      "direct": 195.5,
+      "egress": 212.8
+    },
+    "ratio": 1.088,
+    "tls_all": true,
+    "threshold": "egress >= 50 % of direct; TLS up to the source",
+    "passed": true
+  }
+}

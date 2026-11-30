@@ -1,0 +1,29 @@
+{
+  "temporal": {
+    "split": "temporal+grouped",
+    "enforced": [
+      "groups_kept_on_one_side:382"
+    ],
+    "holdout_rows": 11,
+    "shared_customers_after_split": 0,
+    "findings": [
+      "holdout_too_small:11_rows_2_positives"
+    ],
+    "holdout_pr_auc": 0.4167
+  },
+  "no_time_column": {
+    "split": "grouped-random",
+    "enforced": [
+      "groups_kept_on_one_side:600"
+    ],
+    "holdout_rows": 624,
+    "shared_customers_after_split": 0,
+    "findings": [],
+    "holdout_pr_auc": 0.5465
+  },
+  "control_naive_row_split": {
+    "shared_customers_after_split": 391,
+    "holdout_pr_auc": 0.5526
+  },
+  "passed": true
+}

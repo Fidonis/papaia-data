@@ -1,0 +1,19 @@
+{
+  "name": "spike-s05-charts",
+  "private": true,
+  "version": "0.0.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Throw-away spike S5: chart subset, rendering without code generation from strings",
+  "scripts": {
+    "render": "node --disallow-code-generation-from-strings render.mjs",
+    "negative": "node --disallow-code-generation-from-strings negative.mjs",
+    "licenses": "node licenses.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "vega": "6.4.0",
+    "vega-interpreter": "2.3.2",
+    "vega-lite": "6.5.0"
+  }
+}

@@ -1,0 +1,36 @@
+# License exceptions of this repository, read by `papaia-kit licenses check`
+# against the shared license policy of the platform (PLT-40). The stricter
+# allowlist of this repository (license-allowlist.toml, ADR 0003) applies in
+# addition and is checked by `make check-licenses`.
+#
+# An [[exception]] lets one package version pass in one scope although its
+# license class is only "allowed with exception" there; it names package,
+# exact version, license, scope, reason, ADR, expiry and approval. A
+# [[verified]] entry replaces empty or ambiguous package metadata with the
+# license checked at its source. This repository has no [[exception]].
+
+version = 1
+
+# Installed by pytest on Windows only (environment marker), so its metadata is
+# absent from the Linux and macOS environments the check runs in.
+[[verified]]
+package = "colorama"
+version = "0.4.6"
+license = "BSD-3-Clause"
+source = "https://github.com/tartley/colorama/blob/0.4.6/LICENSE.txt"
+
+# Required by httpx2 on Emscripten only (environment marker), so its metadata
+# is absent from the Linux and macOS environments the check runs in.
+[[verified]]
+package = "httpx2-jsfetch"
+version = "1.0"
+license = "BSD-3-Clause"
+source = "https://pypi.org/project/httpx2-jsfetch/1.0/ (License-Expression: BSD-3-Clause)"
+
+# Dependency of papaia-kit (0.1.0). Its metadata only carries the classifier
+# "BSD License"; LICENSE.txt in the wheel is the BSD 3-clause text.
+[[verified]]
+package = "jinja2"
+version = "3.1.6"
+license = "BSD-3-Clause"
+source = "https://github.com/pallets/jinja/blob/3.1.6/LICENSE.txt"
