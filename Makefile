@@ -85,9 +85,13 @@ UI_I18N := apps/data/src/papaia_data/ui/i18n
 check-glossary: ## Word check of the interface texts against the kit glossary, W1 to W5 (DAT-28-A3, PLT-27)
 	$(KIT) words check --export-dir $(UI_I18N)/export --map $(UI_I18N)/glossary-map.yaml --exclude 'spikes/**'
 
+# On a pull request CI checks out GitHub's merge of the head into the base. That
+# commit never becomes part of the history, so the check reads the head (HEAD^2).
+HISTORY_REV ?= $(shell if [ "$${GITHUB_EVENT_NAME:-}" = pull_request ] && git rev-parse -q --verify 'HEAD^2' >/dev/null; then echo 'HEAD^2'; else echo HEAD; fi)
+
 .PHONY: check-history
 check-history: ## Author, committer, sign-off, co-author lines and wording of every commit (DAT-34)
-	$(KIT) repo commits HEAD
+	$(KIT) repo commits $(HISTORY_REV)
 
 .PHONY: check-static
 check-static: ## Conformance static checks of the kit (exceptions in static-exceptions.toml)
