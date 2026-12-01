@@ -57,7 +57,7 @@
 
 services:
   data:
-    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:97dc9abbb70f25d59f289e76aaa4fd8974e150b0c9064c051364029a4b488e6d}
+    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:97b9f8abbffad4a26fcaf4354b367adb661cf6219d64a8fb268e8ff698d9f29c}
     restart: unless-stopped
     # The account of the configuration directory, which owns the erasure
     # journal the core binds in (deviation `owner` in deploy/images/images.toml).
@@ -216,7 +216,7 @@ services:
   # them to that account), nothing else mounted. Each copy gets mode 0400
   # while root still owns it; a staged copy replaces an earlier one by rename.
   data-erasure-key:
-    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:97dc9abbb70f25d59f289e76aaa4fd8974e150b0c9064c051364029a4b488e6d}
+    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:97b9f8abbffad4a26fcaf4354b367adb661cf6219d64a8fb268e8ff698d9f29c}
     restart: "no"
     user: "0:0"
     read_only: true
