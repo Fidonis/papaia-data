@@ -113,22 +113,24 @@ def test_refuses_to_start_with_an_unusable_key_without_echoing_it(
     assert served == []
 
 
-def test_refuses_to_start_with_a_malformed_allow_list_without_echoing_it(
+def test_starts_with_a_malformed_allow_list_releasing_nobody_without_echoing_it(
     monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
     served: list[dict[str, Any]],
     key_paths: Path,
 ) -> None:
+    """Data #2: the core replaces the list at every realm sync; a bad one refuses
+    every token until the next, and the service runs on instead of restarting."""
     for key, value in VALID.items():
         monkeypatch.setenv(key, value)
     allowlist = key_paths / "azp-allowlist.json"
     allowlist.write_text('{"version": 1, "audiences": {"papaia-data": "secret-ish"}}')
     monkeypatch.setenv("DATA_AZP_ALLOWLIST_FILE", str(allowlist))
-    assert entry.main() == 2
-    err = capsys.readouterr().err
-    assert "allow list" in err
-    assert "secret-ish" not in err
-    assert served == []
+    with caplog.at_level("WARNING", logger="papaia_data.authz"):
+        assert entry.main() == 0
+    assert "allow list not usable" in caplog.text
+    assert "secret-ish" not in caplog.text
+    assert served != []
 
 
 def test_starts_with_the_allow_list_of_the_core(
