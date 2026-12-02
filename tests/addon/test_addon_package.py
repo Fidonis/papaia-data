@@ -69,11 +69,13 @@ def test_manifest_names_the_module(manifest: dict[str, Any]) -> None:
     assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
 
 
-def test_manifest_is_built_against_generation_14(manifest: dict[str, Any]) -> None:
-    # 14: the restore action `erasure-replay`; the exposes entries stay on 12.
-    assert manifest["requires"] == {"addon_api": [14]}
-    # 1.10.0 is the first core that serves generation 12.
-    assert manifest["papaia_compat"] == ">=1.10.0"
+def test_manifest_is_built_against_generation_20(manifest: dict[str, Any]) -> None:
+    # 20: the core issues the audit client certificate and writes the allow list
+    # of the audience before `up`; a core that serves less refuses the bundle.
+    # The exposes entries stay on 12.
+    assert manifest["requires"] == {"addon_api": [20]}
+    # 1.10.1 is the first core that serves generation 20.
+    assert manifest["papaia_compat"] == ">=1.10.1"
     for entry in manifest["exposes"]:
         assert entry["requires"]["addon_api"] == [12]
 

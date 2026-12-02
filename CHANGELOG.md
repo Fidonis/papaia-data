@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- The add-on requires contract generation 20 of core 1.10.1
+  (`requires.addon_api: [20]`, `papaia_compat: ">=1.10.1"`). Core 1.10.0
+  writes neither the allow list of the audience `papaia-data` nor the audit
+  client certificate of `papaia-data` before `up`, so Data ran there without
+  releasing a client and without delivering an audit row; that core now
+  refuses the add-on instead.
 - Data delivers its audit rows to `papaia-audit` in the stack (#5). The rows
   stayed in the outbox of `data-db`: the bundle set no certificate and did not
   reach `papaia-audit`, and `papaia-audit` takes only certificates of its own

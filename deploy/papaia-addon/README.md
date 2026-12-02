@@ -2,10 +2,14 @@
 
 The package the platform core installs to run Data. Data needs the core
 (proxy, identity service) and nothing else: Flow and Studio are not required.
+The core must be 1.10.1 or later (contract generation 20): it issues the
+audit client certificate of `papaia-data` and writes the allow list of the
+audience `papaia-data` before every start of the add-on. An older core
+refuses the add-on.
 
 | File | Content |
 |---|---|
-| `papaia-app.yaml` | Manifest: contract generation 14, `exposes:` (the interface `data.console` and the four roles), ingress, networks, install prompts, `client_keys`, the backup declaration of every volume (`volumes:`) and the restore action `erasure-replay` (`actions:`) |
+| `papaia-app.yaml` | Manifest: contract generation 20, `exposes:` (the interface `data.console` and the four roles), ingress, networks, install prompts, `client_keys`, the backup declaration of every volume (`volumes:`) and the restore action `erasure-replay` (`actions:`) |
 | `docker-compose.yml` | The two services `data` and `data-db`, the one-shot copy of the erasure key and the model key `data-erasure-key`, and the one-shot copy of the audit certificate `data-audit-init` |
 | `integration/data-audit/copy-client.sh` | The copy step of `data-audit-init` (section "Audit") |
 | `.env.example` | Every variable of the compose file; the core seeds the add-on's `.env` from it |
