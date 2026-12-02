@@ -188,29 +188,62 @@ def test_every_row_goes_into_the_outbox_of_the_database(
     )
     assert isinstance(services.outbox, Outbox)
     assert services.access.trail is services.outbox
-    # Without the client certificate of the platform PKI the rows wait.
+    # Without the audit client folder the rows wait.
     assert not services.outbox.delivers
 
 
-def test_refuses_to_start_with_an_unusable_audit_certificate_without_echoing_it(
+def test_starts_without_the_audit_certificate_and_names_the_missing_files(
     monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    served: list[dict[str, Any]],
+    key_paths: Path,
+) -> None:
+    """Data #5: data-audit-init copies nothing while the core has issued no
+    certificate; `data` starts all the same and its rows wait in the outbox."""
+    for key, value in VALID.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("DATA_AUDIT_CLIENT_DIR", str(key_paths / "audit" / "client"))
+    with caplog.at_level("WARNING", logger="papaia_data.audit"):
+        assert entry.main() == 0
+    assert len(served) == 1
+    assert "ca.crt, client.crt, client.key" in caplog.text
+    assert "the audit rows wait in the outbox" in caplog.text
+
+
+def test_starts_with_an_unusable_audit_certificate_without_echoing_it(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
     capsys: pytest.CaptureFixture[str],
     served: list[dict[str, Any]],
     key_paths: Path,
 ) -> None:
     for key, value in VALID.items():
         monkeypatch.setenv(key, value)
-    pki = key_paths / "pki"
-    pki.mkdir()
+    folder = key_paths / "audit"
+    folder.mkdir()
     for name in ("client.crt", "client.key", "ca.crt"):
-        (pki / name).write_text("not a certificate s3cr3t-pem-body\n")
-    monkeypatch.setenv("DATA_AUDIT_CERT_FILE", str(pki / "client.crt"))
-    monkeypatch.setenv("DATA_AUDIT_KEY_FILE", str(pki / "client.key"))
-    monkeypatch.setenv("DATA_AUDIT_CA_FILE", str(pki / "ca.crt"))
+        (folder / name).write_text("not a certificate s3cr3t-pem-body\n")
+    monkeypatch.setenv("DATA_AUDIT_CLIENT_DIR", str(folder))
+    with caplog.at_level("WARNING", logger="papaia_data.audit"):
+        assert entry.main() == 0
+    assert len(served) == 1
+    assert "cannot be loaded" in caplog.text
+    assert "s3cr3t-pem-body" not in caplog.text + capsys.readouterr().err
+
+
+def test_refuses_to_start_with_an_ingest_address_that_is_not_https(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    served: list[dict[str, Any]],
+    key_paths: Path,
+) -> None:
+    """A mistake of the setup, not a state that heals: the start stops."""
+    for key, value in VALID.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("DATA_AUDIT_CLIENT_DIR", str(key_paths / "audit"))
+    monkeypatch.setenv("DATA_AUDIT_URL", "http://papaia-audit:8443/v1/ingest")
     assert entry.main() == 2
-    err = capsys.readouterr().err
-    assert "audit delivery" in err
-    assert "s3cr3t-pem-body" not in err
+    assert "DATA_AUDIT_URL" in capsys.readouterr().err
     assert served == []
 
 

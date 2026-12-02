@@ -68,3 +68,16 @@ service = "data-erasure-key"
 rule = "capabilities"
 capabilities = ["CHOWN", "DAC_READ_SEARCH"]
 reason = "DAC_READ_SEARCH to read that key, the .env and the volumes the image created for uid 10001, CHOWN to give the copies and the volumes to the account of the configuration directory; all others are dropped"
+
+[[deviation]]
+compose = "deploy/papaia-addon/docker-compose.yml"
+service = "data-audit-init"
+rule = "root"
+reason = "one-shot copy of the audit client certificate the core issues for papaia-data (infra/audit/clients/papaia-data, the key mode 0600 for root or for the owner of the configuration directory) for the account `data` runs as; all three files or none, no network, read-only, exits at once"
+
+[[deviation]]
+compose = "deploy/papaia-addon/docker-compose.yml"
+service = "data-audit-init"
+rule = "capabilities"
+capabilities = ["CHOWN", "DAC_OVERRIDE"]
+reason = "DAC_OVERRIDE to read that key whoever owns it, CHOWN to give the copy to the account of `data`; DAC_READ_SEARCH is not used, since it opens open_by_handle_at; all others are dropped"

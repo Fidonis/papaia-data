@@ -47,6 +47,7 @@ that list.
 | `data-db` | starts as root; `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID` | the PostgreSQL entrypoint hands the data directory and the socket directory to the postgres user (999) once and runs the server as that user |
 | `data` | runs as the account of the configuration directory (`owner`) | the core binds the erasure journal `papaia-data.jsonl` of the backup target into `data`, a file of that account with mode 0600 (contract generation 14, ADR 0026) |
 | `data-erasure-key` | starts as root; `CHOWN`, `DAC_READ_SEARCH` | one-shot, no network: copies the core's installation key `erasure-hmac` and `PAPAIA_MODEL_KEY` of the add-on's `.env` (both mode 0600 for the owner of the configuration directory) with mode 0400 for that account, hands it the volumes `data-keys` and `papaia-erasure`, and exits (ADR 0026, ADR 0027) |
+| `data-audit-init` | starts as root; `CHOWN`, `DAC_OVERRIDE` | one-shot, no network: copies the audit client certificate the core issues for `papaia-data` (`infra/audit/clients/papaia-data`, the key mode 0600 for root or the owner of the configuration directory), all three files or none, for the account `data` runs as, and exits; `DAC_OVERRIDE` rather than `DAC_READ_SEARCH`, which opens `open_by_handle_at` (ADR 0024) |
 
 `data-db` is read-only as well; it writes only to its volume and to the tmpfs
 mounts `/tmp` and `/var/run/postgresql`.

@@ -74,6 +74,10 @@ class Stack:
         (azp / "azp-allowlist.json").write_text(
             json.dumps({"version": 1, "audiences": {"papaia-data": {}}}), encoding="utf-8"
         )
+        # The core's audit client folder of papaia-data, left empty: no
+        # certificate issued, so data-audit-init copies nothing and the rows wait.
+        audit = config / "infra" / "audit" / "clients" / "papaia-data"
+        audit.mkdir(parents=True, mode=0o700)
         # The core's journal of the module: one file, 0600, the account of the
         # configuration directory, bound into the writer service `data` alone.
         journal = workdir / "backup" / "erasure-journal" / "papaia-data.jsonl"
@@ -246,6 +250,13 @@ def test_the_model_key_is_a_file_of_data_and_in_no_environment(stack: Stack) -> 
         info = stack.inspect(service)
         assert not any(stack.model_key in entry for entry in info["Config"]["Env"]), service
     assert stack.inspect("data-erasure-key")["State"]["ExitCode"] == 0
+
+
+def test_data_starts_without_the_audit_certificate(stack: Stack) -> None:
+    # Data #5: data-audit-init found the core's folder empty, copied nothing and
+    # exited 0; `data` runs and its audit rows wait in the outbox.
+    assert stack.inspect("data-audit-init")["State"]["ExitCode"] == 0
+    assert stack.inspect("data")["State"]["Health"]["Status"] == "healthy"
 
 
 def test_health_is_down_without_database(stack: Stack) -> None:

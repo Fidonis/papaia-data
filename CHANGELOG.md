@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Data delivers its audit rows to `papaia-audit` in the stack (#5). The rows
+  stayed in the outbox of `data-db`: the bundle set no certificate and did not
+  reach `papaia-audit`, and `papaia-audit` takes only certificates of its own
+  ingest CA. `data` now presents the audit client certificate the core issues
+  for the source `papaia-data`, read from the folder `DATA_AUDIT_CLIENT_DIR`
+  at each delivery and again when it changes, and checks the server against
+  `ca.crt` of that folder; `DATA_AUDIT_CERT_FILE`, `DATA_AUDIT_KEY_FILE` and
+  `DATA_AUDIT_CA_FILE` are gone. Missing or unusable files no longer stop the
+  start: the rows wait in the outbox, and the log names the cause. The new
+  one-shot `data-audit-init` copies the core's folder
+  `infra/audit/clients/papaia-data` for the account of `data` before every
+  start (all three files or none, root with `CHOWN` and `DAC_OVERRIDE`, no
+  network; the volume `data-audit-client` is never backed up), and the
+  manifest attaches `papaia-audit` to `data-net` (ADR 0024, amendment).
 - The add-on passes the erasure journal gate of core 1.10.0 (contract
   generation 14, ADR 0026): its compose file mounts nothing of the backup
   target any more, which the core refuses even with `--force`. With its

@@ -336,32 +336,30 @@ def test_person_limits_are_bounded(key: str, value: str) -> None:
 
 # --- delivery of the audit (DAT-25, GV-01) -------------------------------------------
 
-_AUDIT_FILES = {
-    "DATA_AUDIT_CERT_FILE": "/run/papaia/pki/papaia-data/data/client.crt",
-    "DATA_AUDIT_KEY_FILE": "/run/papaia/pki/papaia-data/data/client.key",
-    "DATA_AUDIT_CA_FILE": "/run/papaia/pki/papaia-data/data/ca.crt",
-}
+_AUDIT_CLIENT = {"DATA_AUDIT_CLIENT_DIR": "/run/papaia-data/audit/client"}
 
 
-def test_without_a_client_certificate_the_audit_is_not_delivered() -> None:
+def test_without_the_audit_client_folder_the_audit_is_not_delivered() -> None:
     settings = Settings.from_env(_env())
-    assert settings.audit_files is None
+    assert settings.audit_client_dir is None
     assert settings.audit_url == "https://papaia-audit:8443/v1/ingest"
 
 
-def test_the_client_certificate_of_the_audit_is_read_as_three_files() -> None:
-    settings = Settings.from_env(_env(**_AUDIT_FILES))
-    assert settings.audit_files == (
-        "/run/papaia/pki/papaia-data/data/client.crt",
-        "/run/papaia/pki/papaia-data/data/client.key",
-        "/run/papaia/pki/papaia-data/data/ca.crt",
-    )
+def test_the_audit_client_certificate_is_read_from_one_folder() -> None:
+    """The copy of the core's folder infra/audit/clients/papaia-data; the files
+    themselves are read at each delivery, so their absence is no error here."""
+    settings = Settings.from_env(_env(**_AUDIT_CLIENT))
+    assert settings.audit_client_dir == "/run/papaia-data/audit/client"
 
 
-@pytest.mark.parametrize("missing", sorted(_AUDIT_FILES))
-def test_the_three_files_of_the_audit_belong_together(missing: str) -> None:
-    with pytest.raises(ConfigError, match="belong together"):
-        Settings.from_env(_env(**{**_AUDIT_FILES, missing: ""}))
+@pytest.mark.parametrize(
+    "name", ["DATA_AUDIT_CERT_FILE", "DATA_AUDIT_KEY_FILE", "DATA_AUDIT_CA_FILE"]
+)
+def test_the_three_file_settings_of_the_platform_pki_are_gone(name: str) -> None:
+    # papaia-audit takes no certificate of the platform PKI; a leftover
+    # variable fails the start instead of being ignored.
+    with pytest.raises(ConfigError, match=name):
+        Settings.from_env(_env(**{name: "/run/papaia/pki/papaia-data/data/client.crt"}))
 
 
 @pytest.mark.parametrize(
@@ -370,12 +368,12 @@ def test_the_three_files_of_the_audit_belong_together(missing: str) -> None:
 )
 def test_the_audit_is_only_delivered_over_https(url: str) -> None:
     with pytest.raises(ConfigError, match="DATA_AUDIT_URL"):
-        Settings.from_env(_env(DATA_AUDIT_URL=url, **_AUDIT_FILES))
+        Settings.from_env(_env(DATA_AUDIT_URL=url, **_AUDIT_CLIENT))
 
 
-def test_a_relative_certificate_path_is_refused() -> None:
-    with pytest.raises(ConfigError, match="DATA_AUDIT_KEY_FILE"):
-        Settings.from_env(_env(**{**_AUDIT_FILES, "DATA_AUDIT_KEY_FILE": "client.key"}))
+def test_a_relative_audit_client_folder_is_refused() -> None:
+    with pytest.raises(ConfigError, match="DATA_AUDIT_CLIENT_DIR"):
+        Settings.from_env(_env(DATA_AUDIT_CLIENT_DIR="audit/client"))
 
 
 def test_the_export_limit_is_a_class_of_the_scale() -> None:

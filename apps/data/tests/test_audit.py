@@ -3,9 +3,10 @@
 Every row Data writes goes into the outbox of `data-db` with the kit's
 `AsyncAuditWriter`: a write's row in the transaction of the write, a query's
 and a refusal's row in a transaction of its own before the answer leaves. The
-delivery loop sends the outbox to `papaia-audit` when the platform PKI gives
-Data a client certificate; without one the rows wait in the outbox. Data
-serves no route that reads the audit. A row never holds content or a token.
+delivery loop sends the outbox to `papaia-audit` with the audit client
+certificate the core issues for Data (test_audit_delivery.py); without one
+the rows wait in the outbox. Data serves no route that reads the audit. A row
+never holds content or a token.
 """
 
 from __future__ import annotations
@@ -204,7 +205,7 @@ def test_delivery_sends_in_order_and_empties_the_outbox() -> None:
     assert pool.rows == {}
 
 
-def test_without_a_client_certificate_the_rows_wait_in_the_outbox() -> None:
+def test_without_the_audit_client_folder_the_rows_wait_in_the_outbox() -> None:
     pool = FakePool()
     outbox = Outbox(lambda: pool)
     assert not outbox.delivers

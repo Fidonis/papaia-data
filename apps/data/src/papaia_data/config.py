@@ -46,9 +46,7 @@ KNOWN = frozenset(
         "DATA_LIMIT_PERSON_PER_MINUTE",
         "DATA_MODEL_URL",
         "DATA_MODEL_KEY_FILE",
-        "DATA_AUDIT_CERT_FILE",
-        "DATA_AUDIT_KEY_FILE",
-        "DATA_AUDIT_CA_FILE",
+        "DATA_AUDIT_CLIENT_DIR",
         "DATA_AUDIT_URL",
         "DATA_EXPORT_CLASS_MAX",
         "DATA_LIFECYCLE_CERT_FILE",
@@ -59,10 +57,11 @@ KNOWN = frozenset(
 )
 # The erasure journal (papaia_data.me.journal): all three or none.
 ERASURE_REQUIRED = ("DATA_ERASURE_KEY_FILE", "DATA_ERASURE_TARGET_DIR", "DATA_ERASURE_LOCAL_DIR")
-# Client certificate of the platform PKI for the delivery of the audit to
-# papaia-audit (mutual TLS, GV-01): certificate, key and CA, all or none.
-# Without them the rows wait in the outbox of data-db until they are set.
-AUDIT_FILES = ("DATA_AUDIT_CERT_FILE", "DATA_AUDIT_KEY_FILE", "DATA_AUDIT_CA_FILE")
+# The folder with the audit client certificate the core issues for the source
+# papaia-data from the ingest CA of papaia-audit (client.crt, client.key and
+# ca.crt; mutual TLS, GV-01). The files are read at each delivery
+# (papaia_data.audit): while they are missing or unusable the rows wait in the
+# outbox of data-db and the service runs on. Unset: nothing is delivered.
 DEFAULT_AUDIT_URL = "https://papaia-audit:8443/v1/ingest"
 # The listener of the core start gate's lifecycle actions (papaia_data.lifecycle):
 # Data's certificate and key of the platform PKI and the CA of its callers, all
@@ -176,8 +175,9 @@ class Settings:
     # None: suggestions are off.
     model_url: str | None = None
     model_key_file: str = DEFAULT_MODEL_KEY_FILE
-    # Certificate, key and CA file of the audit delivery; None: not delivered.
-    audit_files: tuple[str, str, str] | None = None
+    # Folder of the audit client certificate (client.crt, client.key, ca.crt);
+    # None: not delivered.
+    audit_client_dir: str | None = None
     audit_url: str = DEFAULT_AUDIT_URL
     export_class_max: str = DEFAULT_EXPORT_CLASS_MAX
     # Certificate, key and CA file of the lifecycle listener; None: it does not run.
@@ -242,7 +242,11 @@ class Settings:
             ),
             model_url=_url(env, "DATA_MODEL_URL") if env.get("DATA_MODEL_URL") else None,
             model_key_file=_path(env, "DATA_MODEL_KEY_FILE", DEFAULT_MODEL_KEY_FILE),
-            audit_files=_audit_files(env),
+            audit_client_dir=(
+                _path(env, "DATA_AUDIT_CLIENT_DIR", "")
+                if env.get("DATA_AUDIT_CLIENT_DIR")
+                else None
+            ),
             audit_url=_audit_url(env),
             export_class_max=_data_class(env, "DATA_EXPORT_CLASS_MAX", DEFAULT_EXPORT_CLASS_MAX),
             lifecycle_files=_lifecycle_files(env, journal=erasure[0] is not None),
@@ -370,16 +374,6 @@ def _path(env: Mapping[str, str], key: str, default: str) -> str:
     if any(part in (".", "..") for part in value.split("/")):
         raise ConfigError(f"{key}: must not contain '.' or '..' segments")
     return value
-
-
-def _audit_files(env: Mapping[str, str]) -> tuple[str, str, str] | None:
-    given = [key for key in AUDIT_FILES if env.get(key)]
-    if not given:
-        return None
-    if len(given) != len(AUDIT_FILES):
-        raise ConfigError(f"{', '.join(AUDIT_FILES)}: belong together, set all or none")
-    cert, key, ca = (_path(env, name, "") for name in AUDIT_FILES)
-    return cert, key, ca
 
 
 def _audit_url(env: Mapping[str, str]) -> str:

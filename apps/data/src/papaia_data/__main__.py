@@ -11,10 +11,12 @@ on `data-db` (applying missing migrations; a schema the service does not know
 stops the start), applies the stored limits and locks of the sources, opens the
 erasure journal when it is configured (an unusable key stops the start), writes
 every audit row into the outbox on `data-db` and delivers it to `papaia-audit`
-when the client certificate of the platform PKI is configured (an unusable one
-stops the start), reads the key of the model gateway (without an address or a
-usable key suggestions are off; nothing else changes) and serves on port 8080
-of every interface of the container. The compose file publishes no host port;
+with the audit client certificate of the folder `DATA_AUDIT_CLIENT_DIR`
+(missing or unusable files never stop the start: the rows wait in the outbox,
+and the log names the missing files), reads the key of the model gateway
+(without an address or a usable key suggestions are off; nothing else
+changes) and serves on port 8080 of every interface of the container. The
+compose file publishes no host port;
 the proxy reaches the service on the add-on's network. With the erasure
 journal the kit's start check runs before anything is served, and with the
 certificate of the lifecycle listener the core start gate reaches
@@ -85,7 +87,7 @@ class LifecycleTlsError(ValueError):
 
 
 class AuditDeliveryError(ValueError):
-    """The client certificate of the audit delivery is unusable; names no file content."""
+    """The address of the audit delivery is refused; a missing certificate is not an error."""
 
     subject = "audit delivery"
 
@@ -97,8 +99,9 @@ def build_services(
 
     ContractError when the handover schema is missing or of another contract
     version; KeyFileError when the client key is unusable; AuditDeliveryError
-    when the client certificate of the audit delivery is; ValueError when the
-    check chain cannot run with the settings (for example an http issuer).
+    when the address of the audit delivery is refused (never for the audit
+    client certificate, whose rows wait while it is missing); ValueError when
+    the check chain cannot run with the settings (for example an http issuer).
     """
     contract = Contract.from_file(Path(settings.handover_schema_file))
     signer = load_or_create(Path(settings.ui_key_file))

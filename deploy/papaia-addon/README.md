@@ -6,7 +6,8 @@ The package the platform core installs to run Data. Data needs the core
 | File | Content |
 |---|---|
 | `papaia-app.yaml` | Manifest: contract generation 14, `exposes:` (the interface `data.console` and the four roles), ingress, networks, install prompts, `client_keys`, the backup declaration of every volume (`volumes:`) and the restore action `erasure-replay` (`actions:`) |
-| `docker-compose.yml` | The two services `data` and `data-db`, and the one-shot copy of the erasure key and the model key `data-erasure-key` |
+| `docker-compose.yml` | The two services `data` and `data-db`, the one-shot copy of the erasure key and the model key `data-erasure-key`, and the one-shot copy of the audit certificate `data-audit-init` |
+| `integration/data-audit/copy-client.sh` | The copy step of `data-audit-init` (section "Audit") |
 | `.env.example` | Every variable of the compose file; the core seeds the add-on's `.env` from it |
 
 ## What runs
@@ -16,17 +17,20 @@ The package the platform core installs to run Data. Data needs the core
 | `data` | `ghcr.io/fidonis/papaia-data`, version and digest (`deploy/images/data/Containerfile`), port 8080 | `data-net`, `data-db` | `data-keys` (private keys of `papaia-data-ui` and `papaia-data`, in every backup); root file system read-only, `/tmp` as tmpfs, CA directory of the core read-only under `/certs`, `$PAPAIA_CONFIG_DIR/addons/papaia-data/keys` for the public key sets, `$PAPAIA_CONFIG_DIR/platform/services.json` read-only |
 | `data-db` | PostgreSQL 16.16, version and digest | `data-db` (internal) | `data-db` (in every backup); root file system read-only, `/tmp` and `/var/run/postgresql` as tmpfs |
 | `data-erasure-key` | the image of `data`, one-shot | none | copies `$PAPAIA_CONFIG_DIR/security/erasure-hmac` into `data-erasure-key` and `PAPAIA_MODEL_KEY` of `$PAPAIA_CONFIG_DIR/addons/papaia-data/.env` (read-only) into `data-model-key`, and hands both copies and the volumes `data-keys` and `papaia-erasure` to the account of the configuration directory, then exits; starts as root with `CHOWN` and `DAC_READ_SEARCH` only |
+| `data-audit-init` | the image of `data`, one-shot | none | copies the audit client certificate of `$PAPAIA_CONFIG_DIR/infra/audit/clients/papaia-data` (read-only) into `data-audit-client` for the account of the configuration directory, all three files or none, then exits, also without a certificate; starts as root with `CHOWN` and `DAC_OVERRIDE` only |
 
 `data` also mounts the volume `papaia-erasure` (local copy of its erasure
 journal), `data-erasure-key` read-only and `data-model-key` read-only at
 `/run/secrets` (its key for the model gateway as the file
 `/run/secrets/data-model.key`; never an environment variable, and no Compose
 secret, which Compose 5.6 refuses for a read-only service;
-`docs/adr/0027-modellschluessel-als-datei-aus-dem-einmaldienst.md`). None of
-the three is ever backed up: the journal is kept at the backup target, the
-installation key in the core's configuration directory, and the core makes
-the model key again. The compose file mounts nothing of the backup
-target: with its profile `lifecycle` the core creates
+`docs/adr/0027-modellschluessel-als-datei-aus-dem-einmaldienst.md`), and
+`data-audit-client` read-only at `/run/papaia-data/audit` (the copy of its
+audit client certificate, section "Audit"). None of the four is ever backed
+up: the journal is kept at the backup target, the installation key in the
+core's configuration directory, the core makes the model key again, and the
+audit certificate is copied anew at every start. The compose file mounts
+nothing of the backup target: with its profile `lifecycle` the core creates
 `erasure-journal/papaia-data.jsonl` there and binds that one file into
 `data` at `/var/lib/papaia-backup/erasure-journal/` (contract generation 14;
 `docs/adr/0026-loeschjournal-bindet-der-kern.md`).
@@ -40,7 +44,8 @@ capabilities to hand its directories to the postgres user and runs the server
 as that user (reasons and verification: `docs/images.md`).
 
 No service publishes a host port. The core's proxy reaches `data:8080` on
-`data-net`; the identity service joins the same network. `data-db` is on the
+`data-net`; the identity service, the model gateway and the audit store
+`papaia-audit` join the same network. `data-db` is on the
 internal network `data-db` only, which no core service joins and which has no
 way out.
 
@@ -389,7 +394,10 @@ routes go without the check.
    core's catalog render creates, and the installation key
    `$PAPAIA_CONFIG_DIR/security/erasure-hmac` (the core creates it with its
    `lifecycle` profile). Compose creates none of them: without the key the
-   project does not start. The erasure journal at the backup target is the
+   project does not start. The folder of the audit client certificate,
+   `$PAPAIA_CONFIG_DIR/infra/audit/clients/papaia-data`, is the one Compose
+   creates when it is missing, so Data starts without the certificate and
+   keeps its audit rows until the core issues it (section "Audit"). The erasure journal at the backup target is the
    core's to bind (`backup target init`, profile `lifecycle`); without it
    deletions go to the local copy with a provisional sequence number and the
    health of `data` reports the target as unreachable.
@@ -441,7 +449,8 @@ install` as above, after the core's own upgrade.
 `backup: include`: `data-db` (definitions with their versions and review
 status, usages, projects, the audit outbox) and `data-keys` (the private keys
 the realm knows; the backup is encrypted). It never archives
-`papaia-erasure`, `data-erasure-key` and `data-model-key`. Data stores no result rows of a
+`papaia-erasure`, `data-erasure-key`, `data-model-key` and
+`data-audit-client`. Data stores no result rows of a
 source, so no backup holds one (DAT-07, DAT-33-A3).
 
 Every deletion in the personal area first writes one line to the erasure
@@ -537,15 +546,31 @@ id; never a search text, a title, a value, a result or a token.
   operator's role and can switch them off; such an intervention is found by
   the hash chain of `papaia-audit`, and a front row removed before delivery
   leaves a gap in `source_seq` that `papaia-audit` refuses and reports.
-- Delivery to `papaia-audit` (`POST /v1/ingest`, mutual TLS only) runs while
-  the client certificate of the platform PKI is configured:
-  `DATA_AUDIT_CERT_FILE`, `DATA_AUDIT_KEY_FILE` and `DATA_AUDIT_CA_FILE`, all
-  three or none, and optionally `DATA_AUDIT_URL` (default
-  `https://papaia-audit:8443/v1/ingest`, https only). An unusable certificate
-  stops the start (exit 2). Without them the rows wait, complete, in the
-  outbox; the outbox is part of `data-db` and of its backup. This compose
-  file does not yet mount a certificate of the platform PKI nor join the
-  network of `papaia-audit`, so the rows currently stay in the outbox.
+- Delivery to `papaia-audit` (`POST /v1/ingest`, mutual TLS only) uses the
+  audit client certificate the core issues for the source `papaia-data` from
+  the ingest CA of `papaia-audit`, which takes no certificate of the platform
+  PKI. The core writes `client.crt`, `client.key` (mode 0600) and `ca.crt`
+  (that CA) to `$PAPAIA_CONFIG_DIR/infra/audit/clients/papaia-data`, owned by
+  root or by the account of the configuration directory, whichever ran
+  `papaia-ctl`. Before every start the one-shot `data-audit-init` copies the
+  three files into the volume `data-audit-client` for the account `data` runs
+  as: all three or none, never through a link, staged and renamed into place,
+  the folder 0700 and the key 0600. It mounts that one folder read-only (never
+  the folders of the other sources), runs as root with `CHOWN` and
+  `DAC_OVERRIDE` only and without network, and always exits 0.
+- `data` reads the copy from `DATA_AUDIT_CLIENT_DIR`
+  (`/run/papaia-data/audit/client`) and sends to `DATA_AUDIT_URL` (default
+  `https://papaia-audit:8443/v1/ingest`, https only; the core attaches
+  `papaia-audit` to `data-net`). It checks the server against `ca.crt` of the
+  folder and reads the files again whenever one of them changes. Missing or
+  unusable files never stop the start: the rows wait, complete, in the
+  outbox, the log of `data` names the missing files at its start, and the
+  kit's log names `audit_client_missing` or `audit_client_unusable` at every
+  attempt. The outbox is part of `data-db` and of its backup. A certificate
+  the core issues or replaces (`papaia-ctl audit cert papaia-data`) is taken
+  at the next `papaia-ctl addon start papaia-data`. Every row names the writer
+  `papaia-data`, the source of the certificate; `papaia-audit` refuses a row
+  of another writer.
 - Data serves no route that reads the audit. The audit is read where it is
   kept, in `papaia-audit`; the administration menu of Data links to the
   manager's audit page.

@@ -757,6 +757,9 @@ def test_every_root_or_capability_deviation_has_a_reason() -> None:
         # One-shot copy of the erasure key and the volumes for that account.
         ("data-erasure-key", "root", ()),
         ("data-erasure-key", "capabilities", ("CHOWN", "DAC_READ_SEARCH")),
+        # One-shot copy of the core's audit client certificate for that account.
+        ("data-audit-init", "root", ()),
+        ("data-audit-init", "capabilities", ("CHOWN", "DAC_OVERRIDE")),
     }
     assert all(len(d.reason) > 20 for d in CONFIG.deviations)
 
