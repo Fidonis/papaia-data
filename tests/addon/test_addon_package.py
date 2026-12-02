@@ -356,7 +356,7 @@ def test_data_mounts_certificates_its_key_volume_and_the_public_key_folder(
         "/certs",
         "/var/lib/papaia-data/keys",
         "/run/papaia-data/client-keys",
-        "/run/papaia/security/azp-allowlist.json",
+        "/run/papaia/security/azp",
         "/run/papaia/platform",
         # Erasure journal: local copy and key copy; the core binds the journal.
         "/var/lib/papaia-data/erasure",
@@ -374,14 +374,18 @@ def test_data_mounts_certificates_its_key_volume_and_the_public_key_folder(
 
 
 def test_data_reads_the_allow_list_of_its_audience_read_only(compose: dict[str, Any]) -> None:
-    # The realm sync writes security/azp-allowlist.json; only this one file is
-    # mounted, not the security folder (DAT-08, PLT-18).
+    # The realm sync writes one list per audience of an add-on,
+    # security/addon-azp/<audience>/azp-allowlist.json; only the folder of
+    # papaia-data is mounted, not the security folder (DAT-08, PLT-18). The
+    # folder, so the core can replace the file by renaming.
     mounts = {m["target"]: m for m in compose["services"]["data"]["volumes"]}
-    allowlist = mounts["/run/papaia/security/azp-allowlist.json"]
+    allowlist = mounts["/run/papaia/security/azp"]
     assert (allowlist["type"], allowlist["read_only"]) == ("bind", True)
-    assert allowlist["source"] == "${PAPAIA_CONFIG_DIR:?set in .env}/security/azp-allowlist.json"
+    assert allowlist["source"] == (
+        "${PAPAIA_CONFIG_DIR:?set in .env}/security/addon-azp/papaia-data"
+    )
     env = compose["services"]["data"]["environment"]
-    assert env["DATA_AZP_ALLOWLIST_FILE"] == "/run/papaia/security/azp-allowlist.json"
+    assert env["DATA_AZP_ALLOWLIST_FILE"] == "/run/papaia/security/azp/azp-allowlist.json"
 
 
 def test_data_reads_the_platform_catalog_read_only(compose: dict[str, Any]) -> None:

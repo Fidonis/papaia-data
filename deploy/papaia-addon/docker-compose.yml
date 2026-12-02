@@ -90,8 +90,9 @@ services:
       DATA_UI_KEY_FILE: /var/lib/papaia-data/keys/papaia-data-ui.pem
       DATA_UI_JWKS_FILE: /run/papaia-data/client-keys/papaia-data-ui.jwks.json
       # Clients released for the audience papaia-data (the core's realm sync
-      # writes it from the pairings); a missing file releases nobody.
-      DATA_AZP_ALLOWLIST_FILE: /run/papaia/security/azp-allowlist.json
+      # writes it from the pairings and replaces it on every change; Data reads
+      # it again then); a missing file releases nobody.
+      DATA_AZP_ALLOWLIST_FILE: /run/papaia/security/azp/azp-allowlist.json
       # Key of the chain holder papaia-data (private_key_jwt), in the same
       # volume; its public key set goes to the same folder as above.
       DATA_CHAIN_KEY_FILE: /var/lib/papaia-data/keys/papaia-data.pem
@@ -138,10 +139,14 @@ services:
       - type: bind
         source: ${PAPAIA_CONFIG_DIR:?set in .env}/addons/papaia-data/keys
         target: /run/papaia-data/client-keys
-      # The allow list only, read-only; not the rest of the security folder.
+      # The folder of the allow list of the audience papaia-data only,
+      # read-only; not the rest of the security folder. The folder, not the
+      # file: the core replaces azp-allowlist.json by renaming, and it creates
+      # the folder (with an empty list) before `up`, so Docker never makes a
+      # folder at the path of the file.
       - type: bind
-        source: ${PAPAIA_CONFIG_DIR:?set in .env}/security/azp-allowlist.json
-        target: /run/papaia/security/azp-allowlist.json
+        source: ${PAPAIA_CONFIG_DIR:?set in .env}/security/addon-azp/papaia-data
+        target: /run/papaia/security/azp
         read_only: true
       # The platform catalog and the logo next to it, read-only. The folder,
       # not the file: the core replaces services.json by renaming.

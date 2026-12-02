@@ -354,10 +354,13 @@ routes go without the check.
 - Every refusal writes one `papaia.audit/1` row (`result: denied`, with the
   correlation id, never a token) to the audit outbox (see "Audit" below).
 - Allow list: the core's realm sync writes
-  `$PAPAIA_CONFIG_DIR/security/azp-allowlist.json` from the pairings; `data`
-  mounts this one file read-only and reads it at start. A missing file
-  releases no client, so every bearer token is refused; a malformed file
-  stops the start (exit 2). Restart `data` after a pairing changes.
+  `$PAPAIA_CONFIG_DIR/security/addon-azp/papaia-data/azp-allowlist.json`
+  from the confirmed pairings of the audience `papaia-data` and replaces it
+  on every change; `data` mounts that folder read-only and reads the file
+  again whenever it is replaced, without a restart. While it is missing, a
+  folder, unreadable, invalid or releasing the chain holder, no client is
+  released and every bearer token is refused; the log names the reason once
+  per change, `data` keeps running.
 - Four eyes (E-18): `data` mounts the core's folder
   `$PAPAIA_CONFIG_DIR/platform` read-only and reads `approvals.four_eyes`
   from `services.json` there, at most every 30 s; there is no setting of Data
@@ -379,9 +382,10 @@ routes go without the check.
    install -d -m 0755 "$PAPAIA_CONFIG_DIR/addons/papaia-data/keys"
    ```
 
-   The compose file mounts `$PAPAIA_CONFIG_DIR/security/azp-allowlist.json`;
-   the core's realm sync writes it. Without that file the container does not
-   start. It also mounts the folder `$PAPAIA_CONFIG_DIR/platform`, which the
+   The compose file mounts the folder
+   `$PAPAIA_CONFIG_DIR/security/addon-azp/papaia-data`; the core creates it
+   with an empty list before `up`, and its realm sync fills the list. It also
+   mounts the folder `$PAPAIA_CONFIG_DIR/platform`, which the
    core's catalog render creates, and the installation key
    `$PAPAIA_CONFIG_DIR/security/erasure-hmac` (the core creates it with its
    `lifecycle` profile). Compose creates none of them: without the key the

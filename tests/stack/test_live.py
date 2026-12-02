@@ -67,8 +67,12 @@ class Stack:
         key = config / "security" / "erasure-hmac"
         key.write_text(secrets.token_hex(32) + "\n", encoding="ascii")
         key.chmod(0o600)
-        (config / "security" / "azp-allowlist.json").write_text(
-            json.dumps({"version": 1, "audiences": {}}), encoding="utf-8"
+        # As the core does before `up` (core #467): the folder of the audience
+        # with an empty list.
+        azp = config / "security" / "addon-azp" / "papaia-data"
+        azp.mkdir(parents=True, mode=0o755)
+        (azp / "azp-allowlist.json").write_text(
+            json.dumps({"version": 1, "audiences": {"papaia-data": {}}}), encoding="utf-8"
         )
         # The core's journal of the module: one file, 0600, the account of the
         # configuration directory, bound into the writer service `data` alone.
