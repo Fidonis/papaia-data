@@ -40,11 +40,14 @@ COPY vendor/papaia-kit vendor/papaia-kit
 # which fails on a stale lock before an image is built. uv records the time it
 # installed a wheel from a path (the vendored kit) in `uv_cache.json` of the
 # dist-info; the file and its RECORD line go, else every build of the same tree
-# gives another digest.
+# gives another digest. `uv pip install` runs with `--no-config`: in /src it
+# would take `override-dependencies` of pyproject.toml (`cryptography>=50.0.0`)
+# and replace the locked pin by the newest release, which has no hash in the
+# lock; the image installs exactly the locked versions.
 RUN uv export --frozen --no-dev --package papaia-data --no-emit-workspace \
         --format requirements-txt --output-file /tmp/requirements.txt \
     && uv venv /opt/venv \
-    && uv pip install --python /opt/venv/bin/python --require-hashes --no-deps \
+    && uv pip install --no-config --python /opt/venv/bin/python --require-hashes --no-deps \
         --requirement /tmp/requirements.txt \
     && find /opt/venv -path '*.dist-info/uv_cache.json' -delete \
     && find /opt/venv -path '*.dist-info/RECORD' -exec \
