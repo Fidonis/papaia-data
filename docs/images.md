@@ -388,6 +388,9 @@ goes when the base digest carries the fix; the floor stays.
 | --- | --- | --- | --- |
 | `libzstd1` | `1.5.7+dfsg-1+deb13u1` | CVE-2026-124851 | Containerfile (no upstream digest carries it, checked 2026-11-25) |
 | `zlib1g` | `1:1.3.dfsg+really1.3.1-1+deb13u1` | CVE-2026-85091 | Containerfile (the pinned base digest does not carry it) |
+| `libssl3t64` | `3.5.10-1~deb13u1` | DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) | Containerfile (no upstream digest carries it, checked 2026-12-04) |
+| `openssl` | `3.5.10-1~deb13u1` | DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) | Containerfile (no upstream digest carries it, checked 2026-12-04) |
+| `openssl-provider-legacy` | `3.5.10-1~deb13u1` | DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) | Containerfile (no upstream digest carries it, checked 2026-12-04) |
 
 ### Monthly review
 

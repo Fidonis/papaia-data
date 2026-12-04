@@ -307,6 +307,14 @@ def test_the_tree_holds_the_floors_of_both_findings() -> None:
     assert floors["zlib1g"].finding == "CVE-2026-85091"
 
 
+def test_the_tree_holds_the_floors_of_the_openssl_fix() -> None:
+    # DSA-6682-1: CVE-2026-107494 and CVE-2026-124709, one fixed version for all three.
+    floors = {floor.name: floor for floor in ri.load_config(ROOT).floors}
+    for name in ("libssl3t64", "openssl", "openssl-provider-legacy"):
+        assert floors[name].minimum == "3.5.10-1~deb13u1", name
+        assert floors[name].finding == "DSA-6682-1", name
+
+
 def test_every_package_the_containerfile_installs_is_a_floor_in_that_version() -> None:
     config = ri.load_config(ROOT)
     floors = {floor.name: floor.minimum for floor in config.floors}

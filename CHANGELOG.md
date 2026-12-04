@@ -124,6 +124,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fail on an image with an older version; `make check-images` holds every
   `apt-get install` of the Containerfile to exact versions with the signature
   checks on. The zlib exception now holds for `postgres:16.16` only.
+- The image carries the fixed Debian packages `libssl3t64`, `openssl` and
+  `openssl-provider-legacy` 3.5.10-1~deb13u1 (DSA-6682-1: CVE-2026-107494
+  and CVE-2026-124709, high) on amd64 and arm64: no digest of the base tag
+  carries them yet, so the same step installs exactly this version, with a
+  floor for each package in `deploy/images/images.toml`.
 
 ### Dependencies
 

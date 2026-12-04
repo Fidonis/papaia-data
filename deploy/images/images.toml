@@ -31,6 +31,22 @@ name = "zlib1g"
 minimum = "1:1.3.dfsg+really1.3.1-1+deb13u1"
 finding = "CVE-2026-85091"
 
+# DSA-6682-1 fixes CVE-2026-107494 and CVE-2026-124709 in all three packages.
+[[package]]
+name = "libssl3t64"
+minimum = "3.5.10-1~deb13u1"
+finding = "DSA-6682-1"
+
+[[package]]
+name = "openssl"
+minimum = "3.5.10-1~deb13u1"
+finding = "DSA-6682-1"
+
+[[package]]
+name = "openssl-provider-legacy"
+minimum = "3.5.10-1~deb13u1"
+finding = "DSA-6682-1"
+
 # The writer service of the erasure journal runs as the account of the core's
 # configuration directory (contract generation 14, docs/adr/0026).
 [[deviation]]
