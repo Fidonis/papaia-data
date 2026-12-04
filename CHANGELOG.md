@@ -129,6 +129,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and CVE-2026-124709, high) on amd64 and arm64: no digest of the base tag
   carries them yet, so the same step installs exactly this version, with a
   floor for each package in `deploy/images/images.toml`.
+- The exception entries of `postgres:16.16` cover CVE-2026-107494 and
+  CVE-2026-124709 in its OpenSSL packages (3.5.9-1~deb13u1, DSA-6682-1,
+  QUIC only) until 2026-12-18, countersigned on 2026-12-04: Debian ships the
+  fix 3.5.10-1~deb13u1 in trixie-security only, and the tag still points to
+  the pinned index.
 
 ### Dependencies
 
