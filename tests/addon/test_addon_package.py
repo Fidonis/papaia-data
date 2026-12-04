@@ -228,6 +228,21 @@ def test_the_erasure_key_is_copied_once_with_two_capabilities(compose: dict[str,
     )
 
 
+def test_no_mount_of_the_local_copy_takes_the_image_s_folder(compose: dict[str, Any]) -> None:
+    # The image creates /var/lib/papaia-data/erasure as 10001:10001 0700. Docker gives
+    # an empty volume the owner and mode of that folder whenever it creates a container
+    # on it, which undoes the owner data-erasure-key sets before the restore action
+    # (`compose run`) and leaves `data` unable to create its lock file there.
+    mounts = [
+        (name, mount)
+        for name, service in compose["services"].items()
+        for mount in service.get("volumes", [])
+        if isinstance(mount, dict) and mount.get("source") == "papaia-erasure"
+    ]
+    assert {name for name, _ in mounts} == {"data", "data-erasure-key"}
+    assert all(mount.get("volume") == {"nocopy": True} for _, mount in mounts), mounts
+
+
 AUDIT_CLIENTS = "${PAPAIA_CONFIG_DIR:?set in .env}/infra/audit/clients/papaia-data"
 AUDIT_COPY = "data-audit-client"
 

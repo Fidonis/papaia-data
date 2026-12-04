@@ -179,6 +179,8 @@ services:
       - type: volume
         source: papaia-erasure
         target: /var/lib/papaia-data/erasure
+        volume:
+          nocopy: true
       - type: volume
         source: data-erasure-key
         target: /run/papaia-data/erasure
@@ -306,6 +308,8 @@ services:
       - type: volume
         source: papaia-erasure
         target: /var/lib/papaia-data/erasure
+        volume:
+          nocopy: true
     healthcheck:
       disable: true
 
