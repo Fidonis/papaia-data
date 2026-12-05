@@ -70,7 +70,7 @@
 
 services:
   data:
-    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:893e0a45d20844a2c281f3aefc7bb8af013328af8034777045035ed77cb67c2c}
+    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:3b9a7080ceef863206916a67aba652c38f5f19202e5e6a5911ac60788fd7bd93}
     restart: unless-stopped
     # The account of the configuration directory, which owns the erasure
     # journal the core binds in (deviation `owner` in deploy/images/images.toml).
@@ -250,7 +250,7 @@ services:
   # them to that account), nothing else mounted. Each copy gets mode 0400
   # while root still owns it; a staged copy replaces an earlier one by rename.
   data-erasure-key:
-    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:893e0a45d20844a2c281f3aefc7bb8af013328af8034777045035ed77cb67c2c}
+    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:3b9a7080ceef863206916a67aba652c38f5f19202e5e6a5911ac60788fd7bd93}
     restart: "no"
     user: "0:0"
     read_only: true
@@ -326,7 +326,7 @@ services:
   # network. It exits 0 without the certificate as well: the rows wait in the
   # outbox, and Data starts.
   data-audit-init:
-    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:893e0a45d20844a2c281f3aefc7bb8af013328af8034777045035ed77cb67c2c}
+    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:3b9a7080ceef863206916a67aba652c38f5f19202e5e6a5911ac60788fd7bd93}
     restart: "no"
     user: "0:0"
     read_only: true
