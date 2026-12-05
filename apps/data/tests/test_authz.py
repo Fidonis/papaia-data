@@ -602,6 +602,16 @@ def test_the_scope_claim_grants_no_role(client: TestClient, issuer: FakeIssuer) 
     assert client.get("/api/v1/session", headers=_bearer(token)).status_code == 403
 
 
+def test_realm_access_grants_no_role_to_a_bearer_token(
+    client: TestClient, issuer: FakeIssuer
+) -> None:
+    # Only Data's own sign-in reads `realm_access`; the check chain reads the flat claim.
+    token = issuer.person_token(azp=STUDIO, aud=HOLDER, realm_access={"roles": list(ROLES)})
+    assert client.get("/api/v1/session", headers=_bearer(token)).status_code == 403
+    flat = issuer.person_token(azp=STUDIO, aud=HOLDER, roles=["data-member"])
+    assert client.get("/api/v1/session", headers=_bearer(flat)).status_code == 200
+
+
 def test_a_bearer_token_wins_over_a_session_cookie(client: TestClient, issuer: FakeIssuer) -> None:
     _session_client(client, issuer, list(ROLES))
     token = _studio_token(issuer, ["papaia-auditor"])

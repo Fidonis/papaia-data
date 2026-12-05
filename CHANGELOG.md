@@ -134,6 +134,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   QUIC only) until 2026-12-18, countersigned on 2026-12-04: Debian ships the
   fix 3.5.10-1~deb13u1 in trixie-security only, and the tag still points to
   the pinned index.
+- Data's own sign-in takes the realm roles from `realm_access.roles` of the
+  session token when the token has no flat `roles` claim, as with Keycloak's
+  default scopes on `papaia-data-ui`; before, every person of the interface
+  got 403. The flat claim wins when both are there, the same limits apply, and
+  bearer tokens are unchanged: the check chain reads the flat claim only.
 
 ### Dependencies
 

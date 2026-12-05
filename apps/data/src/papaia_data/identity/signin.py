@@ -37,11 +37,13 @@ log = logging.getLogger("papaia_data.identity")
 PENDING_LIFETIME: Final = 600.0
 MAX_PENDING: Final = 10_000
 MAX_SESSIONS: Final = 10_000
-# Scopes asked at sign-in: no `aud-*` scope (RE-96); `papaia-person` is a
-# default scope of the client.
+# Scopes asked at sign-in: no `aud-*` scope (RE-96); the rest comes from the
+# default scopes of the client.
 SIGN_IN_SCOPE: Final = "openid"
 MAX_NEXT: Final = 512
-# Realm roles in the flat `roles` claim (PLT-14-A3); more is a malformed token.
+# Realm roles in the flat `roles` claim (PLT-14-A3, scope `papaia-person`), else
+# in `realm_access.roles` (Keycloak's scope `roles`) of the session token only;
+# more is a malformed token.
 MAX_ROLES: Final = 256
 MAX_DISPLAY_NAME: Final = 200
 _ROLE = re.compile(r"[a-z][a-z0-9-]{0,62}")
@@ -353,7 +355,7 @@ class SignIn:
         exp = claims.get("exp")
         if type(exp) is not int or exp <= self._clock():
             raise SignInError(ErrorClass.UNAUTHENTICATED, "token_expired")
-        roles = _roles(claims.get("roles", []))
+        roles = _session_roles(claims)
         assert isinstance(access, str)  # noqa: S101 - verified above
         return Session(
             sub=sub,
@@ -376,8 +378,26 @@ def _display_name(claims: Mapping[str, Any]) -> str:
     return ""
 
 
+def _session_roles(claims: Mapping[str, Any]) -> frozenset[str]:
+    """Realm roles of the session token: the flat `roles` claim, else `realm_access.roles`.
+
+    The flat claim comes with the scope `papaia-person`. A client with Keycloak's
+    default scopes gets the same roles of its token scope in `realm_access` only.
+    The flat claim wins when both are there. Bearer tokens never take this path:
+    the check chain reads the flat claim alone.
+    """
+    if "roles" in claims:
+        return _roles(claims["roles"])
+    realm = claims.get("realm_access")
+    if realm is None:
+        return frozenset()
+    if not isinstance(realm, dict):
+        raise SignInError(ErrorClass.UNAUTHENTICATED, "access_token_roles")
+    return _roles(realm.get("roles", []))
+
+
 def _roles(value: object) -> frozenset[str]:
-    """The `roles` claim as a set; a malformed claim creates no session."""
+    """A list of realm roles as a set; a malformed list creates no session."""
     if (
         not isinstance(value, list)
         or len(value) > MAX_ROLES

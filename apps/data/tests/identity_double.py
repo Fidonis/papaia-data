@@ -154,6 +154,9 @@ class FakeIssuer:
     # Realm roles in the flat `roles` claim of the session token (PLT-14-A3);
     # None leaves the claim out.
     person_roles: list[str] | None = field(default_factory=lambda: ["data-member"])
+    # `realm_access` of the session token as Keycloak's scope `roles` writes it
+    # (`{"roles": [...]}`); None leaves the claim out.
+    person_realm_access: object = None
     # `name` claim of the ID token; None leaves it out.
     person_name: str | None = "Anna Beispiel"
 
@@ -199,6 +202,7 @@ class FakeIssuer:
         sid: str | None = "sid-1",
         lifetime: int = LIFETIME,
         roles: object = None,
+        realm_access: object = None,
         auth_age: int = 5,
     ) -> str:
         now = int(self.clock())
@@ -220,6 +224,8 @@ class FakeIssuer:
             claims["aud"] = aud
         if roles is not None:
             claims["roles"] = roles
+        if realm_access is not None:
+            claims["realm_access"] = realm_access
         return self.sign(claims)
 
     def claims(self, token: str) -> dict[str, Any]:
@@ -339,6 +345,7 @@ class FakeIssuer:
             sid=code.sid,
             lifetime=self.access_lifetime,
             roles=self.person_roles,
+            realm_access=self.person_realm_access,
         )
         body = {
             "access_token": access,

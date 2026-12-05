@@ -465,3 +465,59 @@ def test_session_keeps_the_display_name_of_the_id_token(
     issuer.person_name = name
     _sign_in(client, issuer)
     assert _only_session(services).display_name == expected
+
+
+def test_session_takes_the_roles_of_realm_access_without_a_flat_claim(
+    client: TestClient, issuer: FakeIssuer, services: Services
+) -> None:
+    # The client has Keycloak's default scopes, not `papaia-person`.
+    issuer.access_scope = "openid profile email"
+    issuer.person_roles = None
+    issuer.person_realm_access = {"roles": ["data-member", "papaia-confirm"]}
+    response = _sign_in(client, issuer)
+    assert response.status_code == 303
+    assert _only_session(services).roles == {"data-member", "papaia-confirm"}
+    assert client.get("/api/v1/session").status_code == 200
+
+
+def test_flat_roles_claim_wins_over_realm_access(
+    client: TestClient, issuer: FakeIssuer, services: Services
+) -> None:
+    issuer.person_roles = ["data-member"]
+    issuer.person_realm_access = {"roles": ["data-admin"]}
+    _sign_in(client, issuer)
+    assert _only_session(services).roles == {"data-member"}
+
+
+def test_session_without_any_roles_claim_has_no_role(
+    client: TestClient, issuer: FakeIssuer, services: Services
+) -> None:
+    issuer.person_roles = None
+    issuer.person_realm_access = {"account": "not a role list"}
+    _sign_in(client, issuer)
+    assert _only_session(services).roles == frozenset()
+    assert client.get("/api/v1/session").status_code == 403
+
+
+@pytest.mark.parametrize(
+    "realm_access",
+    [
+        ["data-member"],
+        "data-member",
+        {"roles": "data-member"},
+        {"roles": [1]},
+        {"roles": ["data member"]},
+        {"roles": ["x" * 70]},
+        {"roles": ["data-member"] * 300},
+    ],
+    ids=["list", "string", "roles-string", "number", "space", "long", "too-many"],
+)
+def test_a_malformed_realm_access_creates_no_session(
+    client: TestClient, issuer: FakeIssuer, services: Services, realm_access: object
+) -> None:
+    issuer.person_roles = None
+    issuer.person_realm_access = realm_access
+    response = _sign_in(client, issuer)
+    assert response.status_code == 401
+    assert response.json()["class"] == "unauthenticated"
+    assert len(services.sign_in.sessions) == 0
