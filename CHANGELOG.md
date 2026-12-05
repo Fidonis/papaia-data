@@ -5,10 +5,30 @@ All notable changes to papaia Data are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-05
 
 ### Security
 
+- The add-on requires contract generation 20 of core 1.10.1
+  (`requires.addon_api: [20]`, `papaia_compat: ">=1.10.1"`). Core 1.10.0
+  writes neither the allow list of the audience `papaia-data` nor the audit
+  client certificate of `papaia-data` before `up`, so Data ran there without
+  releasing a client and without delivering an audit row; that core now
+  refuses the add-on instead.
+- Data delivers its audit rows to `papaia-audit` in the stack (#5). The rows
+  stayed in the outbox of `data-db`: the bundle set no certificate and did not
+  reach `papaia-audit`, and `papaia-audit` takes only certificates of its own
+  ingest CA. `data` now presents the audit client certificate the core issues
+  for the source `papaia-data`, read from the folder `DATA_AUDIT_CLIENT_DIR`
+  at each delivery and again when it changes, and checks the server against
+  `ca.crt` of that folder; `DATA_AUDIT_CERT_FILE`, `DATA_AUDIT_KEY_FILE` and
+  `DATA_AUDIT_CA_FILE` are gone. Missing or unusable files no longer stop the
+  start: the rows wait in the outbox, and the log names the cause. The new
+  one-shot `data-audit-init` copies the core's folder
+  `infra/audit/clients/papaia-data` for the account of `data` before every
+  start (all three files or none, root with `CHOWN` and `DAC_OVERRIDE`, no
+  network; the volume `data-audit-client` is never backed up), and the
+  manifest attaches `papaia-audit` to `data-net` (ADR 0024, amendment).
 - The add-on passes the erasure journal gate of core 1.10.0 (contract
   generation 14, ADR 0026): its compose file mounts nothing of the backup
   target any more, which the core refuses even with `--force`. With its
@@ -104,6 +124,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fail on an image with an older version; `make check-images` holds every
   `apt-get install` of the Containerfile to exact versions with the signature
   checks on. The zlib exception now holds for `postgres:16.16` only.
+- The image carries the fixed Debian packages `libssl3t64`, `openssl` and
+  `openssl-provider-legacy` 3.5.10-1~deb13u1 (DSA-6682-1: CVE-2026-107494
+  and CVE-2026-124709, high) on amd64 and arm64: no digest of the base tag
+  carries them yet, so the same step installs exactly this version, with a
+  floor for each package in `deploy/images/images.toml`.
+- The exception entries of `postgres:16.16` cover CVE-2026-107494 and
+  CVE-2026-124709 in its OpenSSL packages (3.5.9-1~deb13u1, DSA-6682-1,
+  QUIC only) until 2026-12-18, countersigned on 2026-12-04: Debian ships the
+  fix 3.5.10-1~deb13u1 in trixie-security only, and the tag still points to
+  the pinned index.
+- Data's own sign-in takes the realm roles from `realm_access.roles` of the
+  session token when the token has no flat `roles` claim, as with Keycloak's
+  default scopes on `papaia-data-ui`; before, every person of the interface
+  got 403. The flat claim wins when both are there, the same limits apply, and
+  bearer tokens are unchanged: the check chain reads the flat claim only.
 
 ### Dependencies
 

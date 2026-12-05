@@ -602,6 +602,16 @@ def test_the_scope_claim_grants_no_role(client: TestClient, issuer: FakeIssuer) 
     assert client.get("/api/v1/session", headers=_bearer(token)).status_code == 403
 
 
+def test_realm_access_grants_no_role_to_a_bearer_token(
+    client: TestClient, issuer: FakeIssuer
+) -> None:
+    # Only Data's own sign-in reads `realm_access`; the check chain reads the flat claim.
+    token = issuer.person_token(azp=STUDIO, aud=HOLDER, realm_access={"roles": list(ROLES)})
+    assert client.get("/api/v1/session", headers=_bearer(token)).status_code == 403
+    flat = issuer.person_token(azp=STUDIO, aud=HOLDER, roles=["data-member"])
+    assert client.get("/api/v1/session", headers=_bearer(flat)).status_code == 200
+
+
 def test_a_bearer_token_wins_over_a_session_cookie(client: TestClient, issuer: FakeIssuer) -> None:
     _session_client(client, issuer, list(ROLES))
     token = _studio_token(issuer, ["papaia-auditor"])
@@ -718,11 +728,47 @@ def test_allow_list_file_missing_refuses_every_bearer_token(tmp_path: Path) -> N
     assert allowlist.clients(HOLDER) == {}
 
 
-def test_allow_list_file_malformed_is_an_error(tmp_path: Path) -> None:
+def test_allow_list_file_malformed_releases_nobody(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
     path = tmp_path / "azp-allowlist.json"
     path.write_text('{"version": 1, "audiences": {}, "extra": 1}')
-    with pytest.raises(ValueError, match="allow list"):
-        authz.load_allowlist(path)
+    with caplog.at_level("WARNING", logger="papaia_data.authz"):
+        allowlist = authz.load_allowlist(path)
+    assert allowlist.clients(HOLDER) == {}
+    assert "allow list not usable" in caplog.text
+
+
+def test_a_folder_at_the_path_of_the_list_releases_nobody_and_says_why(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Data #2: Docker made a folder where the file was bound; no restart loop."""
+    path = tmp_path / "azp-allowlist.json"
+    path.mkdir()
+    with caplog.at_level("WARNING", logger="papaia_data.authz"):
+        allowlist = authz.load_allowlist(path)
+    assert allowlist.clients(HOLDER) == {}
+    assert "mount the folder of the list" in caplog.text
+
+
+def test_the_list_is_read_again_when_the_core_replaces_it(tmp_path: Path) -> None:
+    """The realm sync writes the list after every change of the pairings; Data
+    takes the new list without a restart and refuses all while it is gone."""
+    path = tmp_path / "azp-allowlist.json"
+    allowlist = authz.load_allowlist(path)
+    assert allowlist.clients(HOLDER) == {}
+    new = tmp_path / "next.json"
+    new.write_text(json.dumps({"version": 1, "audiences": {HOLDER: {"papaia-me": ["read"]}}}))
+    new.replace(path)
+    assert set(allowlist.clients(HOLDER)) == {"papaia-me"}
+    path.unlink()
+    assert allowlist.clients(HOLDER) == {}
+
+
+def test_a_replaced_list_that_releases_the_chain_holder_releases_nobody(tmp_path: Path) -> None:
+    path = tmp_path / "azp-allowlist.json"
+    path.write_text(json.dumps({"version": 1, "audiences": {HOLDER: {HOLDER: ["read"]}}}))
+    assert authz.load_allowlist(path).clients(HOLDER) == {}
 
 
 def test_allow_list_releasing_the_chain_holder_is_refused(

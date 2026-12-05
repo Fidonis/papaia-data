@@ -1,4 +1,4 @@
-# papaia Data add-on: two containers and a one-shot copy of a key.
+# papaia Data add-on: two containers and two one-shot copies.
 #
 #   data              interface, API and tool server surface of the module
 #                     (one image); `papaia-ctl restore` also runs it once as
@@ -9,10 +9,13 @@
 #                     a copy of Data's key for the model gateway and the
 #                     volumes of `data` to the account of the configuration
 #                     directory and exits
+#   data-audit-init   hands a copy of the audit client certificate the core
+#                     issues for papaia-data to the same account and exits
 #
 # Networks:
 #   data-net  the add-on network; the core attaches its proxy, identity
-#             service and model gateway (papaia-app.yaml, networks.attach)
+#             service, model gateway and audit store (papaia-app.yaml,
+#             networks.attach)
 #   data-db   internal: `data` and `data-db` only, no way out
 #
 # Volumes:
@@ -26,6 +29,8 @@
 #                     backup holds the key in its configuration directory
 #   data-model-key    the copy of Data's key for the model gateway; never
 #                     backed up, the core makes the key again
+#   data-audit-client the copy of the audit client certificate; never backed
+#                     up, copied anew from the core's folder at every start
 #
 # Erasure journal (BE-16): every deletion of the personal area writes one line
 # to <PAPAIA_BACKUP_DIR>/erasure-journal/papaia-data.jsonl before it commits,
@@ -52,12 +57,20 @@
 # 5.6 refuses a secret from an environment variable for a read-only service,
 # and the core writes no key file (ADR 0027).
 #
+# Audit rows (ADR 0024): `data` delivers the outbox of data-db to the core's
+# papaia-audit, which the core attaches to data-net, with the audit client
+# certificate the core issues for the source papaia-data from its ingest CA;
+# papaia-audit takes no certificate of the platform PKI. data-audit-init copies
+# that certificate from the core's folder infra/audit/clients/papaia-data for
+# the account `data` runs as, before every start. Without it Data starts and
+# the rows wait in the outbox.
+#
 # No service publishes a host port. Variables come from the add-on's .env,
 # which the core seeds from .env.example at `papaia-ctl addon install`.
 
 services:
   data:
-    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:97dc9abbb70f25d59f289e76aaa4fd8974e150b0c9064c051364029a4b488e6d}
+    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:3b9a7080ceef863206916a67aba652c38f5f19202e5e6a5911ac60788fd7bd93}
     restart: unless-stopped
     # The account of the configuration directory, which owns the erasure
     # journal the core binds in (deviation `owner` in deploy/images/images.toml).
@@ -90,8 +103,9 @@ services:
       DATA_UI_KEY_FILE: /var/lib/papaia-data/keys/papaia-data-ui.pem
       DATA_UI_JWKS_FILE: /run/papaia-data/client-keys/papaia-data-ui.jwks.json
       # Clients released for the audience papaia-data (the core's realm sync
-      # writes it from the pairings); a missing file releases nobody.
-      DATA_AZP_ALLOWLIST_FILE: /run/papaia/security/azp-allowlist.json
+      # writes it from the pairings and replaces it on every change; Data reads
+      # it again then); a missing file releases nobody.
+      DATA_AZP_ALLOWLIST_FILE: /run/papaia/security/azp/azp-allowlist.json
       # Key of the chain holder papaia-data (private_key_jwt), in the same
       # volume; its public key set goes to the same folder as above.
       DATA_CHAIN_KEY_FILE: /var/lib/papaia-data/keys/papaia-data.pem
@@ -118,6 +132,13 @@ services:
       DATA_ERASURE_KEY_FILE: /run/papaia-data/erasure/erasure-hmac
       DATA_ERASURE_TARGET_DIR: /var/lib/papaia-backup/erasure-journal
       DATA_ERASURE_LOCAL_DIR: /var/lib/papaia-data/erasure
+      # The copy of the audit client folder of papaia-data, which
+      # data-audit-init makes: client.crt and client.key of the core's ingest
+      # CA, and ca.crt, that CA, which papaia-audit's certificate is checked
+      # against. Read again when it changes; without it `data` starts all the
+      # same and the audit rows wait in the outbox. DATA_AUDIT_URL is left to
+      # its default, https://papaia-audit:8443/v1/ingest on data-net.
+      DATA_AUDIT_CLIENT_DIR: /run/papaia-data/audit/client
       SSL_CERT_FILE: /certs/local-ca.crt
     volumes:
       - type: bind
@@ -138,10 +159,14 @@ services:
       - type: bind
         source: ${PAPAIA_CONFIG_DIR:?set in .env}/addons/papaia-data/keys
         target: /run/papaia-data/client-keys
-      # The allow list only, read-only; not the rest of the security folder.
+      # The folder of the allow list of the audience papaia-data only,
+      # read-only; not the rest of the security folder. The folder, not the
+      # file: the core replaces azp-allowlist.json by renaming, and it creates
+      # the folder (with an empty list) before `up`, so Docker never makes a
+      # folder at the path of the file.
       - type: bind
-        source: ${PAPAIA_CONFIG_DIR:?set in .env}/security/azp-allowlist.json
-        target: /run/papaia/security/azp-allowlist.json
+        source: ${PAPAIA_CONFIG_DIR:?set in .env}/security/addon-azp/papaia-data
+        target: /run/papaia/security/azp
         read_only: true
       # The platform catalog and the logo next to it, read-only. The folder,
       # not the file: the core replaces services.json by renaming.
@@ -154,15 +179,24 @@ services:
       - type: volume
         source: papaia-erasure
         target: /var/lib/papaia-data/erasure
+        volume:
+          nocopy: true
       - type: volume
         source: data-erasure-key
         target: /run/papaia-data/erasure
+        read_only: true
+      # The copy of the audit client certificate, from data-audit-init.
+      - type: volume
+        source: data-audit-client
+        target: /run/papaia-data/audit
         read_only: true
     networks: [data-net, data-db]
     depends_on:
       data-db:
         condition: service_healthy
       data-erasure-key:
+        condition: service_completed_successfully
+      data-audit-init:
         condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-m", "papaia_data.probe"]
@@ -216,7 +250,7 @@ services:
   # them to that account), nothing else mounted. Each copy gets mode 0400
   # while root still owns it; a staged copy replaces an earlier one by rename.
   data-erasure-key:
-    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:97dc9abbb70f25d59f289e76aaa4fd8974e150b0c9064c051364029a4b488e6d}
+    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:3b9a7080ceef863206916a67aba652c38f5f19202e5e6a5911ac60788fd7bd93}
     restart: "no"
     user: "0:0"
     read_only: true
@@ -274,6 +308,55 @@ services:
       - type: volume
         source: papaia-erasure
         target: /var/lib/papaia-data/erasure
+        volume:
+          nocopy: true
+    healthcheck:
+      disable: true
+
+  # Copies the audit client certificate of the source papaia-data (ADR 0024)
+  # for the account `data` runs as, before every start, so a certificate the
+  # core issues or replaces takes effect with the next start of the add-on.
+  # The core writes the folder for root or for the account that owns its
+  # configuration, whichever ran papaia-ctl, with the key at mode 0600: root
+  # reads it with DAC_OVERRIDE and hands the copy over with CHOWN. A step of
+  # its own, so the key reaches no other step and data-erasure-key keeps its
+  # two capabilities. DAC_OVERRIDE rather than DAC_READ_SEARCH: the latter
+  # opens open_by_handle_at, a way past the mount namespace, and Docker grants
+  # it to no container by default. Every mount is read-only but the copy; no
+  # network. It exits 0 without the certificate as well: the rows wait in the
+  # outbox, and Data starts.
+  data-audit-init:
+    image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.0@sha256:3b9a7080ceef863206916a67aba652c38f5f19202e5e6a5911ac60788fd7bd93}
+    restart: "no"
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    network_mode: none
+    mem_limit: 32m
+    cpus: 0.1
+    pids_limit: 16
+    entrypoint: ["/bin/sh", "/etc/papaia-data/audit/copy-client.sh"]
+    command: ["/audit-client", "/audit-copy/client", "${UID:-1000}:${GID:-1000}"]
+    volumes:
+      # The folder of this source only, never infra/audit/clients: that holds
+      # the keys of every other source. Created when missing, so an
+      # installation without the certificate still starts; Docker then makes
+      # it for root.
+      - type: bind
+        source: ${PAPAIA_CONFIG_DIR:?set in .env}/infra/audit/clients/papaia-data
+        target: /audit-client
+        read_only: true
+        bind:
+          create_host_path: true
+      - type: volume
+        source: data-audit-client
+        target: /audit-copy
+      - type: bind
+        source: ./integration/data-audit
+        target: /etc/papaia-data/audit
+        read_only: true
     healthcheck:
       disable: true
 
@@ -290,3 +373,4 @@ volumes:
   papaia-erasure:
   data-erasure-key:
   data-model-key:
+  data-audit-client:

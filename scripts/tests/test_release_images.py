@@ -757,6 +757,9 @@ def test_every_root_or_capability_deviation_has_a_reason() -> None:
         # One-shot copy of the erasure key and the volumes for that account.
         ("data-erasure-key", "root", ()),
         ("data-erasure-key", "capabilities", ("CHOWN", "DAC_READ_SEARCH")),
+        # One-shot copy of the core's audit client certificate for that account.
+        ("data-audit-init", "root", ()),
+        ("data-audit-init", "capabilities", ("CHOWN", "DAC_OVERRIDE")),
     }
     assert all(len(d.reason) > 20 for d in CONFIG.deviations)
 
@@ -823,6 +826,11 @@ PRE_APPROVED = {
     },
 }  # fmt: skip
 REFUSED_PACKAGES = {"libgssapi-krb5-2", "libkrb5-3", "libk5crypto3", "libkrb5support0", "zlib1g"}
+# DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) in the OpenSSL packages of the
+# same digest: a new submission of 2026-12-04, countersigned that day, with its
+# own term.
+OPENSSL_PACKAGES = {"libssl3t64", "openssl", "openssl-provider-legacy"}
+OPENSSL_IDS = {"CVE-2026-107494", "CVE-2026-124709"}
 
 
 def test_the_delivery_pins_the_rebuilt_postgres_16_16() -> None:
@@ -837,7 +845,9 @@ def test_the_postgres_entries_hold_the_signed_renewal() -> None:
     # The entries of the 2026-11-25 pre-approval ended on 2026-12-09; the same 28
     # were renewed as a new submission on 2026-11-29 (the tag still pointed to the
     # pinned index, the scan gave the same findings) and countersigned on 2026-11-30.
-    third_party = [e for e in _committed_exceptions() if "image" in e]
+    third_party = [
+        e for e in _committed_exceptions() if "image" in e and e["package"] not in OPENSSL_PACKAGES
+    ]
     assert len(third_party) == sum(len(ids) for ids in PRE_APPROVED.values())
     for entry in third_party:
         assert entry["image"] == POSTGRES_PIN, entry["id"]
@@ -862,6 +872,33 @@ def test_the_postgres_entries_hold_the_signed_renewal() -> None:
     # zstd is excepted for both packages or for none.
     zstd = sorted(e["package"] for e in third_party if e["package"] in ("libzstd1", "zstd"))
     assert zstd in ([], ["libzstd1", "zstd"])
+
+
+def test_the_openssl_entries_are_the_submission_of_2026_12_04() -> None:
+    entries = [
+        e for e in _committed_exceptions() if "image" in e and e["package"] in OPENSSL_PACKAGES
+    ]
+    assert sorted((e["id"], e["package"]) for e in entries) == sorted(
+        (vid, package) for vid in OPENSSL_IDS for package in OPENSSL_PACKAGES
+    )
+    for entry in entries:
+        where = (entry["id"], entry["package"])
+        assert entry["image"] == POSTGRES_PIN, where
+        assert entry["added"] == datetime.date(2026, 12, 4), where
+        assert entry["expires"] == datetime.date(2026, 12, 18), where
+        assert entry["countersignature"] == "signed 2026-12-04", where
+        statement = " ".join(entry["statement"].split())
+        for text in (
+            "postgres:16.16",
+            POSTGRES_PIN.split("@")[1],
+            "checked 2026-12-04",
+            "linux/amd64",
+            "linux/arm64",
+            "3.5.9-1~deb13u1",
+            "3.5.10-1~deb13u1",
+            "DSA-6682-1",
+        ):
+            assert text in statement, (where, text)
 
 
 def test_no_entry_is_left_for_the_refused_kerberos_and_zlib_findings() -> None:

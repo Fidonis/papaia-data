@@ -42,11 +42,14 @@ the kit frame by `papaia_data.ui.routes`, with status 403 and no object list
 from __future__ import annotations
 
 import logging
+import os
+import threading
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, Final
 from urllib.parse import urlencode
 
@@ -55,6 +58,7 @@ from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.routing import APIRoute
 from papaia_kit.authz import (
     AUDIT_FORMAT,
+    CHAIN_HOLDERS,
     CORRELATION_HEADER,
     ORIGIN_HEADER,
     AuthzDenied,
@@ -481,13 +485,79 @@ def timestamp(now: float) -> str:
     return moment.strftime("%Y-%m-%dT%H:%M:%S.") + f"{moment.microsecond // 1000:03d}Z"
 
 
+class FileAllowList(AzpAllowList):
+    """The core's `azp-allowlist.json` as the realm sync keeps it: a file it replaces
+    after every change of the pairings, in a folder Data mounts read-only (Data #2).
+
+    The file is read again when it is replaced (inode, size or modification time
+    change). While it is missing, a folder, unreadable, invalid or releasing the
+    chain holder, nobody is released (fail closed) and the log names the reason
+    once per change; the service never stops for it.
+    """
+
+    _path: Path
+    _audience: str
+    _stamp: object
+    _lock: threading.Lock
+
+    def __init__(self, path: Path, *, audience: str = AUDIENCE) -> None:
+        object.__setattr__(self, "audiences", MappingProxyType({}))
+        object.__setattr__(self, "_path", path)
+        object.__setattr__(self, "_audience", audience)
+        object.__setattr__(self, "_stamp", None)
+        object.__setattr__(self, "_lock", threading.Lock())
+        self.refresh()
+
+    def _now_stamp(self) -> object:
+        try:
+            info = os.stat(self._path)
+        except FileNotFoundError:
+            return "missing"
+        except OSError as exc:
+            return f"error {exc.errno}"
+        return (info.st_ino, info.st_size, info.st_mtime_ns)
+
+    def refresh(self) -> None:
+        """Read the file again when it changed since the last read."""
+        stamp = self._now_stamp()
+        with self._lock:
+            if stamp == self._stamp:
+                return
+            object.__setattr__(self, "_stamp", stamp)
+            audiences: Mapping[str, Mapping[str, frozenset[Effect]]] = MappingProxyType({})
+            try:
+                loaded = AzpAllowList.from_file(self._path)
+                if CHAIN_HOLDERS & set(loaded.clients(self._audience)):
+                    raise ValueError("it releases the chain holder, which no list may")
+                audiences = loaded.audiences
+                log.info("allow list read: path=%s", self._path)
+            except FileNotFoundError:
+                log.warning(
+                    "allow list missing: path=%s; every bearer token is refused", self._path
+                )
+            except IsADirectoryError:
+                log.warning(
+                    "allow list is a folder: path=%s; every bearer token is refused (mount the"
+                    " folder of the list, not the file)",
+                    self._path,
+                )
+            except (OSError, ValueError) as exc:
+                log.warning(
+                    "allow list not usable: path=%s (%s); every bearer token is refused",
+                    self._path,
+                    exc,
+                )
+            object.__setattr__(self, "audiences", audiences)
+
+    def clients(self, audience: str) -> Mapping[str, frozenset[Effect]]:
+        self.refresh()
+        return super().clients(audience)
+
+
 def load_allowlist(path: Path) -> AzpAllowList:
-    """The core's `azp-allowlist.json`; a missing file releases nobody (fail closed)."""
-    try:
-        return AzpAllowList.from_file(path)
-    except FileNotFoundError:
-        log.warning("allow list missing: path=%s; every bearer token is refused", path)
-        return AzpAllowList.from_dict({"version": 1, "audiences": {}})
+    """The core's `azp-allowlist.json`, read again when the core replaces it; while it
+    is missing or not usable nobody is released (fail closed)."""
+    return FileAllowList(path)
 
 
 class Access:

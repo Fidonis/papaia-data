@@ -69,11 +69,13 @@ def test_manifest_names_the_module(manifest: dict[str, Any]) -> None:
     assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
 
 
-def test_manifest_is_built_against_generation_14(manifest: dict[str, Any]) -> None:
-    # 14: the restore action `erasure-replay`; the exposes entries stay on 12.
-    assert manifest["requires"] == {"addon_api": [14]}
-    # 1.10.0 is the first core that serves generation 12.
-    assert manifest["papaia_compat"] == ">=1.10.0"
+def test_manifest_is_built_against_generation_20(manifest: dict[str, Any]) -> None:
+    # 20: the core issues the audit client certificate and writes the allow list
+    # of the audience before `up`; a core that serves less refuses the bundle.
+    # The exposes entries stay on 12.
+    assert manifest["requires"] == {"addon_api": [20]}
+    # 1.10.1 is the first core that serves generation 20.
+    assert manifest["papaia_compat"] == ">=1.10.1"
     for entry in manifest["exposes"]:
         assert entry["requires"]["addon_api"] == [12]
 
@@ -136,9 +138,10 @@ def test_backup_items_are_exactly_the_compose_volumes(
         ("papaia-erasure", "exclude"),
         ("data-erasure-key", "exclude"),
         ("data-model-key", "exclude"),
+        ("data-audit-client", "exclude"),
     ]
     # What `papaia-ctl backup` archives (generation 13): every compose volume,
-    # the erasure journal's local copy and the key copy never (BE-14, BE-16).
+    # the erasure journal's local copy and the key copies never (BE-14, BE-16).
     declared = {v["name"]: v["backup"] for v in manifest["volumes"]}
     assert declared == {
         "data-db": "include",
@@ -146,6 +149,7 @@ def test_backup_items_are_exactly_the_compose_volumes(
         "papaia-erasure": "exclude",
         "data-erasure-key": "exclude",
         "data-model-key": "exclude",
+        "data-audit-client": "exclude",
     }
     assert all(0 < len(v["reason"]) <= 200 for v in manifest["volumes"])
     assert set(compose["volumes"]) == set(declared)
@@ -224,6 +228,83 @@ def test_the_erasure_key_is_copied_once_with_two_capabilities(compose: dict[str,
     )
 
 
+def test_no_mount_of_the_local_copy_takes_the_image_s_folder(compose: dict[str, Any]) -> None:
+    # The image creates /var/lib/papaia-data/erasure as 10001:10001 0700. Docker gives
+    # an empty volume the owner and mode of that folder whenever it creates a container
+    # on it, which undoes the owner data-erasure-key sets before the restore action
+    # (`compose run`) and leaves `data` unable to create its lock file there.
+    mounts = [
+        (name, mount)
+        for name, service in compose["services"].items()
+        for mount in service.get("volumes", [])
+        if isinstance(mount, dict) and mount.get("source") == "papaia-erasure"
+    ]
+    assert {name for name, _ in mounts} == {"data", "data-erasure-key"}
+    assert all(mount.get("volume") == {"nocopy": True} for _, mount in mounts), mounts
+
+
+AUDIT_CLIENTS = "${PAPAIA_CONFIG_DIR:?set in .env}/infra/audit/clients/papaia-data"
+AUDIT_COPY = "data-audit-client"
+
+
+def test_the_audit_certificate_reaches_data_by_a_step_of_its_own(
+    manifest: dict[str, Any], compose: dict[str, Any]
+) -> None:
+    """Data #5: papaia-audit takes only certificates of its own ingest CA, never
+    one of the platform PKI; `data` delivers with the certificate the core
+    issues for papaia-data, which data-audit-init copies for it (ADR 0024)."""
+    services = compose["services"]
+    step, data = services["data-audit-init"], services["data"]
+    assert step["user"] == "0:0"
+    assert step["network_mode"] == "none"
+    assert step["restart"] == "no"
+    assert step["read_only"] is True
+    assert step["cap_drop"] == ["ALL"]
+    # Read the key whoever owns it, hand the copy over; never DAC_READ_SEARCH.
+    assert step["cap_add"] == ["CHOWN", "DAC_OVERRIDE"]
+    assert "no-new-privileges:true" in step["security_opt"]
+    assert step["image"] == data["image"]
+    assert "environment" not in step
+    mounts = {m["target"]: m for m in step["volumes"]}
+    # The folder of this source only, read-only, created when missing so that an
+    # installation without the certificate starts; never the folder of every source.
+    source = mounts["/audit-client"]
+    assert (source["type"], source["source"]) == ("bind", AUDIT_CLIENTS)
+    assert source["read_only"] is True
+    assert source["bind"] == {"create_host_path": True}
+    script = mounts["/etc/papaia-data/audit"]
+    assert (script["source"], script["read_only"]) == ("./integration/data-audit", True)
+    assert (ADDON / "integration" / "data-audit" / "copy-client.sh").is_file()
+    copy = mounts["/audit-copy"]
+    assert (copy["type"], copy["source"]) == ("volume", AUDIT_COPY)
+    assert copy.get("read_only") is not True
+    assert len(mounts) == 3
+    assert step["entrypoint"] == ["/bin/sh", "/etc/papaia-data/audit/copy-client.sh"]
+    origin, target, owner = step["command"]
+    assert (origin, target) == ("/audit-client", "/audit-copy/client")
+    # The copy belongs to the account `data` runs as.
+    assert owner == data["user"] == "${UID:-1000}:${GID:-1000}"
+    (seen,) = [m for m in data["volumes"] if m["source"] == AUDIT_COPY]
+    assert (seen["type"], seen["read_only"]) == ("volume", True)
+    folder = data["environment"]["DATA_AUDIT_CLIENT_DIR"]
+    assert folder == seen["target"] + target.removeprefix("/audit-copy")
+    # The default ingest address, https on data-net: no override in the bundle.
+    assert "DATA_AUDIT_URL" not in data["environment"]
+    assert data["depends_on"]["data-audit-init"] == {"condition": "service_completed_successfully"}
+    # No other service sees the copy or any folder of the core's audit store.
+    for name, service in services.items():
+        for m in service.get("volumes") or []:
+            mount_source = str(m["source"] if isinstance(m, dict) else m.split(":", 1)[0])
+            if mount_source == AUDIT_COPY:
+                assert name in ("data-audit-init", "data"), name
+            if "infra/audit" in mount_source:
+                assert (name, mount_source) == ("data-audit-init", AUDIT_CLIENTS)
+    # `data` reaches papaia-audit on the add-on network the core attaches it to.
+    assert "papaia-audit" in manifest["networks"]["attach"]
+    assert "data-net" in data["networks"]
+    assert compose["networks"]["data-net"]["name"] == manifest["networks"]["app_network"]
+
+
 def test_no_service_mounts_the_backup_target(compose: dict[str, Any]) -> None:
     """The core's gate refuses any mount of PAPAIA_BACKUP_DIR or of erasure-journal."""
     for name, service in compose["services"].items():
@@ -243,12 +324,12 @@ def test_ingress_entry_points_at_the_service(manifest: dict[str, Any]) -> None:
         assert set(entry) <= INGRESS_FIELDS
 
 
-def test_attached_core_services_are_proxy_identity_and_model_gateway_only(
+def test_attached_core_services_are_proxy_identity_model_gateway_and_audit_store_only(
     manifest: dict[str, Any],
 ) -> None:
     assert manifest["networks"] == {
         "app_network": APP_NETWORK,
-        "attach": ["nginx-proxy-manager", "keycloak", "litellm"],
+        "attach": ["nginx-proxy-manager", "keycloak", "litellm", "papaia-audit"],
     }
 
 
@@ -311,8 +392,8 @@ def test_components_name_the_images_of_the_compose_file(
 # -- compose -----------------------------------------------------------------
 
 
-def test_two_services_and_the_key_copy(compose: dict[str, Any]) -> None:
-    assert set(compose["services"]) == {"data", "data-db", "data-erasure-key"}
+def test_two_services_and_the_two_copies(compose: dict[str, Any]) -> None:
+    assert set(compose["services"]) == {"data", "data-db", "data-erasure-key", "data-audit-init"}
 
 
 def test_no_service_publishes_a_host_port(compose: dict[str, Any]) -> None:
@@ -356,13 +437,15 @@ def test_data_mounts_certificates_its_key_volume_and_the_public_key_folder(
         "/certs",
         "/var/lib/papaia-data/keys",
         "/run/papaia-data/client-keys",
-        "/run/papaia/security/azp-allowlist.json",
+        "/run/papaia/security/azp",
         "/run/papaia/platform",
         # Erasure journal: local copy and key copy; the core binds the journal.
         "/var/lib/papaia-data/erasure",
         "/run/papaia-data/erasure",
         # The copy of the model key (ADR 0027).
         "/run/secrets",
+        # The copy of the audit client certificate (ADR 0024).
+        "/run/papaia-data/audit",
     }
     certs = mounts["/certs"]
     assert (certs["type"], certs["read_only"]) == ("bind", True)
@@ -374,14 +457,18 @@ def test_data_mounts_certificates_its_key_volume_and_the_public_key_folder(
 
 
 def test_data_reads_the_allow_list_of_its_audience_read_only(compose: dict[str, Any]) -> None:
-    # The realm sync writes security/azp-allowlist.json; only this one file is
-    # mounted, not the security folder (DAT-08, PLT-18).
+    # The realm sync writes one list per audience of an add-on,
+    # security/addon-azp/<audience>/azp-allowlist.json; only the folder of
+    # papaia-data is mounted, not the security folder (DAT-08, PLT-18). The
+    # folder, so the core can replace the file by renaming.
     mounts = {m["target"]: m for m in compose["services"]["data"]["volumes"]}
-    allowlist = mounts["/run/papaia/security/azp-allowlist.json"]
+    allowlist = mounts["/run/papaia/security/azp"]
     assert (allowlist["type"], allowlist["read_only"]) == ("bind", True)
-    assert allowlist["source"] == "${PAPAIA_CONFIG_DIR:?set in .env}/security/azp-allowlist.json"
+    assert allowlist["source"] == (
+        "${PAPAIA_CONFIG_DIR:?set in .env}/security/addon-azp/papaia-data"
+    )
     env = compose["services"]["data"]["environment"]
-    assert env["DATA_AZP_ALLOWLIST_FILE"] == "/run/papaia/security/azp-allowlist.json"
+    assert env["DATA_AZP_ALLOWLIST_FILE"] == "/run/papaia/security/azp/azp-allowlist.json"
 
 
 def test_data_reads_the_platform_catalog_read_only(compose: dict[str, Any]) -> None:

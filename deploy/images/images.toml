@@ -31,6 +31,22 @@ name = "zlib1g"
 minimum = "1:1.3.dfsg+really1.3.1-1+deb13u1"
 finding = "CVE-2026-85091"
 
+# DSA-6682-1 fixes CVE-2026-107494 and CVE-2026-124709 in all three packages.
+[[package]]
+name = "libssl3t64"
+minimum = "3.5.10-1~deb13u1"
+finding = "DSA-6682-1"
+
+[[package]]
+name = "openssl"
+minimum = "3.5.10-1~deb13u1"
+finding = "DSA-6682-1"
+
+[[package]]
+name = "openssl-provider-legacy"
+minimum = "3.5.10-1~deb13u1"
+finding = "DSA-6682-1"
+
 # The writer service of the erasure journal runs as the account of the core's
 # configuration directory (contract generation 14, docs/adr/0026).
 [[deviation]]
@@ -68,3 +84,16 @@ service = "data-erasure-key"
 rule = "capabilities"
 capabilities = ["CHOWN", "DAC_READ_SEARCH"]
 reason = "DAC_READ_SEARCH to read that key, the .env and the volumes the image created for uid 10001, CHOWN to give the copies and the volumes to the account of the configuration directory; all others are dropped"
+
+[[deviation]]
+compose = "deploy/papaia-addon/docker-compose.yml"
+service = "data-audit-init"
+rule = "root"
+reason = "one-shot copy of the audit client certificate the core issues for papaia-data (infra/audit/clients/papaia-data, the key mode 0600 for root or for the owner of the configuration directory) for the account `data` runs as; all three files or none, no network, read-only, exits at once"
+
+[[deviation]]
+compose = "deploy/papaia-addon/docker-compose.yml"
+service = "data-audit-init"
+rule = "capabilities"
+capabilities = ["CHOWN", "DAC_OVERRIDE"]
+reason = "DAC_OVERRIDE to read that key whoever owns it, CHOWN to give the copy to the account of `data`; DAC_READ_SEARCH is not used, since it opens open_by_handle_at; all others are dropped"

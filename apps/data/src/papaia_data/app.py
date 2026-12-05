@@ -20,8 +20,8 @@ guided dialog from a question to the handover (`papaia_data.projects`).
 The definition store opens with the application (pool and migrations) and
 closes with it; the stored limits and locks of the sources apply right after.
 The audit outbox (`papaia_data.audit`) is bound to the application's event
-loop in between, and its delivery loop to `papaia-audit` runs while a client
-certificate is configured.
+loop in between, and its delivery loop to `papaia-audit` runs while the audit
+client folder is configured; without usable files in it the rows wait.
 With the erasure journal on, the kit's start check runs right after the store
 opens (`papaia_data.erasure`): behind the journal the service answers nothing
 but its probes until the core applies the journal on the lifecycle listener

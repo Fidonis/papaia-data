@@ -47,6 +47,7 @@ that list.
 | `data-db` | starts as root; `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID` | the PostgreSQL entrypoint hands the data directory and the socket directory to the postgres user (999) once and runs the server as that user |
 | `data` | runs as the account of the configuration directory (`owner`) | the core binds the erasure journal `papaia-data.jsonl` of the backup target into `data`, a file of that account with mode 0600 (contract generation 14, ADR 0026) |
 | `data-erasure-key` | starts as root; `CHOWN`, `DAC_READ_SEARCH` | one-shot, no network: copies the core's installation key `erasure-hmac` and `PAPAIA_MODEL_KEY` of the add-on's `.env` (both mode 0600 for the owner of the configuration directory) with mode 0400 for that account, hands it the volumes `data-keys` and `papaia-erasure`, and exits (ADR 0026, ADR 0027) |
+| `data-audit-init` | starts as root; `CHOWN`, `DAC_OVERRIDE` | one-shot, no network: copies the audit client certificate the core issues for `papaia-data` (`infra/audit/clients/papaia-data`, the key mode 0600 for root or the owner of the configuration directory), all three files or none, for the account `data` runs as, and exits; `DAC_OVERRIDE` rather than `DAC_READ_SEARCH`, which opens `open_by_handle_at` (ADR 0024) |
 
 `data-db` is read-only as well; it writes only to its volume and to the tmpfs
 mounts `/tmp` and `/var/run/postgresql`.
@@ -361,7 +362,12 @@ countersignature unchanged; they end on 2026-12-09. On 2026-11-29 the tag
 still pointed to the pinned index and the scan of both platforms gave the same
 findings, so there was no fixed digest to move to: the 28 entries are renewed
 as a new submission (`added` 2026-11-29, `expires` 2026-12-13), which the
-security officer countersigned on 2026-11-30 (`signed 2026-11-30`). 73 findings without a fix (one critical) are listed in
+security officer countersigned on 2026-11-30 (`signed 2026-11-30`). On
+2026-12-04 the scan of both platforms also reports CVE-2026-107494 and
+CVE-2026-124709 (DSA-6682-1) in `libssl3t64`, `openssl` and
+`openssl-provider-legacy` (3.5.9-1~deb13u1; the fix 3.5.10-1~deb13u1 is only
+in trixie-security): six entries of a new submission, added 2026-12-04,
+ending 2026-12-18, countersigned on 2026-12-04. 73 findings without a fix (one critical) are listed in
 `no-fix.txt`. The Debian base of the own
 image carries the fixable zstd and zlib findings, which the Containerfile
 installs fixed (table below); its 53 high findings without a fix are listed.
@@ -387,6 +393,9 @@ goes when the base digest carries the fix; the floor stays.
 | --- | --- | --- | --- |
 | `libzstd1` | `1.5.7+dfsg-1+deb13u1` | CVE-2026-124851 | Containerfile (no upstream digest carries it, checked 2026-11-25) |
 | `zlib1g` | `1:1.3.dfsg+really1.3.1-1+deb13u1` | CVE-2026-85091 | Containerfile (the pinned base digest does not carry it) |
+| `libssl3t64` | `3.5.10-1~deb13u1` | DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) | Containerfile (no upstream digest carries it, checked 2026-12-04) |
+| `openssl` | `3.5.10-1~deb13u1` | DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) | Containerfile (no upstream digest carries it, checked 2026-12-04) |
+| `openssl-provider-legacy` | `3.5.10-1~deb13u1` | DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) | Containerfile (no upstream digest carries it, checked 2026-12-04) |
 
 ### Monthly review
 
