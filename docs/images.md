@@ -367,7 +367,13 @@ security officer countersigned on 2026-11-30 (`signed 2026-11-30`). On
 CVE-2026-124709 (DSA-6682-1) in `libssl3t64`, `openssl` and
 `openssl-provider-legacy` (3.5.9-1~deb13u1; the fix 3.5.10-1~deb13u1 is only
 in trixie-security): six entries of a new submission, added 2026-12-04,
-ending 2026-12-18, countersigned on 2026-12-04. 73 findings without a fix (one critical) are listed in
+ending 2026-12-18, countersigned on 2026-12-04.
+On 2026-12-07 the tag still points to the pinned index (local run of make
+image-upstream on main 8d3d60104adb) and the scan of both platforms gives the
+same findings (run 47813938107): all 34 entries are renewed as one new
+submission (`added` 2026-12-07, `expires` 2026-12-21), countersigned by the
+security officer on 2026-12-07.
+73 findings without a fix (one critical) are listed in
 `no-fix.txt`. The Debian base of the own
 image carries the fixable zstd and zlib findings, which the Containerfile
 installs fixed (table below); its 53 high findings without a fix are listed.

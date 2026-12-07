@@ -5,6 +5,17 @@ All notable changes to papaia Data are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- Exceptions: the 34 entries of postgres:16.16 (zstd, the Go standard library of
+  gosu and the OpenSSL packages of DSA-6682-1) are renewed as one new
+  submission, added 2026-12-07 and ending 2026-12-21, countersigned by the
+  security officer on 2026-12-07: the tag still points to the pinned index
+  (local run of make image-upstream on main 8d3d60104adb) and the scan of both
+  platforms gives the same findings (workflow Images run 47813938107).
+
 ## [0.1.0] - 2026-12-05
 
 ### Security

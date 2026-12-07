@@ -827,8 +827,8 @@ PRE_APPROVED = {
 }  # fmt: skip
 REFUSED_PACKAGES = {"libgssapi-krb5-2", "libkrb5-3", "libk5crypto3", "libkrb5support0", "zlib1g"}
 # DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) in the OpenSSL packages of the
-# same digest: a new submission of 2026-12-04, countersigned that day, with its
-# own term.
+# same digest: a new submission of 2026-12-04, renewed with the others on
+# 2026-12-07.
 OPENSSL_PACKAGES = {"libssl3t64", "openssl", "openssl-provider-legacy"}
 OPENSSL_IDS = {"CVE-2026-107494", "CVE-2026-124709"}
 
@@ -843,8 +843,9 @@ def test_the_delivery_pins_the_rebuilt_postgres_16_16() -> None:
 
 def test_the_postgres_entries_hold_the_signed_renewal() -> None:
     # The entries of the 2026-11-25 pre-approval ended on 2026-12-09; the same 28
-    # were renewed as a new submission on 2026-11-29 (the tag still pointed to the
-    # pinned index, the scan gave the same findings) and countersigned on 2026-11-30.
+    # were renewed as a new submission on 2026-11-29 (countersigned on 2026-11-30,
+    # ending 2026-12-13) and again on 2026-12-07 (the tag still pointed to the pinned
+    # index, the scan gave the same findings); countersigned on 2026-12-07.
     third_party = [
         e for e in _committed_exceptions() if "image" in e and e["package"] not in OPENSSL_PACKAGES
     ]
@@ -853,20 +854,20 @@ def test_the_postgres_entries_hold_the_signed_renewal() -> None:
         assert entry["image"] == POSTGRES_PIN, entry["id"]
         assert entry["package"] in PRE_APPROVED, entry["package"]
         assert entry["id"] in PRE_APPROVED[entry["package"]], entry["id"]
-        assert entry["added"] == datetime.date(2026, 11, 29), entry["id"]
-        assert entry["expires"] == datetime.date(2026, 12, 13), entry["id"]
-        assert entry["countersignature"] == "signed 2026-11-30", entry["id"]
+        assert entry["added"] == datetime.date(2026, 12, 7), entry["id"]
+        assert entry["expires"] == datetime.date(2026, 12, 21), entry["id"]
+        assert entry["countersignature"] == "signed 2026-12-07", entry["id"]
         statement = " ".join(entry["statement"].split())
         for text in (
             "postgres:16.16",
             POSTGRES_PIN.split("@")[1],
-            "checked 2026-11-29",
+            "checked 2026-12-07",
             PREVIOUS_POSTGRES_DIGEST,
             "linux/amd64",
             "linux/arm64",
-            "Renewal of the entry signed on 2026-11-25",
-            "new submission to the security officer on 2026-11-29",
-            "countersigned on 2026-11-30",
+            "Renewal of the entry signed on 2026-11-30",
+            "new submission to the security officer on 2026-12-07",
+            "countersigned on 2026-12-07",
         ):
             assert text in statement, (entry["id"], text)
     # zstd is excepted for both packages or for none.
@@ -874,7 +875,7 @@ def test_the_postgres_entries_hold_the_signed_renewal() -> None:
     assert zstd in ([], ["libzstd1", "zstd"])
 
 
-def test_the_openssl_entries_are_the_submission_of_2026_12_04() -> None:
+def test_the_openssl_entries_hold_the_renewal_of_2026_12_07() -> None:
     entries = [
         e for e in _committed_exceptions() if "image" in e and e["package"] in OPENSSL_PACKAGES
     ]
@@ -884,14 +885,14 @@ def test_the_openssl_entries_are_the_submission_of_2026_12_04() -> None:
     for entry in entries:
         where = (entry["id"], entry["package"])
         assert entry["image"] == POSTGRES_PIN, where
-        assert entry["added"] == datetime.date(2026, 12, 4), where
-        assert entry["expires"] == datetime.date(2026, 12, 18), where
-        assert entry["countersignature"] == "signed 2026-12-04", where
+        assert entry["added"] == datetime.date(2026, 12, 7), where
+        assert entry["expires"] == datetime.date(2026, 12, 21), where
+        assert entry["countersignature"] == "signed 2026-12-07", where
         statement = " ".join(entry["statement"].split())
         for text in (
             "postgres:16.16",
             POSTGRES_PIN.split("@")[1],
-            "checked 2026-12-04",
+            "checked 2026-12-07",
             "linux/amd64",
             "linux/arm64",
             "3.5.9-1~deb13u1",
