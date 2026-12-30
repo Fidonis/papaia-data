@@ -1,5 +1,5 @@
 name: papaia-data
-version: 0.1.0
+version: 0.1.1
 addon_repo: papaia-data
 requires:
   # Contract generations of the core this manifest builds on. Generations are
@@ -35,7 +35,7 @@ components:
     role: primary
     kind: fidonis
     image_var: PAPAIA_DATA_IMAGE
-    version: "0.1.0"
+    version: "0.1.1"
     source: https://github.com/Fidonis/papaia-data
   - id: postgres
     name: PostgreSQL

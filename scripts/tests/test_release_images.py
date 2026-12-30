@@ -562,7 +562,7 @@ def test_the_command_line_build_checks_the_pin_on_request(
     pinned = ri.pinned_digest(ROOT, IMAGE)
     _Builder(monkeypatch, [pinned])
     assert ri.main(["build", "--out", str(tmp_path), "--verify-pin"]) == 0
-    assert f"{OWN}:0.1.0@{pinned}" in capsys.readouterr().out
+    assert f"{OWN}:{ri.release_version(ROOT)}@{pinned}" in capsys.readouterr().out
     _Builder(monkeypatch, [OTHER if pinned != OTHER else DIGEST])
     assert ri.main(["build", "--out", str(tmp_path), "--verify-pin"]) == 2
     assert "the delivery pins" in capsys.readouterr().err
