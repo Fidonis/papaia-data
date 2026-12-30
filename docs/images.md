@@ -373,8 +373,18 @@ image-upstream on main 8d3d60104adb) and the scan of both platforms gives the
 same findings (run 47813938107): all 34 entries are renewed as one new
 submission (`added` 2026-12-07, `expires` 2026-12-21), countersigned by the
 security officer on 2026-12-07.
-73 findings without a fix (one critical) are listed in
-`no-fix.txt`. The Debian base of the own
+
+On 2026-12-30 the tag points to
+`sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084`,
+the index the platform core pins; `make image-upstream` fails until the add-on
+follows it, so the pin moves there. The scan of both platforms no longer
+reports the findings in zstd and OpenSSL; the 34 entries of the earlier digest,
+which ended on 2026-12-21, are deleted. `gosu` is still built with go1.24.6: 26
+findings of its Go standard library stay and four are new (CVE-2026-97044,
+CVE-2026-97048, CVE-2026-97049, CVE-2026-97053, in `net/http` and `mime`, which
+`gosu` does not use). These 30 entries are a new submission (`added`
+2026-12-30, `expires` 2027-01-13).
+The scan of that day lists 86 findings without a fix in `no-fix.txt`. The Debian base of the own
 image carries the fixable zstd and zlib findings, which the Containerfile
 installs fixed (table below); its 53 high findings without a fix are listed.
 The 90-day entries of earlier releases covered findings without a fix, or

@@ -9,12 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- Exceptions: the 34 entries of postgres:16.16 (zstd, the Go standard library of
-  gosu and the OpenSSL packages of DSA-6682-1) are renewed as one new
-  submission, added 2026-12-07 and ending 2026-12-21, countersigned by the
-  security officer on 2026-12-07: the tag still points to the pinned index
-  (local run of make image-upstream on main 8d3d60104adb) and the scan of both
-  platforms gives the same findings (workflow Images run 47813938107).
+- `postgres:16.16` is pinned to the rebuilt image
+  `sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084`,
+  to which the tag points on 2026-12-30: the scan of both platforms no longer
+  reports the findings in zstd and OpenSSL. The 34 exceptions of the earlier
+  digest ended on 2026-12-21 and are deleted. For the Go standard library of
+  `gosu` 30 exceptions are a new submission, added 2026-12-30 and ending
+  2027-01-13.
 
 ## [0.1.0] - 2026-12-05
 
