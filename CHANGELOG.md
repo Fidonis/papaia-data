@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Suggestions work with a provider that refuses `pattern` in the schema of an
+  answer (#15): the schema of `response_format` no longer carries the patterns,
+  Data checks them in the answer as before. A gateway that answers a request
+  with `response_format` with 502 is asked once more without it, as after 400.
 - A person without a session is led to the sign-in again (#16): every page,
   `/` included, and every API call without a valid token ended with HTTP 500,
   because the audit row of the refusal named no `sub`, `identity_kind` or

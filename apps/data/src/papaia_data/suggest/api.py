@@ -261,7 +261,7 @@ class Suggestions:
         listed = await visible_metrics(self._store)
         if self._model is None or not listed:
             return _manual("unavailable", listed), {"outcome": "unavailable"}, None
-        schema = {"name": document.SCHEMA_NAME, "schema": document.SCHEMA}
+        schema = {"name": document.SCHEMA_NAME, "schema": document.REQUEST_SCHEMA}
         try:
             content = await self._model.ask(messages_for(question, listed), schema)
         except OSError as failed:

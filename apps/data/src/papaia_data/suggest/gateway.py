@@ -11,8 +11,10 @@ One route, one alias, one key:
   never a person's token, no person reference in the request (M-03, PLT-67).
 - Request fields: `model`, `messages` (`system` and `user`, text only),
   `temperature`, `max_tokens` and `response_format` of type `json_schema`. A
-  gateway that refuses `response_format` with 400 is asked once more without
-  it; the answer is checked locally either way (M-03, DAT-26-A2).
+  gateway that answers a request with `response_format` with 400 or 502 is
+  asked once more without it, within the same time limit; 502 is how a gateway
+  passes on that the provider refused the format. The answer is checked locally
+  either way (M-03, DAT-26-A2).
 - At most `MAX_CONCURRENT` requests at the same time, for the whole service
   (DAT-26-A5). `ask` is a coroutine: a request waits for a slot in the event
   loop, without a thread; only the two requests that hold a slot run on
@@ -66,7 +68,8 @@ MAX_TOKENS: Final = 200
 MAX_RESPONSE: Final = 64 * 1024
 MAX_KEY: Final = 512
 _KEY: Final = re.compile(r"[\x21-\x7e]+")
-_BAD_REQUEST: Final = 400
+# The answers of a gateway whose provider may have refused `response_format`.
+_FORMAT_REFUSED: Final = frozenset({400, 502})
 
 
 class ModelTransport(Protocol):
@@ -210,8 +213,8 @@ class ModelGateway:
                 },
             }
         status, answer = self._post(request, deadline)
-        if status == _BAD_REQUEST and "response_format" in request:
-            # The gateway or its model does not take the format: once without it.
+        if status in _FORMAT_REFUSED and "response_format" in request:
+            # The gateway or its provider may not take the format: once without it.
             del request["response_format"]
             status, answer = self._post(request, deadline)
         if status != 200:  # noqa: PLR2004 - HTTP status

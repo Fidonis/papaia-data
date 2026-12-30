@@ -448,8 +448,10 @@ dimensions. The model never proposes a query and nothing it answers is run:
    free text, SQL, extra fields) or `unavailable` (no model, an error, no
    answer within 20 seconds). No answer of this route carries a number.
 
-- A gateway that refuses `response_format` with 400 is asked once more
-  without it; the answer is checked the same way. At most two requests go to
+- The schema goes to the gateway without its `pattern` fields, because not
+  every provider takes them; Data checks the patterns in the answer. A gateway
+  that answers a request with `response_format` with 400 or 502 is asked once
+  more without it; the answer is checked the same way. At most two requests go to
   the gateway at the same time, for the whole service, on threads of their
   own; a request that waits for a slot holds no thread, so a slow gateway
   never takes the worker threads of source calls, Studio or the archive. The
