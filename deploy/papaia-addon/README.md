@@ -74,6 +74,10 @@ received from Studio.
   key file readable by group or others, a symbolic link or any key but EC
   P-256 stops the start (exit 2); the message names the file, never its
   content.
+- Addresses: the manifest declares under `client_addresses` the redirect path
+  `/auth/callback` and the path `/` after the sign-out on the host of
+  `DATA_PUBLIC_URL`; `papaia-ctl realm sync` registers exactly these at
+  `papaia-data-ui`. Nothing is entered by hand in the identity service.
 - Session: kept in the working memory of `data` only. The browser holds a
   random key in the cookie `__Host-data-session` (`HttpOnly`, `Secure`,
   `SameSite=Lax`, path `/`), never a token. The session ends with its access

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The sign-in to Data's own interface works on cores with contract generation
+  18 and later (#11): the manifest declares the sign-in addresses of
+  `papaia-data-ui` (`client_addresses`: `/auth/callback`, and `/` after the
+  sign-out). Without them the core registered no address and the identity
+  service answered `invalid_redirect_uri`.
 - Suggestions work with a provider that refuses `pattern` in the schema of an
   answer (#15): the schema of `response_format` no longer carries the patterns,
   Data checks them in the answer as before. A gateway that answers a request
