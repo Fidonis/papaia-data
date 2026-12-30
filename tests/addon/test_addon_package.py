@@ -20,6 +20,8 @@ import pytest
 import yaml
 from jsonschema import Draft202012Validator
 from papaia_kit._resources import schemas_dir
+from papaia_kit.authz import CHAIN_HOLDERS
+from papaia_kit.names import entries
 
 ROOT = Path(__file__).resolve().parents[2]
 ADDON = ROOT / "deploy" / "papaia-addon"
@@ -500,6 +502,34 @@ def test_sign_in_client_key_is_declared_for_the_realm_sync(
     assert env["DATA_UI_KEY_FILE"] == "/var/lib/papaia-data/keys/papaia-data-ui.pem"
     assert env["DATA_PUBLIC_URL"] == "${DATA_PUBLIC_URL:?set in .env}"
     assert manifest["env_prompts"]["DATA_PUBLIC_URL"]["default_from_core"] == "DATA_HOST"
+
+
+def test_every_sign_in_client_declares_its_addresses(manifest: dict[str, Any]) -> None:
+    # The core registers exactly the declared paths at a client (contract
+    # generation 18); a client without an entry gets no address, and every
+    # sign-in ends with `invalid_redirect_uri` (#11). The clients come from the
+    # register of the kit, so a new sign-in client needs an entry as well.
+    owned = {e.name for e in entries("client") if e.owner == "papaia-data"}
+    sign_in = owned - CHAIN_HOLDERS
+    assert sign_in == {"papaia-data-ui"}
+    declared = {entry["client"]: entry for entry in manifest["client_addresses"]}
+    assert set(declared) == sign_in
+    assert len(declared) == len(manifest["client_addresses"])
+    hosts = {entry["host_key"] for entry in manifest["integration"]["nginx"]}
+    assert {entry["host_key"] for entry in declared.values()} <= hosts
+    # The paths the service signs in and out with: `Settings.redirect_uri` and
+    # the address after the sign-out in `papaia_data.__main__`.
+    assert declared["papaia-data-ui"] == {
+        "client": "papaia-data-ui",
+        "host_key": "data",
+        "redirects": ["/auth/callback"],
+        "post_logout": ["/"],
+    }
+    source = ROOT / "apps" / "data" / "src" / "papaia_data"
+    config = (source / "config.py").read_text(encoding="utf-8")
+    assert 'return f"{self.public_url}/auth/callback"' in config
+    main = (source / "__main__.py").read_text(encoding="utf-8")
+    assert 'post_logout_uri=f"{settings.public_url}/"' in main
 
 
 def test_chain_holder_key_and_the_catalog_are_wired(compose: dict[str, Any]) -> None:

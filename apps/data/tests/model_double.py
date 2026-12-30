@@ -12,7 +12,9 @@ match answers; `default` otherwise. Replies:
 
 - `Text(content)`: a chat completion with this message content
 - `Status(code)`: an error answer with this HTTP status
-- `NoResponseFormat(then)`: 400 for a request with `response_format`, else `then`
+- `NoResponseFormat(then, code)`: `code` (400) for a request with `response_format`, else `then`
+- `NoPattern(then)`: 502 for a request whose schema has a `pattern`, as a gateway answers
+  when its provider refuses the schema, else `then`
 - `Slow(seconds, then)`: `then` after a delay
 - `Drip(interval, then)`: `then`, its body sent in small pieces, one per interval
 
@@ -50,6 +52,12 @@ class Status:
 @dataclass(frozen=True)
 class NoResponseFormat:
     then: Reply
+    code: int = 400
+
+
+@dataclass(frozen=True)
+class NoPattern:
+    then: Reply
 
 
 @dataclass(frozen=True)
@@ -64,7 +72,7 @@ class Drip:
     then: Reply
 
 
-type Reply = Text | Status | NoResponseFormat | Slow | Drip
+type Reply = Text | Status | NoResponseFormat | NoPattern | Slow | Drip
 
 _DRIP_PIECE = 16
 
@@ -146,7 +154,11 @@ class ScriptModel:
             elif isinstance(reply, NoResponseFormat):
                 if "response_format" in body:
                     error = {"message": "response_format not supported", "type": "bad_request"}
-                    return 400, {"error": error}
+                    return reply.code, {"error": error}
+                reply = reply.then
+            elif isinstance(reply, NoPattern):
+                if '"pattern"' in json.dumps(body.get("response_format")):
+                    return 502, {"error": {"message": "upstream error", "type": "server_error"}}
                 reply = reply.then
             elif isinstance(reply, Drip):
                 reply = reply.then

@@ -35,6 +35,8 @@ SIGNED = FIXTURES / "exceptions" / "signed.yaml"
 INDEX = FIXTURES / "registry" / "postgres-16.16.index.json"
 # The same tag recorded on 2026-11-25: the rebuild of 2026-11-24, pinned before.
 PREVIOUS_INDEX = FIXTURES / "registry" / "postgres-16.16.2026-11-25.index.json"
+# The same tag recorded on 2026-12-30: the rebuilt image the add-on pins now.
+PINNED_INDEX = FIXTURES / "registry" / "postgres-16.16.2026-12-30.index.json"
 SEEDED = "docker.io/library/postgres:16.16@sha256:" + "3" * 64
 REBUILT = "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
 PREVIOUS = "sha256:07abc3f43c9395b0bdbbab36bc25ddb0e8d83cd4fcafb5fb7d6abe14ff156dd8"
@@ -276,7 +278,7 @@ def test_only_excepted_pinned_images_are_checked(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     calls: list[tuple[str, str, str]] = []
-    monkeypatch.setattr(ri, "fetch_index", _recorded(calls, INDEX.read_bytes()))
+    monkeypatch.setattr(ri, "fetch_index", _recorded(calls, PINNED_INDEX.read_bytes()))
     excepted = ri.excepted_refs(ROOT, ri.load_config(ROOT))
     pinned = ri.foreign_refs(ROOT, ri.load_config(ROOT))
     assert set(excepted) <= set(pinned)

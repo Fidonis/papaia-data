@@ -261,6 +261,6 @@ def test_version_document_lists_header_and_content(metric: Version) -> None:
     assert document["aggregate"] == "sum"
 
 
-@pytest.mark.parametrize("value", ["", "A", "a_b", "a" * 65, "ä", 1])
+@pytest.mark.parametrize("value", ["", "A", "a_b", "a" * 65, "ä", 1, "-1", "-"])
 def test_object_ids_are_spoken_short_ids(value: object) -> None:
     assert _rule(model.object_id, value) == ("id", "malformed")

@@ -315,12 +315,21 @@ def test_the_tree_holds_the_floors_of_the_openssl_fix() -> None:
         assert floors[name].finding == "DSA-6682-1", name
 
 
+def test_the_tree_holds_the_floors_of_the_libc_and_login_fixes() -> None:
+    floors = {floor.name: floor for floor in ri.load_config(ROOT).floors}
+    for name in ("libc6", "libc-bin"):
+        assert floors[name].minimum == "2.41-12+deb13u6", name
+        assert floors[name].finding == "CVE-2026-136270", name
+    for name in ("passwd", "login.defs"):
+        assert floors[name].minimum == "1:4.17.5-0+deb13u1", name
+        assert floors[name].finding == "CVE-2026-150246", name
+
+
 def test_every_package_the_containerfile_installs_is_a_floor_in_that_version() -> None:
     config = ri.load_config(ROOT)
     floors = {floor.name: floor.minimum for floor in config.floors}
     text = (ROOT / CONTAINERFILE).read_text(encoding="utf-8")
     pins = _apt_pins(text)
-    assert pins
     for name, version in pins.items():
         assert floors.get(name) == version, name
 

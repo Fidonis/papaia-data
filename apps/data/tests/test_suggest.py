@@ -27,6 +27,7 @@ from identity_double import PERSON, PUBLIC, FakeClock, FakeIssuer
 from identity_double import wire as wire_services
 from model_double import (
     Drip,
+    NoPattern,
     NoResponseFormat,
     ScriptModel,
     Slow,
@@ -206,7 +207,7 @@ def test_a_valid_proposal_is_shown_with_the_checked_query_and_an_explanation(
     (row,) = _audit(rows)
     assert row["result"] == "allowed"
     assert row["correlation_id"] == CORRELATION
-    assert row["detail"] == {"outcome": "proposal"}
+    assert row["detail"] == {"objects": ["outcome.proposal"]}
     assert row["object_ref"] == {"type": "metric", "id": "auftragswert@1"}
 
 
@@ -255,7 +256,7 @@ def test_an_unknown_or_invisible_id_gives_the_choice_by_hand(
     assert "proposal" not in result
     assert [d["id"] for d in result["datasets"]] == ["auftraege"]
     (row,) = _audit(rows)
-    assert row["detail"] == {"outcome": "discarded", "reason": "not_visible"}
+    assert row["detail"] == {"objects": ["outcome.discarded", "reason.not_visible"]}
     assert row["object_ref"] is None
     assert metric not in json.dumps(row)
 
@@ -274,7 +275,7 @@ def test_an_abstention_shows_the_choice_by_hand(
         "datasets": [{"id": "auftraege", "version": 1, "title": "Aufträge"}],
     }
     (row,) = _audit(rows)
-    assert row["detail"] == {"outcome": "abstained"}
+    assert row["detail"] == {"objects": ["outcome.abstained"]}
 
 
 # --- DAT-05-A4: anything but a suggestion document is discarded, without content --
@@ -313,8 +314,9 @@ def test_an_invalid_answer_is_discarded_and_audited_without_its_content(
     assert result["reason"] == "discarded"
     assert result["message"] == DISCARDED_MESSAGE
     (row,) = _audit(rows)
-    assert row["detail"]["outcome"] == "discarded"
-    assert row["detail"]["reason"] in {"not_a_document", "schema", "inconsistent"}
+    outcome, reason = row["detail"]["objects"]
+    assert outcome == "outcome.discarded"
+    assert reason in {"reason.not_a_document", "reason.schema", "reason.inconsistent"}
     recorded = json.dumps(row)
     for part in ("SELECT", "auftragswert", "Region", "sql", "kennzahl"):
         assert part not in recorded
@@ -336,6 +338,15 @@ def test_the_reader_takes_only_a_well_formed_document() -> None:
 def test_the_schema_file_is_the_schema_the_service_checks_with() -> None:
     assert json.loads(SCHEMA_FILE.read_text(encoding="utf-8")) == document.SCHEMA
     assert document.SCHEMA["additionalProperties"] is False
+
+
+def test_the_schema_of_the_request_is_the_schema_without_its_patterns() -> None:
+    # A provider may refuse `pattern` in the schema of an answer (#15).
+    assert "pattern" not in json.dumps(document.REQUEST_SCHEMA)
+    expected = json.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
+    for field in ("kennzahl", "dimension"):
+        del expected["properties"][field]["pattern"]
+    assert expected == document.REQUEST_SCHEMA
 
 
 # --- DAT-05-A5: the model hears the question and names the person may see -----------
@@ -405,7 +416,11 @@ def test_the_request_uses_the_alias_the_schema_and_no_person_reference(
     assert request["model"] == ALIAS == "papaia-structured"
     assert request["response_format"] == {
         "type": "json_schema",
-        "json_schema": {"name": "data_suggestion", "schema": document.SCHEMA, "strict": True},
+        "json_schema": {
+            "name": "data_suggestion",
+            "schema": document.REQUEST_SCHEMA,
+            "strict": True,
+        },
     }
     assert set(request) == {"model", "messages", "response_format", "temperature", "max_tokens"}
     assert request["temperature"] == 0
@@ -415,34 +430,64 @@ def test_the_request_uses_the_alias_the_schema_and_no_person_reference(
 # --- DAT-26-A2: a gateway that refuses structured output -----------------------------
 
 
+@pytest.mark.parametrize("code", [400, 502])
 def test_a_refused_response_format_is_retried_once_without_it(
-    client: TestClient, issuer: FakeIssuer, model: ScriptModel
+    client: TestClient, issuer: FakeIssuer, model: ScriptModel, code: int
 ) -> None:
-    _script(model, NoResponseFormat(proposal("auftragswert", "region")))
+    _script(model, NoResponseFormat(proposal("auftragswert", "region"), code))
     result = _ask(client, issuer).json()
     assert result["state"] == "proposal"
     first, second = model.chats()
-    assert first["status"] == 400 and "response_format" in first["body"]
+    assert first["status"] == code and "response_format" in first["body"]
     assert second["status"] == 200 and "response_format" not in second["body"]
     assert {k: v for k, v in first["body"].items() if k != "response_format"} == second["body"]
 
 
-def test_a_second_refusal_is_not_repeated(
-    client: TestClient, issuer: FakeIssuer, model: ScriptModel, rows: list[dict[str, Any]]
+def test_a_provider_that_refuses_patterns_answers_the_first_request(
+    client: TestClient, issuer: FakeIssuer, model: ScriptModel
 ) -> None:
-    _script(model, Status(400))
+    _script(model, NoPattern(proposal("auftragswert", "region")))
+    assert _ask(client, issuer).json()["state"] == "proposal"
+    (chat,) = model.chats()
+    assert chat["status"] == 200 and "response_format" in chat["body"]
+
+
+@pytest.mark.parametrize("name", ["Auftragswert", "auftragswert;drop", "a b", "auftragswert\n"])
+def test_a_name_outside_the_pattern_is_discarded_after_the_answer(
+    client: TestClient,
+    issuer: FakeIssuer,
+    model: ScriptModel,
+    rows: list[dict[str, Any]],
+    name: str,
+) -> None:
+    _script(model, proposal(name, None))
+    result = _ask(client, issuer).json()
+    assert (result["state"], result["reason"]) == ("manual", "discarded")
+    (row,) = _audit(rows)
+    assert row["detail"] == {"objects": ["outcome.discarded", "reason.schema"]}
+
+
+@pytest.mark.parametrize("code", [400, 502])
+def test_a_second_refusal_is_not_repeated(
+    client: TestClient,
+    issuer: FakeIssuer,
+    model: ScriptModel,
+    rows: list[dict[str, Any]],
+    code: int,
+) -> None:
+    _script(model, Status(code))
     result = _ask(client, issuer).json()
     assert (result["state"], result["reason"]) == ("manual", "unavailable")
     assert result["message"] == UNAVAILABLE_MESSAGE
     assert len(model.chats()) == 2
     (row,) = _audit(rows)
-    assert row["detail"] == {"outcome": "unavailable"}
+    assert row["detail"] == {"objects": ["outcome.unavailable"]}
 
 
 # --- DAT-26-A3: no answer or 5xx: the choice by hand, nothing else breaks -----------
 
 
-@pytest.mark.parametrize("code", [500, 502, 503, 429, 401])
+@pytest.mark.parametrize("code", [500, 503, 429, 401])
 def test_an_error_of_the_gateway_falls_back_to_the_choice_by_hand(
     client: TestClient, issuer: FakeIssuer, model: ScriptModel, code: int
 ) -> None:
@@ -481,7 +526,7 @@ def test_without_a_model_nothing_is_sent_and_the_choice_is_by_hand(
     assert result["message"] == UNAVAILABLE_MESSAGE
     assert model.recording == []
     (row,) = _audit(rows)
-    assert row["detail"] == {"outcome": "unavailable"}
+    assert row["detail"] == {"objects": ["outcome.unavailable"]}
 
 
 def _asked(gateway: ModelGateway, count: int) -> list[BaseException | str]:

@@ -2,8 +2,10 @@
 
 `schemas/data-suggestion-1.json` (JSON Schema 2020-12, closed): the id of one
 metric, the id of one of its dimensions, or an abstention. `SCHEMA` is the same
-document; a test keeps both equal. The model is asked for this format, but
-nothing relies on the model or on the gateway honouring it: every answer is
+document; a test keeps both equal. The model is asked for this format without
+its patterns (`REQUEST_SCHEMA`), because not every provider of the gateway
+takes a `pattern` in the schema of an answer; they are checked here. Nothing
+relies on the model or on the gateway honouring the format: every answer is
 read here, strictly, and anything else is discarded (DAT-05-A4, M-03):
 
 - the message content is exactly one JSON object (surrounding white space
@@ -26,7 +28,16 @@ from typing import Any, Final
 
 from jsonschema import Draft202012Validator
 
-__all__ = ["MAX_CONTENT", "SCHEMA", "SCHEMA_NAME", "Abstain", "Invalid", "Suggested", "read"]
+__all__ = [
+    "MAX_CONTENT",
+    "REQUEST_SCHEMA",
+    "SCHEMA",
+    "SCHEMA_NAME",
+    "Abstain",
+    "Invalid",
+    "Suggested",
+    "read",
+]
 
 SCHEMA_NAME: Final = "data_suggestion"
 MAX_CONTENT: Final = 2048
@@ -56,6 +67,19 @@ SCHEMA: Final[dict[str, Any]] = {
         "enthaltung": {"type": "boolean"},
     },
 }
+
+
+def _without_patterns(node: Any) -> Any:
+    """`node` of a schema without the keyword `pattern`, on every level."""
+    if isinstance(node, dict):
+        return {key: _without_patterns(value) for key, value in node.items() if key != "pattern"}
+    if isinstance(node, list):
+        return [_without_patterns(value) for value in node]
+    return node
+
+
+# What the gateway gets. `SCHEMA` stays the document every answer is checked with.
+REQUEST_SCHEMA: Final[dict[str, Any]] = _without_patterns(SCHEMA)
 _VALIDATOR: Final = Draft202012Validator(SCHEMA)
 _METRIC: Final = re.compile(r"[a-z0-9-]{1,64}")
 _DIMENSION: Final = re.compile(r"[a-z_][a-z0-9_]{0,62}")

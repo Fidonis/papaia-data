@@ -67,6 +67,7 @@ __all__ = [
     "CallbackTrail",
     "Outbox",
     "Trail",
+    "fixed_words",
     "log_trail",
     "statement",
     "transport_from_settings",
@@ -99,6 +100,16 @@ SINK_TIMEOUT: Final = 35.0
 
 class AuditUnavailable(RuntimeError):  # noqa: N818 - the outcome, as AccessDenied
     """A row cannot be written now; the action it records must not go ahead."""
+
+
+def fixed_words(words: Mapping[str, str]) -> dict[str, list[str]]:
+    """The `detail` of a row that records fixed words, such as the outcome of a suggestion.
+
+    The format has no field of its own for them and refuses an unknown one. They
+    go into `objects`, the one list of names it knows, as `<name>.<word>`; the
+    schema holds each to its character set. Never a text a person or a model wrote.
+    """
+    return {"objects": [f"{name}.{word}" for name, word in words.items()]}
 
 
 def statement(sql: str) -> str:

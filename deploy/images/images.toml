@@ -47,6 +47,26 @@ name = "openssl-provider-legacy"
 minimum = "3.5.10-1~deb13u1"
 finding = "DSA-6682-1"
 
+[[package]]
+name = "libc6"
+minimum = "2.41-12+deb13u6"
+finding = "CVE-2026-136270"
+
+[[package]]
+name = "libc-bin"
+minimum = "2.41-12+deb13u6"
+finding = "CVE-2026-136270"
+
+[[package]]
+name = "passwd"
+minimum = "1:4.17.5-0+deb13u1"
+finding = "CVE-2026-150246"
+
+[[package]]
+name = "login.defs"
+minimum = "1:4.17.5-0+deb13u1"
+finding = "CVE-2026-150246"
+
 # The writer service of the erasure journal runs as the account of the core's
 # configuration directory (contract generation 14, docs/adr/0026).
 [[deviation]]

@@ -33,10 +33,11 @@ routes and nothing else, `papaia-me` the module API and the task routes.
 Without either the chain refuses with 401. A refusal hands one
 `papaia.audit/1` row with `result: denied` to the audit trail
 (`papaia_data.audit`, the outbox of `data-db`) before the answer leaves; the
-row never holds a token. A browser without a session is sent to the sign-in;
-the page "Kein Zugang" (PLT-82) for a session without the role is rendered in
-the kit frame by `papaia_data.ui.routes`, with status 403 and no object list
-(DAT-08-A4).
+row never holds a token. A refusal before the caller is known names nobody: it
+is recorded as the sign-in event `login_failed` (`_refusals`). A browser
+without a session is sent to the sign-in; the page "Kein Zugang" (PLT-82) for a
+session without the role is rendered in the kit frame by
+`papaia_data.ui.routes`, with status 403 and no object list (DAT-08-A4).
 """
 
 from __future__ import annotations
@@ -114,6 +115,7 @@ ME_CATALOG_ID: Final = "data.me"
 MATRIX_FORMAT: Final = "papaia-data.role-matrix/1"
 _FORBIDDEN: Final = "PK-ACCESS-001"
 _UNAUTHENTICATED: Final = "PK-AUTH-001"
+_NOT_SIGNED_IN: Final = "login_failed"
 _NO_STORE: Final = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
 
 AuditSink = Callable[[dict[str, Any]], None]
@@ -480,6 +482,24 @@ class AccessDenied(Exception):  # noqa: N818 - outcome of the check, answered as
         self.envelope = envelope
 
 
+def _refusals(sink: AuditSink) -> AuditSink:
+    """`sink` for the rows of the check chain, in the form the audit format takes (#16).
+
+    The chain writes every refusal as the event `operation`, which must name
+    `sub`, `identity_kind` and `azp`. Without a valid token it knows no caller
+    or only a part of one. Such a refusal is recorded as `login_failed`, the
+    event of the format for a request nobody is signed in to; it keeps the
+    operation, the error code and what the chain does know. No field is made up.
+    """
+
+    def hand_over(row: dict[str, Any]) -> None:
+        if row["result"] == "denied" and None in (row["sub"], row["identity_kind"], row["azp"]):
+            row = {**row, "event": _NOT_SIGNED_IN}
+        sink(row)
+
+    return hand_over
+
+
 def timestamp(now: float) -> str:
     moment = datetime.fromtimestamp(now, UTC)
     return moment.strftime("%Y-%m-%dT%H:%M:%S.") + f"{moment.microsecond // 1000:03d}Z"
@@ -607,7 +627,8 @@ class Access:
         # exists; a session ends with its token (at most 300 s) meanwhile.
         # The chain runs in a worker thread (a dependency without `async`): its
         # refusals go through the trail's blocking sink.
-        chain = CheckChain(config, identity.keys, audit=trail.sink, revocations=None, clock=clock)
+        audit = _refusals(trail.sink)
+        chain = CheckChain(config, identity.keys, audit=audit, revocations=None, clock=clock)
         return cls(chain=chain, sessions=sessions, trail=trail, clock=clock)
 
     def now(self) -> float:

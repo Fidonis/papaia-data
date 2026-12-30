@@ -74,6 +74,10 @@ received from Studio.
   key file readable by group or others, a symbolic link or any key but EC
   P-256 stops the start (exit 2); the message names the file, never its
   content.
+- Addresses: the manifest declares under `client_addresses` the redirect path
+  `/auth/callback` and the path `/` after the sign-out on the host of
+  `DATA_PUBLIC_URL`; `papaia-ctl realm sync` registers exactly these at
+  `papaia-data-ui`. Nothing is entered by hand in the identity service.
 - Session: kept in the working memory of `data` only. The browser holds a
   random key in the cookie `__Host-data-session` (`HttpOnly`, `Secure`,
   `SameSite=Lax`, path `/`), never a token. The session ends with its access
@@ -361,7 +365,10 @@ routes go without the check.
 - No token and no session: 401. A missing role: 403; a browser gets the page
   "Kein Zugang" without any list of objects.
 - Every refusal writes one `papaia.audit/1` row (`result: denied`, with the
-  correlation id, never a token) to the audit outbox (see "Audit" below).
+  correlation id, never a token) to the audit outbox (see "Audit" below). A
+  request without a session or a valid token names no person: its row is the
+  sign-in event `login_failed`, with the operation and the error code. Opening
+  a page before signing in leaves such a row, too.
 - Allow list: the core's realm sync writes
   `$PAPAIA_CONFIG_DIR/security/addon-azp/papaia-data/azp-allowlist.json`
   from the confirmed pairings of the audience `papaia-data` and replaces it

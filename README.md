@@ -234,8 +234,9 @@ measurement in its README. Spikes are not delivered.
 ### Definitions
 
 Datasets, metrics and analyses are named objects with a spoken id
-(`^[a-z0-9-]{1,64}$`) and numbered versions. A version never changes after it
-is stored; a change is a new version on top of the latest one. The API
+(`^[a-z0-9-]{1,64}$`, starting with a letter or digit) and numbered versions. A
+version never changes after it is stored; a change is a new version on top of
+the latest one. The API
 (`/api/v1/datasets`, `/api/v1/metrics`, `/api/v1/analyses`):
 
 | Call | Result |
@@ -447,15 +448,18 @@ dimensions. The model never proposes a query and nothing it answers is run:
    free text, SQL, extra fields) or `unavailable` (no model, an error, no
    answer within 20 seconds). No answer of this route carries a number.
 
-- A gateway that refuses `response_format` with 400 is asked once more
-  without it; the answer is checked the same way. At most two requests go to
+- The schema goes to the gateway without its `pattern` fields, because not
+  every provider takes them; Data checks the patterns in the answer. A gateway
+  that answers a request with `response_format` with 400 or 502 is asked once
+  more without it; the answer is checked the same way. At most two requests go to
   the gateway at the same time, for the whole service, on threads of their
   own; a request that waits for a slot holds no thread, so a slow gateway
   never takes the worker threads of source calls, Studio or the archive. The
   20 seconds hold for the whole answer, however slowly the gateway sends.
 - Every request leaves one `papaia.audit/1` row (operation `suggest_metric`,
-  effect `send`) with the outcome as fixed words (`proposal`, `abstained`,
-  `discarded` with its reason, `unavailable`); never the question, never the
+  effect `send`) with the outcome as fixed words in `detail.objects`
+  (`outcome.proposal`, `outcome.abstained`, `outcome.discarded` with
+  `reason.<word>`, `outcome.unavailable`); never the question, never the
   model's answer. The route takes the session of Data's own interface; every
   Data role may ask.
 - Settings: `DATA_MODEL_URL` (default `http://litellm:4000/v1` in the add-on;

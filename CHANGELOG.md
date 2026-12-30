@@ -5,16 +5,50 @@ All notable changes to papaia Data are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.1] - 2026-12-30
+
+### Fixed
+
+- The sign-in to Data's own interface works on cores with contract generation
+  18 and later (#11): the manifest declares the sign-in addresses of
+  `papaia-data-ui` (`client_addresses`: `/auth/callback`, and `/` after the
+  sign-out). Without them the core registered no address and the identity
+  service answered `invalid_redirect_uri`.
+- Suggestions work with a provider that refuses `pattern` in the schema of an
+  answer (#15): the schema of `response_format` no longer carries the patterns,
+  Data checks them in the answer as before. A gateway that answers a request
+  with `response_format` with 502 is asked once more without it, as after 400.
+- A person without a session is led to the sign-in again (#16): every page,
+  `/` included, and every API call without a valid token ended with HTTP 500,
+  because the audit row of the refusal named no `sub`, `identity_kind` or
+  `azp`, which the audit format requires of an `operation`. Pages redirect to
+  `/auth/login?next=<page>`, the API answers 401, and the refusal is recorded
+  as `login_failed` with the operation and the error code.
+- "New question" works again (#14): `POST /ask`, every step of the guided
+  dialog and `POST /api/v1/suggest` ended with HTTP 500, because their audit
+  rows carried `outcome`, `reason` or `step` in `detail`, which the audit
+  format does not know. The fixed words now stand in `detail.objects`
+  (`outcome.discarded`, `reason.not_visible`, `step.dataset`). The tests of
+  the routes check every audit row against the schema, as the outbox does.
+- An id that starts with a hyphen (`POST /api/v1/datasets/-1/versions`) is an
+  invalid input and answers 422; the audit format takes no such id, so the
+  request ended with HTTP 500.
 
 ### Security
 
-- Exceptions: the 34 entries of postgres:16.16 (zstd, the Go standard library of
-  gosu and the OpenSSL packages of DSA-6682-1) are renewed as one new
-  submission, added 2026-12-07 and ending 2026-12-21, countersigned by the
-  security officer on 2026-12-07: the tag still points to the pinned index
-  (local run of make image-upstream on main 8d3d60104adb) and the scan of both
-  platforms gives the same findings (workflow Images run 47813938107).
+- The image of `data` moves to the current digest of its base
+  `python:3.12.16-slim-trixie`. It carries the fixes of CVE-2026-136270
+  (`libc6`, `libc-bin`) and CVE-2026-150246 (`passwd`, `login.defs`) and every
+  package the Containerfile installed from the Debian archive before, so that
+  step is gone. The floors in `deploy/images/images.toml` hold all nine
+  packages.
+- `postgres:16.16` is pinned to the rebuilt image
+  `sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084`,
+  to which the tag points on 2026-12-30: the scan of both platforms no longer
+  reports the findings in zstd and OpenSSL. The 34 exceptions of the earlier
+  digest ended on 2026-12-21 and are deleted. For the Go standard library of
+  `gosu` 30 exceptions are a new submission, added 2026-12-30 and ending
+  2027-01-13, countersigned on 2026-12-30.
 
 ## [0.1.0] - 2026-12-05
 

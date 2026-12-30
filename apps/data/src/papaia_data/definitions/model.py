@@ -38,7 +38,8 @@ WITHDRAWN: Final = "zurueckgezogen"
 STATUSES: Final = (DRAFT, REVIEWED, OUTDATED, WITHDRAWN)
 MAX_VERSION: Final = 2_147_483_647
 
-_ID = re.compile(r"[a-z0-9-]{1,64}")
+# The audit format takes no object id that starts with a hyphen (kit audit.v1, `object_ref`).
+_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 _FIELD = re.compile(r"[a-z_][a-z0-9_]{0,62}")
 _OBJECT = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,62}(?:\.[A-Za-z_][A-Za-z0-9_]{0,62}){0,2}")
 _CATALOG_ID = re.compile(r"[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9][a-z0-9_-]*)*")
@@ -181,7 +182,7 @@ def _version(value: object, where: str) -> int:
 
 
 def object_id(value: object, where: str = "id") -> str:
-    """A spoken short id `^[a-z0-9-]{1,64}$` (d&a 1.3)."""
+    """A spoken short id `^[a-z0-9-]{1,64}$` (d&a 1.3) that starts with a letter or digit."""
     return _pattern(value, where, _ID, 64)
 
 

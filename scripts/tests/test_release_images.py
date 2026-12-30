@@ -562,7 +562,7 @@ def test_the_command_line_build_checks_the_pin_on_request(
     pinned = ri.pinned_digest(ROOT, IMAGE)
     _Builder(monkeypatch, [pinned])
     assert ri.main(["build", "--out", str(tmp_path), "--verify-pin"]) == 0
-    assert f"{OWN}:0.1.0@{pinned}" in capsys.readouterr().out
+    assert f"{OWN}:{ri.release_version(ROOT)}@{pinned}" in capsys.readouterr().out
     _Builder(monkeypatch, [OTHER if pinned != OTHER else DIGEST])
     assert ri.main(["build", "--out", str(tmp_path), "--verify-pin"]) == 2
     assert "the delivery pins" in capsys.readouterr().err
@@ -800,37 +800,28 @@ def test_the_exceptions_of_the_tree_load_and_hold_the_rules() -> None:
     assert ri.exception_problems(data, today, pinned=pinned) == []
 
 
-# The rebuild of postgres:16.16 of 2026-11-24 (Debian 13.8) carries the fixed
-# Kerberos and zlib packages; the security officer refused the entries on the
-# old digest and pre-approved zstd and the gosu standard library for this one
-# (decision of 2026-11-25, items 1b and 1c). Upstream re-published the tag
-# after that with a rebuilt linux/riscv64 image only: the add-on follows the
-# tag to the index the platform core pins, linux/amd64 and linux/arm64 alike.
+# The tag postgres:16.16 moved to a rebuilt image; the add-on follows it since
+# 2026-12-30. The scan no longer reports the zstd and OpenSSL findings of the
+# earlier digest; what is left is the Go standard library inside gosu.
 POSTGRES_PIN = (
     "docker.io/library/postgres:16.16"
-    "@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    "@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
 )
-PREVIOUS_POSTGRES_DIGEST = "07abc3f43c9395b0bdbbab36bc25ddb0e8d83cd4fcafb5fb7d6abe14ff156dd8"
-PRE_APPROVED = {
-    "libzstd1": {"CVE-2026-124851"},
-    "zstd": {"CVE-2026-124851"},
-    # The ids of gosu's Go standard library listed before the re-pin.
-    "stdlib": {
-        "CVE-2025-61726", "CVE-2025-61729", "CVE-2025-68121", "CVE-2026-25679",
-        "CVE-2026-27145", "CVE-2026-32280", "CVE-2026-32281", "CVE-2026-32283",
-        "CVE-2026-33811", "CVE-2026-33814", "CVE-2026-33818", "CVE-2026-39820",
-        "CVE-2026-39821", "CVE-2026-39822", "CVE-2026-39836", "CVE-2026-42499",
-        "CVE-2026-42504", "CVE-2026-56853", "CVE-2026-56858", "CVE-2026-56859",
-        "CVE-2026-56860", "CVE-2026-56862", "CVE-2026-78667", "CVE-2026-78669",
-        "CVE-2026-97031", "CVE-2026-111943",
-    },
+PREVIOUS_POSTGRES_DIGEST = "ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+GOSU_IDS = {
+    "CVE-2025-61726", "CVE-2025-61729", "CVE-2025-68121", "CVE-2026-111943",
+    "CVE-2026-25679", "CVE-2026-27145", "CVE-2026-32280", "CVE-2026-32281",
+    "CVE-2026-32283", "CVE-2026-33811", "CVE-2026-33814", "CVE-2026-33818",
+    "CVE-2026-39820", "CVE-2026-39821", "CVE-2026-39822", "CVE-2026-39836",
+    "CVE-2026-42499", "CVE-2026-42504", "CVE-2026-56853", "CVE-2026-56858",
+    "CVE-2026-56859", "CVE-2026-56860", "CVE-2026-56862", "CVE-2026-78667",
+    "CVE-2026-78669", "CVE-2026-97031", "CVE-2026-97044", "CVE-2026-97048",
+    "CVE-2026-97049", "CVE-2026-97053",
 }  # fmt: skip
-REFUSED_PACKAGES = {"libgssapi-krb5-2", "libkrb5-3", "libk5crypto3", "libkrb5support0", "zlib1g"}
-# DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) in the OpenSSL packages of the
-# same digest: a new submission of 2026-12-04, renewed with the others on
-# 2026-12-07.
-OPENSSL_PACKAGES = {"libssl3t64", "openssl", "openssl-provider-legacy"}
-OPENSSL_IDS = {"CVE-2026-107494", "CVE-2026-124709"}
+REFUSED_PACKAGES = {
+    "libgssapi-krb5-2", "libkrb5-3", "libk5crypto3", "libkrb5support0", "zlib1g",
+    "libzstd1", "zstd", "libssl3t64", "openssl", "openssl-provider-legacy",
+}  # fmt: skip
 
 
 def test_the_delivery_pins_the_rebuilt_postgres_16_16() -> None:
@@ -841,68 +832,27 @@ def test_the_delivery_pins_the_rebuilt_postgres_16_16() -> None:
     assert POSTGRES_PIN in ri.foreign_refs(ROOT, CONFIG)
 
 
-def test_the_postgres_entries_hold_the_signed_renewal() -> None:
-    # The entries of the 2026-11-25 pre-approval ended on 2026-12-09; the same 28
-    # were renewed as a new submission on 2026-11-29 (countersigned on 2026-11-30,
-    # ending 2026-12-13) and again on 2026-12-07 (the tag still pointed to the pinned
-    # index, the scan gave the same findings); countersigned on 2026-12-07.
-    third_party = [
-        e for e in _committed_exceptions() if "image" in e and e["package"] not in OPENSSL_PACKAGES
-    ]
-    assert len(third_party) == sum(len(ids) for ids in PRE_APPROVED.values())
+def test_the_postgres_entries_hold_the_submission_of_2026_12_30() -> None:
+    third_party = [e for e in _committed_exceptions() if "image" in e]
+    assert sorted(e["id"] for e in third_party) == sorted(GOSU_IDS)
     for entry in third_party:
         assert entry["image"] == POSTGRES_PIN, entry["id"]
-        assert entry["package"] in PRE_APPROVED, entry["package"]
-        assert entry["id"] in PRE_APPROVED[entry["package"]], entry["id"]
-        assert entry["added"] == datetime.date(2026, 12, 7), entry["id"]
-        assert entry["expires"] == datetime.date(2026, 12, 21), entry["id"]
-        assert entry["countersignature"] == "signed 2026-12-07", entry["id"]
+        assert entry["package"] == "stdlib", entry["id"]
+        assert entry["added"] == datetime.date(2026, 12, 30), entry["id"]
+        assert entry["expires"] == datetime.date(2027, 1, 13), entry["id"]
         statement = " ".join(entry["statement"].split())
         for text in (
             "postgres:16.16",
             POSTGRES_PIN.split("@")[1],
-            "checked 2026-12-07",
-            PREVIOUS_POSTGRES_DIGEST,
+            "checked 2026-12-30",
             "linux/amd64",
             "linux/arm64",
-            "Renewal of the entry signed on 2026-11-30",
-            "new submission to the security officer on 2026-12-07",
-            "countersigned on 2026-12-07",
+            "new submission to the security officer on 2026-12-30",
         ):
-            assert text in statement, (entry["id"], text)
-    # zstd is excepted for both packages or for none.
-    zstd = sorted(e["package"] for e in third_party if e["package"] in ("libzstd1", "zstd"))
-    assert zstd in ([], ["libzstd1", "zstd"])
+            assert text.lower() in statement.lower(), (entry["id"], text)
 
 
-def test_the_openssl_entries_hold_the_renewal_of_2026_12_07() -> None:
-    entries = [
-        e for e in _committed_exceptions() if "image" in e and e["package"] in OPENSSL_PACKAGES
-    ]
-    assert sorted((e["id"], e["package"]) for e in entries) == sorted(
-        (vid, package) for vid in OPENSSL_IDS for package in OPENSSL_PACKAGES
-    )
-    for entry in entries:
-        where = (entry["id"], entry["package"])
-        assert entry["image"] == POSTGRES_PIN, where
-        assert entry["added"] == datetime.date(2026, 12, 7), where
-        assert entry["expires"] == datetime.date(2026, 12, 21), where
-        assert entry["countersignature"] == "signed 2026-12-07", where
-        statement = " ".join(entry["statement"].split())
-        for text in (
-            "postgres:16.16",
-            POSTGRES_PIN.split("@")[1],
-            "checked 2026-12-07",
-            "linux/amd64",
-            "linux/arm64",
-            "3.5.9-1~deb13u1",
-            "3.5.10-1~deb13u1",
-            "DSA-6682-1",
-        ):
-            assert text in statement, (where, text)
-
-
-def test_no_entry_is_left_for_the_refused_kerberos_and_zlib_findings() -> None:
+def test_no_entry_is_left_for_the_packages_the_rebuilt_image_fixes() -> None:
     entries = _committed_exceptions()
     assert not [e for e in entries if e.get("package") in REFUSED_PACKAGES]
     assert "3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f" not in (

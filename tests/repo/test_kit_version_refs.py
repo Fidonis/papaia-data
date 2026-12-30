@@ -55,8 +55,21 @@ LOCK_FILES = {"uv.lock", "package-lock.json"}
 KIT_ALLOWED: dict[str, tuple[str, ...]] = {
     "apps/data/tests/test_ui_shell.py": (f'"/_kit/{_v(0, 1)}/css/papaia-kit.css",',),
 }
-# Exact values of other products, by path (not kit versions).
+# The version of papaia Data itself, which passes through the same numbers.
+_INIT = "apps/data/src/papaia_data/__init__.py"
+_OWN = re.search(r'^__version__ = "([^"]+)"$', (ROOT / _INIT).read_text("utf-8"), re.M)
+assert _OWN is not None
+OWN = _OWN.group(1)
+# Exact values of papaia Data and of other products, by path (not kit versions).
 ALLOWED: dict[str, tuple[str, ...]] = {
+    _INIT: (f'__version__ = "{OWN}"',),
+    "apps/data/pyproject.toml": (f'\nversion = "{OWN}"\n',),
+    "deploy/papaia-addon/.env.example": (f"/papaia-data:{OWN}@sha256:",),
+    "deploy/papaia-addon/docker-compose.yml": (f"/papaia-data:{OWN}@sha256:",),
+    "deploy/papaia-addon/papaia-app.yaml": (
+        f"\nversion: {OWN}\n",
+        f'\n    version: "{OWN}"\n',
+    ),
     "docs/bestandsaufnahme-nachbarn.md": (
         f"`papaia-studio` ({_v(2, 0)})",
         f"`papaia-studio-core` {_v(2, 0)}",
@@ -153,6 +166,8 @@ def test_allowed_values_are_exact_and_still_needed() -> None:
     # Only the exact value is allowed, not the number elsewhere in the file.
     doc = PurePosixPath("docs/bestandsaufnahme-nachbarn.md")
     assert internal_numbers(doc, f"Studio {_v(2, 0)}") == [_v(2, 0)]
+    project = PurePosixPath("apps/data/pyproject.toml")
+    assert internal_numbers(project, f'"papaia-kit=={_v(1, 1)}",') == [_v(1, 1)]
     shell = PurePosixPath("apps/data/tests/test_ui_shell.py")
     assert kit_versions(f'"/_kit/{_v(0, 1)}/js/shell.js",', shell) == {_v(0, 1)}
 

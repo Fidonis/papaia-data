@@ -1,5 +1,5 @@
 name: papaia-data
-version: 0.1.0
+version: 0.1.1
 addon_repo: papaia-data
 requires:
   # Contract generations of the core this manifest builds on. Generations are
@@ -12,6 +12,7 @@ requires:
   # 12  add-on ingress `integration.nginx`
   # 13  `volumes[]` with `backup: include|exclude`, read by `backup`
   # 14  reserved action `erasure-replay`, run by `restore` before the add-on starts
+  # 18  `client_addresses`: the sign-in addresses of `papaia-data-ui`
   # 20  azp allow lists, module audit certificates and suite mode: the core
   #     writes the allow list of every audience an add-on declares in `exposes`
   #     (`security/addon-azp/<audience>/`), issues the audit client certificate
@@ -34,7 +35,7 @@ components:
     role: primary
     kind: fidonis
     image_var: PAPAIA_DATA_IMAGE
-    version: "0.1.0"
+    version: "0.1.1"
     source: https://github.com/Fidonis/papaia-data
   - id: postgres
     name: PostgreSQL
@@ -317,6 +318,16 @@ client_keys:
     jwks_file: keys/papaia-data-ui.jwks.json
   - client: papaia-data
     jwks_file: keys/papaia-data.jwks.json
+
+# Sign-in addresses of Data's own interface, as paths on the host of the
+# `integration.nginx` entry `data`. The core's realm sync sets exactly these at
+# the client and no others; without them the identity service refuses every
+# sign-in (`invalid_redirect_uri`). `papaia-data` signs nobody in and has none.
+client_addresses:
+  - client: papaia-data-ui
+    host_key: data
+    redirects: [/auth/callback]
+    post_logout: [/]
 
 integration:
   # One public host for the interface of `data`; the core's proxy reaches the

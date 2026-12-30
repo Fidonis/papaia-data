@@ -28,8 +28,9 @@ Answers (200, `Cache-Control: no-store`, never a number):
   person can choose from by hand.
 
 Each request writes one `papaia.audit/1` row with the correlation id and the
-outcome as fixed words (`proposal`, `abstained`, `discarded` with its reason,
-`unavailable`); never the question, never the model's answer (DAT-05-A4).
+outcome as fixed words in `detail.objects` (`outcome.proposal`,
+`outcome.abstained`, `outcome.discarded` with `reason.<word>`,
+`outcome.unavailable`); never the question, never the model's answer (DAT-05-A4).
 """
 
 from __future__ import annotations
@@ -44,6 +45,7 @@ from typing import TYPE_CHECKING, Any, Final
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import Response
 
+from papaia_data.audit import fixed_words
 from papaia_data.authz import Caller
 from papaia_data.definitions.api import _json_body, _refusal, _Refused, _reply
 from papaia_data.definitions.model import DRAFT, OUTDATED, REVIEWED, WITHDRAWN, Version
@@ -255,11 +257,11 @@ class Suggestions:
     async def answer(
         self, question: str
     ) -> tuple[dict[str, Any], dict[str, str], dict[str, str] | None]:
-        """The answer, the audit detail and the audited object."""
+        """The answer, the outcome as fixed words (`outcome`, `reason`) and the audited object."""
         listed = await visible_metrics(self._store)
         if self._model is None or not listed:
             return _manual("unavailable", listed), {"outcome": "unavailable"}, None
-        schema = {"name": document.SCHEMA_NAME, "schema": document.SCHEMA}
+        schema = {"name": document.SCHEMA_NAME, "schema": document.REQUEST_SCHEMA}
         try:
             content = await self._model.ask(messages_for(question, listed), schema)
         except OSError as failed:
@@ -269,8 +271,8 @@ class Suggestions:
         if isinstance(read, Abstain):
             return _manual("abstained", listed), {"outcome": "abstained"}, None
         if isinstance(read, Invalid):
-            detail = {"outcome": "discarded", "reason": read.reason}
-            return _manual("discarded", listed), detail, None
+            words = {"outcome": "discarded", "reason": read.reason}
+            return _manual("discarded", listed), words, None
         return self._checked(read, listed)
 
     def _checked(
@@ -279,8 +281,8 @@ class Suggestions:
         item = next((v for v in listed if v.metric.id == read.metric), None)
         proposal = None if item is None else _proposal(item, read.dimension)
         if item is None or proposal is None:
-            detail = {"outcome": "discarded", "reason": "not_visible"}
-            return _manual("discarded", listed), detail, None
+            words = {"outcome": "discarded", "reason": "not_visible"}
+            return _manual("discarded", listed), words, None
         answer = {"state": "proposal", "confirmation_required": True, "proposal": proposal}
         ref = {"type": "metric", "id": f"{item.metric.id}@{item.metric.version}"}
         return answer, {"outcome": "proposal"}, ref
@@ -298,6 +300,6 @@ def register(routes: FastAPI, services: Services) -> None:
             question = question_of(await _json_body(request))
         except _Refused as refused:
             return _refusal(caller, refused)
-        answer, detail, ref = await suggestions.answer(question)
-        await access.record(caller, OPERATION, object_ref=ref, detail=detail)
+        answer, words, ref = await suggestions.answer(question)
+        await access.record(caller, OPERATION, object_ref=ref, detail=fixed_words(words))
         return _reply(caller, answer)
