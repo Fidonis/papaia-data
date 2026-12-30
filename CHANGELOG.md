@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A person without a session is led to the sign-in again (#16): every page,
+  `/` included, and every API call without a valid token ended with HTTP 500,
+  because the audit row of the refusal named no `sub`, `identity_kind` or
+  `azp`, which the audit format requires of an `operation`. Pages redirect to
+  `/auth/login?next=<page>`, the API answers 401, and the refusal is recorded
+  as `login_failed` with the operation and the error code.
 - "New question" works again (#14): `POST /ask`, every step of the guided
   dialog and `POST /api/v1/suggest` ended with HTTP 500, because their audit
   rows carried `outcome`, `reason` or `step` in `detail`, which the audit

@@ -361,7 +361,10 @@ routes go without the check.
 - No token and no session: 401. A missing role: 403; a browser gets the page
   "Kein Zugang" without any list of objects.
 - Every refusal writes one `papaia.audit/1` row (`result: denied`, with the
-  correlation id, never a token) to the audit outbox (see "Audit" below).
+  correlation id, never a token) to the audit outbox (see "Audit" below). A
+  request without a session or a valid token names no person: its row is the
+  sign-in event `login_failed`, with the operation and the error code. Opening
+  a page before signing in leaves such a row, too.
 - Allow list: the core's realm sync writes
   `$PAPAIA_CONFIG_DIR/security/addon-azp/papaia-data/azp-allowlist.json`
   from the confirmed pairings of the audience `papaia-data` and replaces it

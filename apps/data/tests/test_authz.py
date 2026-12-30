@@ -11,13 +11,16 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from archive_double import ArchiveDouble, archive_operations, seed_counted_analysis
+from audit_double import FakePool
 from definitions_double import ANALYSIS, DATASET, METRIC, MemoryStore, body
 from evidence_double import MemoryEvidence
 from fastapi import FastAPI
@@ -35,10 +38,12 @@ from identity_double import (
     wire,
 )
 from me_double import MemoryMeStore
+from papaia_kit.audit import validate_event
 from source_double import ToolServer, entry, serve, write_catalog
 
 from papaia_data import authz
 from papaia_data.app import Services, create_app
+from papaia_data.audit import Outbox
 from papaia_data.definitions.model import Ref
 from papaia_data.definitions.store import NewVersion, StatusChange
 from papaia_data.health import HealthMonitor
@@ -486,6 +491,69 @@ def test_an_expired_session_answers_401(
     response = _call(client, rule, {})
     assert response.status_code == 401
     assert response.json()["code"] == "PK-AUTH-001"
+
+
+PAGES = [r for r in _rules() if r["method"] == "GET" and not r["path"].startswith("/api/")]
+
+
+def _without_a_person(answer: Any, page: str | None) -> None:
+    """The browser goes to the sign-in and back to `page`; a call without a page gets 401."""
+    if page is None:
+        assert answer.status_code == 401, answer.text
+        assert answer.json()["code"] == "PK-AUTH-001"
+        return
+    assert answer.status_code == 303, (page, answer.text)
+    target = urlsplit(answer.headers["location"])
+    assert (target.path, parse_qs(target.query)) == ("/auth/login", {"next": [page]})
+
+
+def test_without_a_session_pages_lead_to_the_sign_in_and_the_refusal_is_recorded(
+    issuer: FakeIssuer, clock: FakeClock
+) -> None:
+    # Against the outbox itself: it refuses a row the audit schema does not take (#16).
+    async def up() -> bool:
+        return True
+
+    pool = FakePool()
+    monitor = HealthMonitor(database=up, identity=up, clock=clock)
+    services = wire(monitor, issuer, trail=Outbox(lambda: pool), store=_seeded())
+    html = {"Accept": "text/html", "X-Papaia-Correlation-Id": CORRELATION}
+    paths = [re.sub(r"\{[a-z_]+\}", "p-1", rule["path"]) for rule in PAGES]
+    assert "/" in paths and "/ask" in paths
+    with TestClient(create_app(services), base_url=PUBLIC, follow_redirects=False) as client:
+
+        def refused_everywhere() -> None:
+            before = pool.last
+            for path in paths:
+                _without_a_person(client.get(path, headers=html), path)
+            _without_a_person(client.get("/api/v1/session", headers=_bearer("no-token")), None)
+            _without_a_person(client.get("/api/v1/datasets"), None)
+            _without_a_person(client.post("/api/v1/suggest", json={"question": "x"}), None)
+            events = pool.events()[before:]
+            assert len(events) == len(paths) + 3
+            for event in events:
+                validate_event(event)
+                assert (event["event"], event["result"]) == ("login_failed", "denied")
+                assert event["error_code"] == "PK-AUTH-001"
+                assert (event["sub"], event["identity_kind"], event["azp"]) == (None, None, None)
+            assert [e["operation"] for e in events[: len(paths)]] == [r["operation"] for r in PAGES]
+
+        refused_everywhere()
+        _session_client(client, issuer, list(ROLES))
+        assert client.get("/", headers=html).status_code == 200
+        # The same after the session has ended.
+        clock.now += 301
+        refused_everywhere()
+
+
+def test_a_refusal_of_a_known_caller_stays_an_operation(
+    client: TestClient, issuer: FakeIssuer, rows: list[dict[str, Any]]
+) -> None:
+    token = _studio_token(issuer, ["papaia-auditor"])
+    assert client.get("/api/v1/session", headers=_bearer(token)).status_code == 403
+    (row,) = rows
+    assert (row["event"], row["result"], row["azp"]) == ("operation", "denied", STUDIO)
+    assert row["sub"] and row["identity_kind"] == "person"
 
 
 def test_health_routes_answer_without_token(client: TestClient) -> None:

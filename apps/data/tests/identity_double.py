@@ -426,14 +426,12 @@ class FakeIssuer:
 def checked(take: Callable[[dict[str, Any]], None]) -> Callable[[dict[str, Any]], None]:
     """`take` behind the audit schema: a row the outbox would refuse fails the request here too.
 
-    Two rows of the kit's check chain are not checked: a refusal without a full
-    identity (#16) and `origin_header_mismatch`, an event the schema of the kit
-    does not list.
+    One row of the kit's check chain is not checked: `origin_header_mismatch`, an
+    event the schema of the kit does not list.
     """
 
     def sink(row: dict[str, Any]) -> None:
-        known = None not in (row["sub"], row["identity_kind"], row["azp"])
-        if known and row["event"] != MISMATCH_EVENT:
+        if row["event"] != MISMATCH_EVENT:
             # The writer of the outbox gives a row its number.
             validate_event({**row, "source_seq": 1})
         take(row)
