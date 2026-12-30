@@ -48,7 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reports the findings in zstd and OpenSSL. The 34 exceptions of the earlier
   digest ended on 2026-12-21 and are deleted. For the Go standard library of
   `gosu` 30 exceptions are a new submission, added 2026-12-30 and ending
-  2027-01-13.
+  2027-01-13, countersigned on 2026-12-30.
 
 ## [0.1.0] - 2026-12-05
 

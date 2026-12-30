@@ -383,7 +383,7 @@ which ended on 2026-12-21, are deleted. `gosu` is still built with go1.24.6: 26
 findings of its Go standard library stay and four are new (CVE-2026-97044,
 CVE-2026-97048, CVE-2026-97049, CVE-2026-97053, in `net/http` and `mime`, which
 `gosu` does not use). These 30 entries are a new submission (`added`
-2026-12-30, `expires` 2027-01-13).
+2026-12-30, `expires` 2027-01-13), countersigned on 2026-12-30.
 The scan of that day lists 86 findings of `postgres:16.16` without a fix in
 `no-fix.txt`. The base of the own image moves to the current digest of its tag
 on the same day, which carries every fix of the table below; its 53 high
