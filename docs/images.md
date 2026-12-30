@@ -390,7 +390,8 @@ CVE-2026-97048, CVE-2026-97049, CVE-2026-97053, in `net/http` and `mime`, which
 2026-12-30, `expires` 2027-01-13), countersigned on 2026-12-30. The release of
 that day named the digest by the tag `16.16`, under which the core still lists the
 earlier digest, so the core refused the add-on. Since 0.1.2 the pin and the entries
-name the same digest by the tag `16.16-trixie`, as the core does.
+name the same digest by the tag `16.16-trixie`, as the core does; the entries
+were countersigned again on 2026-12-30.
 The scan of that day lists 86 findings of `postgres:16.16` without a fix in
 `no-fix.txt`. The base of the own image moves to the current digest of its tag
 on the same day, which carries every fix of the table below; its 53 high
