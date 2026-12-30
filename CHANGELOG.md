@@ -5,6 +5,19 @@ All notable changes to papaia Data are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-30
+
+### Fixed
+
+- The add-on installs again: 0.1.1 pinned the rebuilt PostgreSQL image as
+  `postgres:16.16`, a tag under which the core lists the earlier digest, so
+  `papaia-ctl addon upgrade` refused the add-on. The pin names the
+  same image by the tag `16.16-trixie`, as the core does. The image, its
+  findings and the end of its exceptions (2027-01-13) are unchanged; the
+  exceptions were countersigned again under the new name on 2026-12-30.
+- `make release-check` fails when the newest core release would refuse a pinned
+  third-party image.
+
 ## [0.1.1] - 2026-12-30
 
 ### Fixed

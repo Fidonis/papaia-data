@@ -14,6 +14,7 @@ import datetime
 import email.message
 import hashlib
 import json
+import re
 import shutil
 import urllib.error
 import urllib.request
@@ -389,3 +390,75 @@ def test_a_registry_failure_names_the_reference_but_no_token(
 def test_only_https_is_read() -> None:
     with pytest.raises(ri.ImageError, match="HTTPS"):
         ri._get("http://registry.example/v2/", {}, 10)
+
+
+# --- the image list of the core ------------------------------------------------------
+
+CORE_LIST = f"""
+repos:
+  - name: papaia
+    images:
+      - {{name: postgres, tag: "16.16", digest: "sha256:{"4" * 64}"}}
+      - {{name: postgres, tag: "16.16-trixie", digest: "sha256:{"3" * 64}"}}
+""".encode()
+LISTED = "docker.io/library/postgres:16.16-trixie@sha256:" + "3" * 64
+
+
+def test_the_core_accepts_a_listed_tag_and_digest_and_an_unlisted_repository() -> None:
+    refs = [LISTED, "ghcr.io/org/other:1.2.3@sha256:" + "5" * 64]
+    assert ri.core_list_problems(refs, "1.16.0", CORE_LIST) == []
+
+
+@pytest.mark.parametrize(
+    ("ref", "words"),
+    [
+        (SEEDED, ("1.16.0", "lists this digest as 16.16-trixie")),
+        (LISTED.replace("3" * 64, "6" * 64), ("1.16.0", "not this tag and digest")),
+        (SEEDED.replace("16.16@", "17.1@"), ("lists this digest as 16.16-trixie",)),
+    ],
+)
+def test_the_core_refuses_another_tag_or_digest(ref: str, words: tuple[str, ...]) -> None:
+    (problem,) = ri.core_list_problems([ref], "1.16.0", CORE_LIST)
+    assert problem.startswith(ref)
+    for word in words:
+        assert word in problem, word
+
+
+@pytest.mark.parametrize("text", [b"", b"repos: []", b"repos: [{name: x}]", b"a: [", b"[1]"])
+def test_an_unusable_core_list_is_no_pass(text: bytes) -> None:
+    with pytest.raises(ri.ImageError, match="image list of core"):
+        ri.core_list_problems([LISTED], "1.16.0", text)
+
+
+def test_the_core_list_is_the_one_of_the_newest_release(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[str] = []
+
+    def get(url: str, _headers: dict[str, str], _limit: int) -> bytes:
+        asked.append(url)
+        return b"1.16.0\n" if url.endswith("/VERSION") else CORE_LIST
+
+    monkeypatch.setattr(ri, "_get", get)
+    assert ri.fetch_core_list() == ("1.16.0", CORE_LIST)
+    assert [url.removeprefix(ri.CORE_FILES) for url in asked] == [
+        "/VERSION",
+        "/compat/suite-1.16.0.yaml",
+    ]
+    monkeypatch.setattr(ri, "_get", lambda *_: b"../x")
+    with pytest.raises(ri.ImageError, match="VERSION"):
+        ri.fetch_core_list()
+
+
+def test_a_refused_image_stops_the_release(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(ri, "fetch_core_list", lambda: ("1.16.0", CORE_LIST))
+    monkeypatch.setattr(ri, "foreign_refs", lambda *_: [SEEDED])
+    assert ri.main(["core-list"]) == 1
+    assert SEEDED in capsys.readouterr().err
+    monkeypatch.setattr(ri, "foreign_refs", lambda *_: [LISTED])
+    assert ri.main(["core-list"]) == 0
+    recipe = re.search(
+        r"^release-check:.*\n((?:\t.*\n)+)", (ROOT / "Makefile").read_text("utf-8"), re.M
+    )
+    assert recipe is not None
+    assert "$(IMAGES) core-list" in recipe[1]

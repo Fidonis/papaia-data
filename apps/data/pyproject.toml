@@ -5,7 +5,7 @@
 
 [project]
 name = "papaia-data"
-version = "0.1.1"
+version = "0.1.2"
 description = "papaia Data service"
 requires-python = ">=3.12"
 license = "MIT"

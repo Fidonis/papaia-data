@@ -120,6 +120,10 @@ stage, and nothing is installed at run time.
 3. `make release-check`: the release version, and no entry of
    `security/exceptions.yaml` without the security officer's countersignature
    (see [No release with a pending entry](#no-release-with-a-pending-entry)).
+   The newest core release must accept the pinned third-party images: when its
+   image list names a repository, it must name the pinned tag with the pinned
+   digest, else that core refuses to install the add-on
+   (`scripts/release_images.py core-list`, reads two public files of the core).
    Tag that commit `vX.Y.Z` on the default branch. The job `release` of the
    workflow `Images` refuses a tag whose commit is not on the default branch,
    a tag that is not the release version and a tree with a pending entry. It builds the archive again with
@@ -295,7 +299,7 @@ yet, may be excepted for at most 14 days, one entry per finding and package:
 
 ```yaml
   - id: CVE-2026-124851
-    image: "docker.io/library/postgres:16.16@sha256:<pinned digest>"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:<pinned digest>"
     package: libzstd1
     statement: >-
       Debian ships the fix (...) in trixie-security only; the tag
@@ -383,7 +387,11 @@ which ended on 2026-12-21, are deleted. `gosu` is still built with go1.24.6: 26
 findings of its Go standard library stay and four are new (CVE-2026-97044,
 CVE-2026-97048, CVE-2026-97049, CVE-2026-97053, in `net/http` and `mime`, which
 `gosu` does not use). These 30 entries are a new submission (`added`
-2026-12-30, `expires` 2027-01-13), countersigned on 2026-12-30.
+2026-12-30, `expires` 2027-01-13), countersigned on 2026-12-30. The release of
+that day named the digest by the tag `16.16`, under which the core still lists
+the earlier digest, so the core refused the add-on. The pin and the entries now
+name the same digest by the tag `16.16-trixie`, as the core does; the entries
+were countersigned again on 2026-12-30.
 The scan of that day lists 86 findings of `postgres:16.16` without a fix in
 `no-fix.txt`. The base of the own image moves to the current digest of its tag
 on the same day, which carries every fix of the table below; its 53 high

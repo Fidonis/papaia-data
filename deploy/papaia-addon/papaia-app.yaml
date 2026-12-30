@@ -1,5 +1,5 @@
 name: papaia-data
-version: 0.1.1
+version: 0.1.2
 addon_repo: papaia-data
 requires:
   # Contract generations of the core this manifest builds on. Generations are
@@ -35,16 +35,16 @@ components:
     role: primary
     kind: fidonis
     image_var: PAPAIA_DATA_IMAGE
-    version: "0.1.1"
+    version: "0.1.2"
     source: https://github.com/Fidonis/papaia-data
   - id: postgres
     name: PostgreSQL
     role: sidecar
     kind: upstream
     image_var: PAPAIA_DATA_DB_IMAGE
-    version: "16.16"
-    # PostgreSQL names no patch level beyond the minor; the catalog rule reads
-    # two parts as floating. The compose default pins the digest.
+    version: "16.16-trixie"
+    # The tag under which the core lists this digest. PostgreSQL names no patch
+    # level beyond the minor; the catalog rule reads two parts as floating. The compose default pins the digest.
     pinned: false
     source: https://www.postgresql.org
 
