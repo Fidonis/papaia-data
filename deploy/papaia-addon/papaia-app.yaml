@@ -42,9 +42,9 @@ components:
     role: sidecar
     kind: upstream
     image_var: PAPAIA_DATA_DB_IMAGE
-    version: "16.16"
-    # PostgreSQL names no patch level beyond the minor; the catalog rule reads
-    # two parts as floating. The compose default pins the digest.
+    version: "16.16-trixie"
+    # The tag under which the core lists this digest. PostgreSQL names no patch
+    # level beyond the minor; the catalog rule reads two parts as floating. The compose default pins the digest.
     pinned: false
     source: https://www.postgresql.org
 

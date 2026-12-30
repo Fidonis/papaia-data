@@ -38,10 +38,11 @@
 # scan of linux/amd64 and linux/arm64 (2026-12-30) no longer reports the zstd
 # and OpenSSL findings. The Go standard library inside gosu (go1.24.6) stays, 26
 # findings as before and four new ones: 30 entries of one new submission, added
-# 2026-12-30 and ending 2027-01-13, countersigned 2026-12-30.
+# 2026-12-30 and ending 2027-01-13. Since 0.1.2 they name the image by the tag
+# 16.16-trixie, under which the core lists the same digest; countersignature pending.
 vulnerabilities:
   - id: CVE-2025-61726
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: &gosu >-
       Go standard library inside the helper gosu of postgres:16.16, built with
@@ -59,207 +60,207 @@ vulnerabilities:
       entry when upstream rebuilds with a fixed gosu.
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2025-61729
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2025-68121
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-25679
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-27145
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-32280
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-32281
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-32283
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-33811
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-33814
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-33818
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-39820
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-39821
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-39822
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-39836
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-42499
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-42504
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-56853
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-56858
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-56859
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-56860
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-56862
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-78667
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-78669
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-97031
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-111943
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-97044
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-97048
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-97049
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending
   - id: CVE-2026-97053
-    image: "docker.io/library/postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    image: "docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
     package: stdlib
     statement: *gosu
     added: 2026-12-30
     expires: 2027-01-13
-    countersignature: signed 2026-12-30
+    countersignature: pending

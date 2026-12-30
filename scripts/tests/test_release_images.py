@@ -804,7 +804,7 @@ def test_the_exceptions_of_the_tree_load_and_hold_the_rules() -> None:
 # 2026-12-30. The scan no longer reports the zstd and OpenSSL findings of the
 # earlier digest; what is left is the Go standard library inside gosu.
 POSTGRES_PIN = (
-    "docker.io/library/postgres:16.16"
+    "docker.io/library/postgres:16.16-trixie"
     "@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
 )
 PREVIOUS_POSTGRES_DIGEST = "ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"

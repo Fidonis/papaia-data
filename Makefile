@@ -353,9 +353,11 @@ scan-gate-selftest: ## The gate fails seeded fixable findings and passes seeded 
 .PHONY: release-check
 # No release while an entry of security/exceptions.yaml lacks the security
 # officer's countersignature; the scan gate of milestone branches accepts
-# pending entries (docs/images.md). The tag job runs the same check.
-release-check: ## A release needs the release version and every exception entry signed (names each pending entry)
+# pending entries (docs/images.md). The tag job runs the same check. The newest
+# core release must also accept the pinned third-party images (core-list).
+release-check: ## A release needs its version, every exception entry signed and images the newest core accepts
 	$(IMAGES) tag "v$$($(IMAGES) version)"
+	$(IMAGES) core-list
 
 .PHONY: image-upstream
 # Weekly (workflow Images): reads the registry index only, anonymously.

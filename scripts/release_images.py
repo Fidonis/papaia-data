@@ -35,6 +35,9 @@
               exception entry (registry index only, anonymous) and fails when
               the tag points to another digest than the pin: re-pin within 3
               working days.
+``core-list`` reads the image list of the newest core release and fails when it
+              names the repository of a pinned third-party image without its
+              tag and digest: that core refuses to install the add-on.
 ``refs``, ``pinned``, ``built`` and ``version`` print what the release steps need.
 
 ``check`` also holds ``security/exceptions.yaml`` to its rules; the decision on
@@ -154,6 +157,9 @@ _INDEX_TYPES = (
 _MAX_INDEX = 4 * 1024 * 1024
 _MAX_TOKEN_REPLY = 64 * 1024
 _REGISTRY_TIMEOUT = 30
+# The default branch of the core holds its newest release and the image list of it.
+CORE_FILES = "https://raw.githubusercontent.com/Fidonis/papaia/main"
+_MAX_CORE_FILE = 1024 * 1024
 _CHALLENGE = re.compile(r'^Bearer\s+(?P<params>(?:[a-z]+="[^"]*"\s*,?\s*)+)$')
 _CHALLENGE_PARAM = re.compile(r'([a-z]+)="([^"]*)"')
 _TOKEN = re.compile(r"^[A-Za-z0-9._~+/=-]{1,16384}$")
@@ -1128,6 +1134,55 @@ def _upstream(root: Path, config: Config) -> int:
     return 1 if problems else 0
 
 
+def fetch_core_list() -> tuple[str, bytes]:
+    """``(version, image list)`` of the newest core release; public files, no sign-in."""
+    try:
+        version = _get(f"{CORE_FILES}/VERSION", {}, _MAX_CORE_FILE).decode("ascii").strip()
+        if not _SEMVER.match(version):
+            raise ImageError("the core's VERSION is not X.Y.Z")
+        return version, _get(f"{CORE_FILES}/compat/suite-{version}.yaml", {}, _MAX_CORE_FILE)
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        reason = exc.code if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__
+        raise ImageError(f"image list of the core not readable ({reason})") from None
+
+
+def core_list_problems(refs: Sequence[str], version: str, text: bytes) -> list[str]:
+    """Each pinned reference the core refuses: its repository is listed, but not
+    this tag with this digest. An operator can accept an unlisted repository only."""
+    listed: dict[tuple[str, str], dict[str, str]] = {}
+    try:
+        for repo in yaml.safe_load(text)["repos"]:
+            for image in repo["images"]:
+                tags = listed.setdefault(registry_location(image["name"]), {})
+                tags[str(image["tag"])] = image["digest"]
+    except (yaml.YAMLError, KeyError, TypeError, AttributeError) as exc:
+        raise ImageError(f"image list of core {version}: {type(exc).__name__}") from None
+    if not listed:
+        raise ImageError(f"image list of core {version} names no image")
+    problems = []
+    for ref in refs:
+        name, tag, digest = split_ref(ref)
+        known = listed.get(registry_location(name))
+        if known is None or (tag is not None and known.get(tag) == digest):
+            continue
+        same = sorted(t for t, d in known.items() if d == digest)
+        hint = f"; it lists this digest as {', '.join(same)}" if same else ""
+        problems.append(
+            f"{ref}: core {version} lists the repository, not this tag and digest{hint}"
+        )
+    return problems
+
+
+def _core_list(root: Path, config: Config) -> int:
+    refs = foreign_refs(root, config)
+    version, text = fetch_core_list()
+    problems = core_list_problems(refs, version, text)
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    print(f"core-list: {len(refs)} pinned images, core {version} refuses {len(problems)}")
+    return 1 if problems else 0
+
+
 def check(root: Path, today: datetime.date | None = None) -> list[str]:
     """Every finding of the tree."""
     config = load_config(root)
@@ -1474,8 +1529,8 @@ def _run(args: argparse.Namespace, root: Path) -> int:
             )
         return 1 if problems else 0
     config = load_config(root)
-    if args.command == "upstream":
-        return _upstream(root, config)
+    if args.command in ("upstream", "core-list"):
+        return (_upstream if args.command == "upstream" else _core_list)(root, config)
     if args.command == "refs":
         print("\n".join(foreign_refs(root, config) if args.foreign else delivery_refs(root)))
         return 0
@@ -1523,6 +1578,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("tag", help="the release version; every exception entry signed").add_argument(
         "tag"
     )
+    sub.add_parser("core-list", help="the newest core release accepts the pinned images")
     sub.add_parser("upstream", help="the tags of excepted third-party images still on the pin")
     sub.add_parser("refs").add_argument(
         "--foreign", action="store_true", help="only the images not built here; never empty"
