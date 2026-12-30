@@ -38,7 +38,7 @@
 # scan of linux/amd64 and linux/arm64 (2026-12-30) no longer reports the zstd
 # and OpenSSL findings. The Go standard library inside gosu (go1.24.6) stays, 26
 # findings as before and four new ones: 30 entries of one new submission, added
-# 2026-12-30 and ending 2027-01-13. Since 0.1.2 they name the image by the tag
+# 2026-12-30 and ending 2027-01-13. They name the image by the tag
 # 16.16-trixie, under which the core lists the same digest; countersigned 2026-12-30.
 vulnerabilities:
   - id: CVE-2025-61726

@@ -388,8 +388,8 @@ findings of its Go standard library stay and four are new (CVE-2026-97044,
 CVE-2026-97048, CVE-2026-97049, CVE-2026-97053, in `net/http` and `mime`, which
 `gosu` does not use). These 30 entries are a new submission (`added`
 2026-12-30, `expires` 2027-01-13), countersigned on 2026-12-30. The release of
-that day named the digest by the tag `16.16`, under which the core still lists the
-earlier digest, so the core refused the add-on. Since 0.1.2 the pin and the entries
+that day named the digest by the tag `16.16`, under which the core still lists
+the earlier digest, so the core refused the add-on. The pin and the entries now
 name the same digest by the tag `16.16-trixie`, as the core does; the entries
 were countersigned again on 2026-12-30.
 The scan of that day lists 86 findings of `postgres:16.16` without a fix in
