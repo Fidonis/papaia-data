@@ -21,7 +21,7 @@ import pytest
 from audit_double import FakeConnection, FakeIngest, FakePool
 from definitions_double import DATASET, MemoryStore
 from fastapi.testclient import TestClient
-from identity_double import HOLDER, PUBLIC, STUDIO, FakeClock, FakeIssuer, wire
+from identity_double import HOLDER, PUBLIC, STUDIO, FakeClock, FakeIssuer, checked, wire
 from papaia_kit.audit import AuditEventError, validate_event
 from papaia_kit.audit.outbox import OutboxStatements, outbox_ddl
 from source_double import ToolServer, entry, operation, serve, write_catalog
@@ -29,7 +29,7 @@ from starlette.requests import Request
 
 from papaia_data import audit
 from papaia_data.app import Services, create_app
-from papaia_data.audit import AuditUnavailable, CallbackTrail, Outbox
+from papaia_data.audit import AuditUnavailable, CallbackTrail, Outbox, fixed_words
 from papaia_data.authz import RULES, Caller
 from papaia_data.db import migrate
 from papaia_data.health import HealthMonitor
@@ -143,6 +143,24 @@ def test_a_row_with_content_is_refused_and_nothing_is_written(extra: dict[str, A
         asyncio.run(outbox.record({**_row(), **extra}))
     assert (pool.rows, pool.last) == ({}, 0)
     assert MARK not in str(refused.value)
+
+
+def test_fixed_words_are_a_detail_the_outbox_takes() -> None:
+    detail = fixed_words({"outcome": "discarded", "reason": "not_visible"})
+    assert detail == {"objects": ["outcome.discarded", "reason.not_visible"]}
+    pool = FakePool()
+    asyncio.run(Outbox(lambda: pool).record(_row(detail=detail)))
+    assert [event["detail"] for event in pool.events()] == [detail]
+
+
+@pytest.mark.parametrize("detail", [{"outcome": "proposal"}, {"step": "dataset"}])
+def test_the_route_tests_refuse_a_detail_the_outbox_refuses(detail: dict[str, Any]) -> None:
+    # Every test of a route hands its rows to `wire(audit=...)`: the check there is
+    # what sends the real detail of each route through the schema (#14).
+    taken: list[dict[str, Any]] = []
+    with pytest.raises(AuditEventError, match="unknown field"):
+        checked(taken.append)(_row(detail=detail))
+    assert taken == []
 
 
 def test_the_sink_writes_from_a_worker_thread_and_never_blocks_the_event_loop() -> None:

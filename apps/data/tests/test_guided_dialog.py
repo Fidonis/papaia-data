@@ -297,6 +297,9 @@ def test_the_whole_way_needs_no_text_but_the_title(  # noqa: PLR0915 - one walk,
     assert len(writes) == 6
     assert all(r["correlation_id"] == CORRELATION for r in writes)
     assert all(r["object_ref"] == {"type": "project", "id": project} for r in writes)
+    # The reached step is a fixed word in the field the audit schema knows (#14).
+    steps = [r["detail"]["objects"] for r in writes]
+    assert steps[0] == ["step.dataset"] and steps[-1] == ["step.handover"]
     assert not any("Auftragswert je Region" in str(r) for r in rows)
     assert any(r.get("operation") == "create_analysis" for r in rows)
     assert any(r.get("operation") == "hand_over_analysis" for r in rows)

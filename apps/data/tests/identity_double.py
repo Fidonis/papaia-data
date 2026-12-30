@@ -36,7 +36,8 @@ from evidence_double import MemoryEvidence
 from jwt.algorithms import ECAlgorithm
 from limits_double import MemoryLimitStore
 from me_double import MemoryMeStore
-from papaia_kit.authz import AzpAllowList
+from papaia_kit.audit import validate_event
+from papaia_kit.authz import MISMATCH_EVENT, AzpAllowList
 from papaia_kit.catalog import ServicesReader
 from papaia_kit.exchange import PrivateKeyJwt
 from projects_double import MemoryProjectStore
@@ -422,6 +423,24 @@ class FakeIssuer:
         return 200, json.dumps(body).encode()
 
 
+def checked(take: Callable[[dict[str, Any]], None]) -> Callable[[dict[str, Any]], None]:
+    """`take` behind the audit schema: a row the outbox would refuse fails the request here too.
+
+    Two rows of the kit's check chain are not checked: a refusal without a full
+    identity (#16) and `origin_header_mismatch`, an event the schema of the kit
+    does not list.
+    """
+
+    def sink(row: dict[str, Any]) -> None:
+        known = None not in (row["sub"], row["identity_kind"], row["azp"])
+        if known and row["event"] != MISMATCH_EVENT:
+            # The writer of the outbox gives a row its number.
+            validate_event({**row, "source_seq": 1})
+        take(row)
+
+    return sink
+
+
 def wire(
     monitor: HealthMonitor,
     issuer: FakeIssuer,
@@ -440,11 +459,12 @@ def wire(
 ) -> Services:
     """The service's objects against the double, as `__main__` builds them.
 
-    `audit` takes every row as it is handed over; `trail` replaces the whole
+    `audit` takes every row as it is handed over, once it passed the audit
+    schema (`checked`), as the outbox checks it; `trail` replaces the whole
     audit path, for example with an `Outbox` on a pool double.
     """
     if trail is None and audit is not None:
-        trail = CallbackTrail(audit)
+        trail = CallbackTrail(checked(audit))
     signer = Es256Signer(ec.generate_private_key(ec.SECP256R1()))
     (jwk,) = signer.public_jwks()["keys"]
     issuer.client_keys[UI] = jwk

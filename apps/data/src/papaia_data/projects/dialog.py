@@ -25,8 +25,9 @@ Steps, in this order, with the names of the routes and the stored names of
   of the confirmed analysis version; a change after the confirmation leads
   back to the preview, also through the API.
 
-Every write hands one `papaia.audit/1` row with the correlation id and the
-project id to the trail; never the question, the title or a value.
+Every write hands one `papaia.audit/1` row with the correlation id, the
+project id and the reached step (`step.<name>` in `detail.objects`) to the
+trail; never the question, the title or a value.
 """
 
 from __future__ import annotations
@@ -39,6 +40,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 from starlette.concurrency import run_in_threadpool
 
+from papaia_data.audit import fixed_words
 from papaia_data.authz import Caller
 from papaia_data.definitions import model
 from papaia_data.definitions.api import Definitions, _Refused
@@ -220,7 +222,7 @@ class Dialog:
             caller,
             operation,
             object_ref={"type": "project", "id": project.id},
-            detail={"step": reached(project)},
+            detail=fixed_words({"step": reached(project)}),
         )
 
     async def _save(self, caller: Caller, operation: str, project: Project) -> Project:
@@ -248,9 +250,11 @@ class Dialog:
 
     async def suggest(self, caller: Caller, operation: str, project: Project) -> Project:
         """The proposal for the question, kept as a preselection; nothing runs (DAT-05-A1)."""
-        answer, detail, ref = await self.suggestions.answer(project.question_text)
-        await self.access.record(caller, "suggest_metric", object_ref=ref, detail=detail)
-        selection: dict[str, Any] = {"suggestion": detail["outcome"]}
+        answer, words, ref = await self.suggestions.answer(project.question_text)
+        await self.access.record(
+            caller, "suggest_metric", object_ref=ref, detail=fixed_words(words)
+        )
+        selection: dict[str, Any] = {"suggestion": words["outcome"]}
         # Without a proposal the choice by hand is offered right away (DAT-01-A2).
         step = "question" if answer["state"] == "proposal" else "dataset"
         if answer["state"] == "proposal":

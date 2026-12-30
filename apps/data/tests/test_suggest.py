@@ -206,7 +206,7 @@ def test_a_valid_proposal_is_shown_with_the_checked_query_and_an_explanation(
     (row,) = _audit(rows)
     assert row["result"] == "allowed"
     assert row["correlation_id"] == CORRELATION
-    assert row["detail"] == {"outcome": "proposal"}
+    assert row["detail"] == {"objects": ["outcome.proposal"]}
     assert row["object_ref"] == {"type": "metric", "id": "auftragswert@1"}
 
 
@@ -255,7 +255,7 @@ def test_an_unknown_or_invisible_id_gives_the_choice_by_hand(
     assert "proposal" not in result
     assert [d["id"] for d in result["datasets"]] == ["auftraege"]
     (row,) = _audit(rows)
-    assert row["detail"] == {"outcome": "discarded", "reason": "not_visible"}
+    assert row["detail"] == {"objects": ["outcome.discarded", "reason.not_visible"]}
     assert row["object_ref"] is None
     assert metric not in json.dumps(row)
 
@@ -274,7 +274,7 @@ def test_an_abstention_shows_the_choice_by_hand(
         "datasets": [{"id": "auftraege", "version": 1, "title": "Aufträge"}],
     }
     (row,) = _audit(rows)
-    assert row["detail"] == {"outcome": "abstained"}
+    assert row["detail"] == {"objects": ["outcome.abstained"]}
 
 
 # --- DAT-05-A4: anything but a suggestion document is discarded, without content --
@@ -313,8 +313,9 @@ def test_an_invalid_answer_is_discarded_and_audited_without_its_content(
     assert result["reason"] == "discarded"
     assert result["message"] == DISCARDED_MESSAGE
     (row,) = _audit(rows)
-    assert row["detail"]["outcome"] == "discarded"
-    assert row["detail"]["reason"] in {"not_a_document", "schema", "inconsistent"}
+    outcome, reason = row["detail"]["objects"]
+    assert outcome == "outcome.discarded"
+    assert reason in {"reason.not_a_document", "reason.schema", "reason.inconsistent"}
     recorded = json.dumps(row)
     for part in ("SELECT", "auftragswert", "Region", "sql", "kennzahl"):
         assert part not in recorded
@@ -436,7 +437,7 @@ def test_a_second_refusal_is_not_repeated(
     assert result["message"] == UNAVAILABLE_MESSAGE
     assert len(model.chats()) == 2
     (row,) = _audit(rows)
-    assert row["detail"] == {"outcome": "unavailable"}
+    assert row["detail"] == {"objects": ["outcome.unavailable"]}
 
 
 # --- DAT-26-A3: no answer or 5xx: the choice by hand, nothing else breaks -----------
@@ -481,7 +482,7 @@ def test_without_a_model_nothing_is_sent_and_the_choice_is_by_hand(
     assert result["message"] == UNAVAILABLE_MESSAGE
     assert model.recording == []
     (row,) = _audit(rows)
-    assert row["detail"] == {"outcome": "unavailable"}
+    assert row["detail"] == {"objects": ["outcome.unavailable"]}
 
 
 def _asked(gateway: ModelGateway, count: int) -> list[BaseException | str]:

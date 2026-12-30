@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- "New question" works again (#14): `POST /ask`, every step of the guided
+  dialog and `POST /api/v1/suggest` ended with HTTP 500, because their audit
+  rows carried `outcome`, `reason` or `step` in `detail`, which the audit
+  format does not know. The fixed words now stand in `detail.objects`
+  (`outcome.discarded`, `reason.not_visible`, `step.dataset`). The tests of
+  the routes check every audit row against the schema, as the outbox does.
+- An id that starts with a hyphen (`POST /api/v1/datasets/-1/versions`) is an
+  invalid input and answers 422; the audit format takes no such id, so the
+  request ended with HTTP 500.
+
 ### Security
 
 - The image of `data` moves to the current digest of its base
