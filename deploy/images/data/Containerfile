@@ -19,7 +19,7 @@
 
 FROM ghcr.io/astral-sh/uv:0.11.28@sha256:0f36cb9361a3346885ca3677e3767016687b5a170c1a6b88465ec14aefec90aa AS uv
 
-FROM docker.io/library/python:3.12.16-slim-trixie@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS build
+FROM docker.io/library/python:3.12.16-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS build
 COPY --from=uv /uv /usr/local/bin/uv
 # No byte code from the interpreter's own runs (the start hook of the virtual
 # environment would write a file stamped with the build time); compileall below
@@ -59,7 +59,7 @@ COPY schemas/data-handover-1.json /opt/papaia-data/schemas/data-handover-1.json
 RUN /opt/venv/bin/python -m compileall -q -f -j 1 --invalidation-mode unchecked-hash \
         /opt/venv/lib /opt/app
 
-FROM docker.io/library/python:3.12.16-slim-trixie@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS service
+FROM docker.io/library/python:3.12.16-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS service
 ARG VERSION=0.0.0
 ARG SOURCE_DATE_EPOCH=0
 LABEL org.opencontainers.image.title="papaia-data" \
@@ -69,23 +69,10 @@ LABEL org.opencontainers.image.title="papaia-data" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.base.name="docker.io/library/python:3.12.16-slim-trixie" \
-      org.opencontainers.image.base.digest="sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
-# CVE-2026-124851 (libzstd1) and CVE-2026-85091 (zlib1g): the pinned base digest
-# carries neither fix, and the newest digest of the tag (checked 2026-11-25) not
-# the one of libzstd1. CVE-2026-107494 and CVE-2026-124709 (libssl3t64, openssl,
-# openssl-provider-legacy, DSA-6682-1): no digest of the tag carries the fix
-# yet. Exactly the fixed versions of these packages come from the Debian
-# archive, with the signature checks of apt on; nothing else is installed or
-# upgraded. Package lists, caches and logs are removed again, so the layer stays
-# repeatable. The step goes once the base digest carries all fixes; the floors
-# in deploy/images/images.toml (make image-packages) stay.
-RUN apt-get update \
-    && apt-get install --yes --no-install-recommends --only-upgrade \
-        libzstd1=1.5.7+dfsg-1+deb13u1 zlib1g=1:1.3.dfsg+really1.3.1-1+deb13u1 \
-        libssl3t64=3.5.10-1~deb13u1 openssl=3.5.10-1~deb13u1 \
-        openssl-provider-legacy=3.5.10-1~deb13u1 \
-    && rm -rf /var/lib/apt/lists/* /var/cache/apt/*.bin /var/cache/ldconfig/aux-cache \
-        /var/log/apt/* /var/log/dpkg.log
+      org.opencontainers.image.base.digest="sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+# The base digest carries every fixed Debian package named in
+# deploy/images/images.toml (checked 2026-12-30); the floors there hold them
+# (make image-packages). Nothing is installed from the Debian archive here.
 # The account dates follow SOURCE_DATE_EPOCH; --no-log-init writes no login records.
 # /var/lib/papaia-data/erasure gives the volume papaia-erasure (local copy of
 # the erasure journal) to uid 10001. The key copy's volume is left to root:

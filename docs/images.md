@@ -384,9 +384,10 @@ findings of its Go standard library stay and four are new (CVE-2026-97044,
 CVE-2026-97048, CVE-2026-97049, CVE-2026-97053, in `net/http` and `mime`, which
 `gosu` does not use). These 30 entries are a new submission (`added`
 2026-12-30, `expires` 2027-01-13).
-The scan of that day lists 86 findings without a fix in `no-fix.txt`. The Debian base of the own
-image carries the fixable zstd and zlib findings, which the Containerfile
-installs fixed (table below); its 53 high findings without a fix are listed.
+The scan of that day lists 86 findings of `postgres:16.16` without a fix in
+`no-fix.txt`. The base of the own image moves to the current digest of its tag
+on the same day, which carries every fix of the table below; its 53 high
+findings without a fix are listed.
 The 90-day entries of earlier releases covered findings without a fix, or
 covered fixable findings of `postgres:16.16` by package for every image; they
 are removed.
@@ -405,13 +406,17 @@ first fixed version, finding); `make image-packages` reads the CycloneDX lists
 of both platforms and fails on an older version or a missing package. The step
 goes when the base digest carries the fix; the floor stays.
 
-| Package | Floor | Finding | Installed by |
+| Package | Floor | Finding | Carried by |
 | --- | --- | --- | --- |
-| `libzstd1` | `1.5.7+dfsg-1+deb13u1` | CVE-2026-124851 | Containerfile (no upstream digest carries it, checked 2026-11-25) |
-| `zlib1g` | `1:1.3.dfsg+really1.3.1-1+deb13u1` | CVE-2026-85091 | Containerfile (the pinned base digest does not carry it) |
-| `libssl3t64` | `3.5.10-1~deb13u1` | DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) | Containerfile (no upstream digest carries it, checked 2026-12-04) |
-| `openssl` | `3.5.10-1~deb13u1` | DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) | Containerfile (no upstream digest carries it, checked 2026-12-04) |
-| `openssl-provider-legacy` | `3.5.10-1~deb13u1` | DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) | Containerfile (no upstream digest carries it, checked 2026-12-04) |
+| `libzstd1` | `1.5.7+dfsg-1+deb13u1` | CVE-2026-124851 | base digest (checked 2026-12-30) |
+| `zlib1g` | `1:1.3.dfsg+really1.3.1-1+deb13u1` | CVE-2026-85091 | base digest (checked 2026-12-30) |
+| `libssl3t64` | `3.5.10-1~deb13u1` | DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) | base digest (checked 2026-12-30) |
+| `openssl` | `3.5.10-1~deb13u1` | DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) | base digest (checked 2026-12-30) |
+| `openssl-provider-legacy` | `3.5.10-1~deb13u1` | DSA-6682-1 (CVE-2026-107494, CVE-2026-124709) | base digest (checked 2026-12-30) |
+| `libc6` | `2.41-12+deb13u6` | CVE-2026-136270 | base digest (checked 2026-12-30) |
+| `libc-bin` | `2.41-12+deb13u6` | CVE-2026-136270 | base digest (checked 2026-12-30) |
+| `passwd` | `1:4.17.5-0+deb13u1` | CVE-2026-150246 | base digest (checked 2026-12-30) |
+| `login.defs` | `1:4.17.5-0+deb13u1` | CVE-2026-150246 | base digest (checked 2026-12-30) |
 
 ### Monthly review
 

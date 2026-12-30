@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- The image of `data` moves to the current digest of its base
+  `python:3.12.16-slim-trixie`. It carries the fixes of CVE-2026-136270
+  (`libc6`, `libc-bin`) and CVE-2026-150246 (`passwd`, `login.defs`) and every
+  package the Containerfile installed from the Debian archive before, so that
+  step is gone. The floors in `deploy/images/images.toml` hold all nine
+  packages.
 - `postgres:16.16` is pinned to the rebuilt image
   `sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084`,
   to which the tag points on 2026-12-30: the scan of both platforms no longer
