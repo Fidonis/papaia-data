@@ -62,6 +62,12 @@ zuletzt angewandte Zeile.
   Zeile nennt. Scheitert sie (Sicherungsziel nicht erreichbar, Journal
   beschädigt oder lückenhaft), bleibt Data aus; der Kern wiederholt sie beim
   nächsten Start.
+- Ohne Journal am Sicherungsziel (Profil `lifecycle` aus, die Voreinstellung des
+  Kerns) wendet die Aktion die lokale Kopie im Volume `papaia-erasure` an. Der
+  Kern warnt, wenn die Kopie vor dem zurückgespielten Stand endet oder fehlt;
+  dann sind die Löschungen seit dem Sicherungsstand von Hand zu wiederholen.
+  `restore --restart-clean` und `rollback` löschen das Volume, die Kopie fehlt
+  danach.
 - Wurde ein Stand ohne `restore` zurückgespielt (VM-Sicherung, Volumes von
   Hand), erkennt Data das beim Start: Es meldet sich nicht bereit, beantwortet
   nur die Gesundheitsabfragen und schreibt ins Protokoll „Datenstand älter als

@@ -492,6 +492,18 @@ The database keeps the last line it applied (`data.erasure_applied`).
   or a line Data did not write) keeps Data down; the core runs it again at
   the next start. Each run writes one `erasure_replayed` audit row with the
   count, never a reference.
+- **Without a journal at the backup target** (the `lifecycle` profile is off,
+  the default of the core). The core runs the same action with
+  `PAPAIA_ERASURE_TARGET=none`; the label `de.fidonis.erasure.local-copy: "1"`
+  on `data` tells it that Data knows the case (core 1.14.0). Data applies every
+  line of the local copy in `papaia-erasure` and prints the `erasure_replayed`
+  row on standard output with `detail.source: local_copy` and
+  `detail.local_copy`: `complete`; `behind`, the copy ends before the restored
+  database, so deletions may be missing; or `missing`, there is no line at all.
+  All three end with 0 and Data starts; the core warns the operator about the
+  last two, whose deletions have to be repeated by hand. A damaged copy still
+  ends with 1. The volume is never backed up, and `restore --restart-clean`
+  and `rollback` delete it, so the copy is `missing` afterwards.
 - **Restored without `restore`** (a VM or volume copy brought back by hand).
   At every start `data` compares `data.erasure_applied` with the journal at
   the target, the mirror and its local copy (kit start check). Behind the

@@ -25,6 +25,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On an installation without an erasure journal at the backup target, the
+  default of the core, `erasure-replay` now applies the module's own copy of
+  the journal instead of refusing (#12): the service `data` carries the label
+  `de.fidonis.erasure.local-copy: "1"`, the core passes
+  `PAPAIA_ERASURE_TARGET=none`, and the row on standard output says whether the
+  copy was `complete`, `behind` or `missing`. The stored journal position that
+  only rises stays open; it needs a change in papaia-kit
+  (Fidonis/papaia-kit#115).
 - A stop or start of an add-on, or a newly approved caller, no longer ends a
   reading with `source_changed_while_reading` and no longer locks an approved
   description (#7): both are bound to the approval hash of a catalog entry, the

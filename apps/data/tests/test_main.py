@@ -312,16 +312,33 @@ def test_erasure_replay_runs_with_the_trigger_and_correlation_of_the_core(
         monkeypatch.setenv(key, value)
     monkeypatch.setenv("PAPAIA_ERASURE_TRIGGER", "rollback")
     monkeypatch.setenv("PAPAIA_CORRELATION_ID", "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d")
-    calls: list[tuple[str, str | None]] = []
+    calls: list[tuple[str, str | None, Path | None]] = []
 
-    async def replay(settings: Any, journal: Any, trigger: str, correlation_id: str | None) -> int:
+    async def replay(
+        settings: Any,
+        journal: Any,
+        trigger: str,
+        correlation_id: str | None,
+        local_dir: Path | None,
+    ) -> int:
         assert journal is not None
-        calls.append((trigger, correlation_id))
+        calls.append((trigger, correlation_id, local_dir))
         return 0
 
     monkeypatch.setattr(entry, "_replay", replay)
     assert entry.main(["erasure-replay"]) == 0
-    assert calls == [("rollback", "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d")]
+    assert calls == [("rollback", "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d", None)]
+
+    # Without a journal at the backup target the core says so; empty counts as unset.
+    monkeypatch.setenv("PAPAIA_ERASURE_TARGET", "none")
+    assert entry.main(["erasure-replay"]) == 0
+    assert calls[-1][2] == tmp_path / "local"
+    monkeypatch.setenv("PAPAIA_ERASURE_TARGET", "")
+    assert entry.main(["erasure-replay"]) == 0
+    assert calls[-1][2] is None
+    monkeypatch.setenv("PAPAIA_ERASURE_TARGET", "elsewhere")
+    assert entry.main(["erasure-replay"]) == 2
+    assert len(calls) == 3
 
 
 def test_erasure_replay_needs_the_journal(

@@ -27,8 +27,10 @@ certificate of the lifecycle listener the core start gate reaches
 14): with the database up and before the service starts, it migrates the
 restored database and applies every erasure journal line after its applied
 seq again. The core passes `PAPAIA_ERASURE_TRIGGER` (`restore`, `rollback`,
-`recover-snapshot`) and `PAPAIA_CORRELATION_ID`. Exit 0: done; 1: failed,
-the core keeps Data down and runs it again at the next start; 2: wrong call.
+`recover-snapshot`) and `PAPAIA_CORRELATION_ID`, and `PAPAIA_ERASURE_TARGET=none`
+when it keeps no journal at a backup target: then the local copy of the journal
+is applied. Exit 0: done; 1: failed, the core keeps Data down and runs it again
+at the next start; 2: wrong call.
 """
 
 from __future__ import annotations
@@ -49,7 +51,7 @@ from papaia_data.audit import Outbox, transport_from_settings
 from papaia_data.authz import Access, AzpAllowList, load_allowlist
 from papaia_data.config import ConfigError, Settings
 from papaia_data.definitions.store import PostgresStore
-from papaia_data.erasure import ErasureState
+from papaia_data.erasure import NO_TARGET, ErasureState
 from papaia_data.handover.contract import Contract, ContractError
 from papaia_data.handover.studio import Studio
 from papaia_data.health import HealthMonitor, database_probe, identity_probe
@@ -198,7 +200,11 @@ def _open_journal(settings: Settings) -> erasure.Journal | None:
 
 
 async def _replay(
-    settings: Settings, journal: erasure.KitJournal, trigger: str, correlation_id: str | None
+    settings: Settings,
+    journal: erasure.KitJournal,
+    trigger: str,
+    correlation_id: str | None,
+    local_dir: Path | None,
 ) -> int:
     """Open `data-db` (migrations included), apply the journal, close; the exit code."""
     store = PostgresStore(settings)
@@ -214,7 +220,7 @@ async def _replay(
     outbox.bind()
     try:
         state = ErasureState(journal.kit, PostgresMeStore(store), audit=outbox.sink)
-        return await state.replay(trigger, correlation_id)
+        return await state.replay(trigger, correlation_id, local_dir=local_dir)
     finally:
         outbox.unbind()
         await store.close()
@@ -232,7 +238,15 @@ def _erasure_replay() -> int:
         return 2
     trigger = os.environ.get("PAPAIA_ERASURE_TRIGGER", "")
     correlation_id = os.environ.get("PAPAIA_CORRELATION_ID") or None
-    return asyncio.run(_replay(settings, journal, trigger, correlation_id))
+    target = os.environ.get("PAPAIA_ERASURE_TARGET", "")
+    if target not in ("", NO_TARGET):
+        print("papaia-data: erasure-replay: unknown PAPAIA_ERASURE_TARGET", file=sys.stderr)
+        return 2
+    local_dir = None
+    if target == NO_TARGET:
+        assert settings.erasure_local_dir is not None  # noqa: S101 - set with the journal
+        local_dir = Path(settings.erasure_local_dir)
+    return asyncio.run(_replay(settings, journal, trigger, correlation_id, local_dir))
 
 
 def main(argv: Sequence[str] = ()) -> int:

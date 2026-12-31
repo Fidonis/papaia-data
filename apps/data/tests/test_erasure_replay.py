@@ -6,6 +6,9 @@ module does not report ready until the journal is applied again, and the
 restore's `erasure-replay` deletes the project again. The scenarios run against
 the store double (`make test`) and against PostgreSQL (marker `db`,
 `make test-db`); they drop and recreate the schema `data`.
+
+Without a backup target (`PAPAIA_ERASURE_TARGET=none`) the same command applies
+the local copy and reports on standard output what that copy was worth.
 """
 
 from __future__ import annotations
@@ -21,6 +24,7 @@ import asyncpg
 import pytest
 from definitions_double import MemoryStore
 from me_double import MemoryMeStore
+from papaia_kit.audit import validate_event
 from papaia_kit.erasure import EpochState, ErasureJournal, ErasureKey, Kind
 from test_definitions_store import _connect, _reset, _settings
 
@@ -121,6 +125,7 @@ def using(request: pytest.FixtureRequest) -> Runner:
 class Place:
     journal: ErasureJournal
     target: Path
+    local: Path
     rows: list[dict[str, Any]]
 
 
@@ -139,7 +144,7 @@ def place(tmp_path: Path) -> Place:
         audit=rows.append,
         writer="papaia-data",
     )
-    return Place(journal, target, rows)
+    return Place(journal, target, local, rows)
 
 
 async def _erase(store: MeStore, journal: ErasureJournal, key: str = "1") -> None:
@@ -249,6 +254,97 @@ def test_the_core_start_gate_applies_the_journal_over_the_lifecycle_route(
         assert (response.status, response.body["counts"]) == (200, {})
 
     using(scenario)
+
+
+# --- no journal at a backup target ---------------------------------------------
+
+
+def _without_target(place: Place) -> None:
+    """The core keeps no journal: the folder it binds in is not there."""
+    place.target.rename(place.target.with_name("away"))
+
+
+def _reported(out: str) -> dict[str, Any]:
+    """The one line the core reads from the standard output of the action."""
+    (line,) = [line for line in out.splitlines() if line.startswith("{")]
+    row: dict[str, Any] = json.loads(line)
+    return row
+
+
+def test_without_a_target_the_local_copy_is_applied_and_reported(
+    using: Runner, place: Place, capsys: pytest.CaptureFixture[str]
+) -> None:
+    async def scenario(under: Under) -> None:
+        await under.add_project(PERSON, PROJECT)
+        backup = await under.snapshot()
+        await _erase(under.store, place.journal)
+        await under.restore(backup)
+        _without_target(place)
+        state = _state(under, place)
+        capsys.readouterr()
+
+        code = await state.replay("restore", CORRELATION, local_dir=place.local)
+
+        assert code == 0
+        assert await under.store.projects(PERSON) == []
+        row = _reported(capsys.readouterr().out)
+        assert (row["event"], row["result"]) == ("erasure_replayed", "allowed")
+        assert row["correlation_id"] == CORRELATION
+        detail = row["detail"]
+        assert (detail["source"], detail["local_copy"]) == ("local_copy", "complete")
+        assert detail["by_kind"] == {"erase": 1}
+        assert detail["journal_behind"] is False
+        # The audit format has no field for the two: the outbox row goes without.
+        (audited,) = _events(place.rows, "erasure_replayed")
+        assert {"source", "local_copy"}.isdisjoint(audited["detail"])
+        validate_event({**audited, "source_seq": 1})
+        # Data then starts on the local copy, provisionally.
+        assert (await state.check()).state is EpochState.UNVERIFIED
+        assert state.gate.ready
+
+    using(scenario)
+
+
+@pytest.mark.parametrize(
+    ("lines", "applied", "copy"),
+    [(0, 3, "missing"), (1, 3, "behind"), (2, 2, "complete"), (0, 0, "missing")],
+)
+def test_the_report_says_what_the_local_copy_was_worth(
+    place: Place, capsys: pytest.CaptureFixture[str], lines: int, applied: int, copy: str
+) -> None:
+    me = MemoryMeStore(MemoryStore())
+    me.add_project(PERSON, PROJECT, QUESTION)
+    me.applied_seq = applied
+    for number in range(lines):
+        ref = project_ref(PROJECT if number == 0 else f"0b9c6f1e-{number + 1}")
+        place.journal.record(Kind.ERASE, object_ref=ref, sub=PERSON, reason="user_request")
+    _without_target(place)
+    state = ErasureState(place.journal, me, audit=place.rows.append)
+
+    assert asyncio.run(state.replay("rollback", CORRELATION, local_dir=place.local)) == 0
+
+    detail = _reported(capsys.readouterr().out)["detail"]
+    assert (detail["local_copy"], detail["source"]) == (copy, "local_copy")
+    assert detail["count"] == lines
+    assert detail["journal_behind"] is (applied > lines)
+    # Every line of the copy is applied again, also one numbered below the stored
+    # position (a journal that began anew); the position never goes back.
+    assert (PROJECT in me.projects_by_id) is (lines == 0)
+    assert me.applied_seq == max(applied, lines)
+
+
+def test_a_damaged_local_copy_keeps_data_down(
+    place: Place, capsys: pytest.CaptureFixture[str]
+) -> None:
+    me = MemoryMeStore(MemoryStore())
+    (place.local / f"{JOURNAL_MODULE}.jsonl").write_text("not a line\n", encoding="utf-8")
+    state = ErasureState(place.journal, me, audit=place.rows.append)
+
+    assert asyncio.run(state.replay("restore", CORRELATION, local_dir=place.local)) == 1
+
+    assert capsys.readouterr().out == ""
+    (row,) = _events(place.rows, "erasure_replayed")
+    assert row["result"] == "error"
 
 
 # --- refusals -----------------------------------------------------------------

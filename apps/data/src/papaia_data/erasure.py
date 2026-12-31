@@ -9,7 +9,12 @@ closed until then (PLT-66, RE-65):
   `rollback` and `recover-snapshot` (`python -m papaia_data erasure-replay`,
   contract generation 14). It runs before the service starts and applies every
   journal line after the database's applied seq again. Data never replays on
-  its own.
+  its own. An installation that keeps no journal at the backup target says so
+  with `PAPAIA_ERASURE_TARGET=none` (core 1.14.0); then the lines of the local
+  copy are applied, and the row on standard output says what that copy was
+  worth (`detail.source: local_copy`, `detail.local_copy: complete`, `behind`
+  or `missing`). All three end with 0, and the core warns the operator about
+  the last two.
 - `check` is the kit's start check (`papaia_kit.erasure.StartGate`): behind
   the journal, or with an applied seq that cannot be read, the service is not
   ready, `/healthz` says `down` and every request except the probes gets 503
@@ -30,10 +35,13 @@ writes one `papaia.audit/1` row with counts only, never a reference or text.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
-from collections.abc import Awaitable, Callable, Iterable, Mapping
+import sys
+from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from datetime import UTC, datetime
-from typing import Final, Protocol
+from pathlib import Path
+from typing import Final, Literal, Protocol
 
 from papaia_kit.correlation import CORRELATION_HEADER, accept_correlation_id
 from papaia_kit.erasure import (
@@ -49,7 +57,9 @@ from papaia_kit.erasure import (
     StartGate,
     StateEpochCheck,
     erasure_replayed_event,
+    read_journal,
     replay,
+    replay_detail,
 )
 from papaia_kit.erasure._audit import audit_submission, failure_code
 from papaia_kit.erasure._entry import format_at
@@ -62,6 +72,7 @@ from papaia_data.me.journal import JOURNAL_MODULE, project_ref
 __all__ = [
     "DEFAULT_CALLERS",
     "EXEMPT_PATHS",
+    "NO_TARGET",
     "ErasureState",
     "ForeignEntryError",
     "ReplayStore",
@@ -82,6 +93,11 @@ _COMMAND_TRIGGERS: Final = frozenset(
 # The service account named in the audit row of a command run.
 _COMMAND_ACCOUNT: Final = "papaia-ctl"
 _PROJECT_PREFIX: Final = "project:"
+# PAPAIA_ERASURE_TARGET of the core: no journal of Data was ever at a backup target.
+NO_TARGET: Final = "none"
+
+# What the local copy of the journal can vouch for after a restore without a target.
+type LocalCopy = Literal["complete", "behind", "missing"]
 
 
 class ForeignEntryError(ValueError):
@@ -191,8 +207,15 @@ class ErasureState:
             handler.handle, body, caller=caller, correlation_id=correlation_id
         )
 
-    async def replay(self, trigger: str, correlation_id: str | None) -> int:
-        """`erasure-replay` of the core: 0 done, 1 failed (Data stays down), 2 wrong call."""
+    async def replay(
+        self, trigger: str, correlation_id: str | None, *, local_dir: Path | None = None
+    ) -> int:
+        """`erasure-replay` of the core: 0 done, 1 failed (Data stays down), 2 wrong call.
+
+        With `local_dir` the core keeps no journal at a backup target
+        (`NO_TARGET`): the local copy in that folder is applied, as far as it
+        goes, and the row on standard output says what it was worth.
+        """
         cid = accept_correlation_id(correlation_id)
         try:
             run = ReplayTrigger(trigger)
@@ -203,21 +226,38 @@ class ErasureState:
             return 2
         assert run is not None  # noqa: S101 - narrowed by the set above
         count: int | None = None
+        copy: LocalCopy | None = None
+        applied = 0
         try:
-            read = await asyncio.to_thread(self.journal.entries, correlation_id=cid)
-            if read.provisional:
-                # Never replay against a part of the journal: the target decides.
-                raise JournalUnavailableError("backup target not reachable")
+            entries: Sequence[JournalEntry]
+            if local_dir is None:
+                read = await asyncio.to_thread(self.journal.entries, correlation_id=cid)
+                if read.provisional:
+                    # Never replay against a part of the journal: the target decides.
+                    raise JournalUnavailableError("backup target not reachable")
+                entries = read.entries
+            else:
+                entries = await asyncio.to_thread(read_journal, JOURNAL_MODULE, [local_dir])
             await self._load()
+            applied = self._applied_seq()
+            start = applied
+            if local_dir is not None:
+                copy = _local_copy(entries, applied)
+                if entries:
+                    # Every line of the copy, not only those above the stored position: a
+                    # journal that began anew counts below it, and erasing again changes
+                    # nothing.
+                    start = min(applied, entries[0].seq - 1)
             result = await asyncio.to_thread(
                 replay,
-                read.entries,
-                applied_seq=self._applied_seq(),
+                entries,
+                applied_seq=start,
                 handler=self._handler(asyncio.get_running_loop()),
                 trigger=run,
             )
             count = result.applied
-            await asyncio.to_thread(self.journal.acknowledge_renumbering, correlation_id=cid)
+            if local_dir is None:  # the mark speaks of the target, which was read
+                await asyncio.to_thread(self.journal.acknowledge_renumbering, correlation_id=cid)
         except Exception as exc:  # noqa: BLE001 - the core keeps Data down and runs it again
             code, _ = failure_code(exc)
             log.error("erasure-replay failed (%s); Data stays down", type(exc).__name__)
@@ -234,20 +274,56 @@ class ErasureState:
             )
             await asyncio.to_thread(self._audit, row)
             return 1
-        row = erasure_replayed_event(
-            result,
-            module=JOURNAL_MODULE,
-            writer=WRITER,
-            correlation_id=cid,
-            service_account=_COMMAND_ACCOUNT,
-        )
-        await asyncio.to_thread(self._audit, row)
+        if copy is None:
+            row = erasure_replayed_event(
+                result,
+                module=JOURNAL_MODULE,
+                writer=WRITER,
+                correlation_id=cid,
+                service_account=_COMMAND_ACCOUNT,
+            )
+            await asyncio.to_thread(self._audit, row)
+        else:
+            row = audit_submission(
+                event="erasure_replayed",
+                result="allowed",
+                writer=WRITER,
+                correlation_id=cid,
+                module=JOURNAL_MODULE,
+                time=format_at(_now()),
+                service_account=_COMMAND_ACCOUNT,
+                # Behind is measured against the stored position, not the start of the run.
+                detail={**replay_detail(result), "journal_behind": result.journal_end < applied},
+            )
+            await asyncio.to_thread(self._audit, row)
+            _report_local_copy(row, copy)
         log.info("erasure-replay (%s): %d lines applied again", run.value, result.applied)
         return 0
 
 
 def _now() -> datetime:
     return datetime.now(UTC)
+
+
+def _local_copy(entries: Sequence[JournalEntry], applied: int) -> LocalCopy:
+    """Complete when the copy does not end before the restored database."""
+    if not entries:
+        return "missing"
+    return "complete" if entries[-1].seq >= applied else "behind"
+
+
+def _report_local_copy(row: Mapping[str, object], copy: LocalCopy) -> None:
+    """The row with the two fields the core reads, as one JSON line on standard output.
+
+    The audit format has no field for them, so the row in the outbox goes without.
+    """
+    detail = row["detail"]
+    assert isinstance(detail, dict)  # noqa: S101 - built just before
+    marked = {**row, "detail": {**detail, "source": "local_copy", "local_copy": copy}}
+    sys.stdout.write(json.dumps(marked, separators=(",", ":"), sort_keys=True) + "\n")
+    sys.stdout.flush()
+    if copy != "complete":
+        log.warning("erasure-replay: the local copy of the journal is %s", copy)
 
 
 def _on_loop[T](loop: asyncio.AbstractEventLoop, work: Awaitable[T]) -> T:

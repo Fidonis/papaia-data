@@ -179,6 +179,15 @@ def test_restore_runs_the_erasure_replay_of_the_service(manifest: dict[str, Any]
     }
 
 
+def test_the_replay_service_says_that_it_applies_its_local_copy(
+    compose: dict[str, Any], manifest: dict[str, Any]
+) -> None:
+    # Core 1.14.0: with this label the core passes PAPAIA_ERASURE_TARGET=none on an
+    # installation without a journal at a backup target and reads the reported row.
+    service = manifest["actions"]["erasure-replay"]["service"]
+    assert compose["services"][service]["labels"] == {"de.fidonis.erasure.local-copy": "1"}
+
+
 def test_data_writes_the_erasure_journal_the_core_binds_in(
     compose: dict[str, Any], manifest: dict[str, Any]
 ) -> None:

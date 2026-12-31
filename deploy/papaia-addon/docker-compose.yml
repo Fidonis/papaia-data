@@ -72,6 +72,11 @@ services:
   data:
     image: ${PAPAIA_DATA_IMAGE:-ghcr.io/fidonis/papaia-data:0.1.2@sha256:48592ef1144fcc672701222a9c0144ab383d7fb5b1d67545906fd0fd079d501d}
     restart: unless-stopped
+    # The module action `erasure-replay` runs as this service and knows
+    # PAPAIA_ERASURE_TARGET=none: without a journal at a backup target it applies
+    # the local copy in the volume papaia-erasure (core 1.14.0, docs/lifecycle.md).
+    labels:
+      de.fidonis.erasure.local-copy: "1"
     # The account of the configuration directory, which owns the erasure
     # journal the core binds in (deviation `owner` in deploy/images/images.toml).
     user: "${UID:-1000}:${GID:-1000}"
