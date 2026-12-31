@@ -21,10 +21,10 @@ KNOWN_FILE = ROOT / "ui" / "design-known.yaml"
 
 GOOD = """\
 # comment
-- check: measure
+- check: narrow-text
   page: /help
   ticket: DATA-034
-  reason: the help text runs wider than the measure until the rebuild
+  reason: the help text wraps into a narrow column until the rebuild
 """
 
 
@@ -42,11 +42,10 @@ def test_checks_are_read_from_the_installed_kit() -> None:
         "spacing-scale",
         "target-gap",
         "primary-action",
-        "measure",
         "narrow-text",
         "outline",
         "reflow",
-        # Final kit 0.1.0: a switch must name the appearance it turns on.
+        # A switch must name the appearance it turns on.
         "appearance-label",
     }
     assert expected == check_design.CHECKS
@@ -136,10 +135,10 @@ def test_known_list_has_the_form_of_the_a11y_list() -> None:
 def test_parse_known_reads_the_form() -> None:
     (entry,) = check_design.parse_known(GOOD)
     assert entry == check_design.KnownEntry(
-        check="measure",
+        check="narrow-text",
         page="/help",
         ticket="DATA-034",
-        reason="the help text runs wider than the measure until the rebuild",
+        reason="the help text wraps into a narrow column until the rebuild",
     )
     assert check_design.parse_known("# nothing\n") == []
 
@@ -152,19 +151,19 @@ def test_parse_known_accepts_issues_of_this_repository() -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        GOOD.replace("check: measure", "rule: measure"),  # unknown field
+        GOOD.replace("check: narrow-text", "rule: narrow-text"),  # unknown field
         GOOD.replace("  ticket: DATA-034\n", ""),  # missing field
         GOOD + "  ticket: DATA-034\n",  # field twice
         GOOD.replace("page: /help", "page: help"),  # page form
         GOOD.replace("ticket: DATA-034", "ticket: soon"),  # ticket form
         GOOD.replace("ticket: DATA-034", "ticket: MEB-028"),  # ticket of another module
         GOOD.replace("ticket: DATA-034", "ticket: Fidonis/papaia-me#3"),  # other repo
-        GOOD.replace("check: measure", "check: colour"),  # not a check of the kit
-        GOOD.replace("check: measure", "check: Measure!"),  # check form
-        GOOD.replace("the help text runs wider than the measure until the rebuild", "short"),
+        GOOD.replace("check: narrow-text", "check: colour"),  # not a check of the kit
+        GOOD.replace("check: narrow-text", "check: Narrow!"),  # check form
+        GOOD.replace("the help text wraps into a narrow column until the rebuild", "short"),
         GOOD + GOOD.replace("# comment\n", ""),  # duplicate check and page
-        "  check: measure\n",  # no leading entry
-        GOOD.replace("check: measure", "check: [measure]"),  # flow value
+        "  check: narrow-text\n",  # no leading entry
+        GOOD.replace("check: narrow-text", "check: [narrow-text]"),  # flow value
         GOOD.replace("page: /help", 'page: "/\\x"'),  # escape in quotes
         "x" * (check_design.MAX_FILE + 1),  # too large
     ],
@@ -218,7 +217,8 @@ def test_gate_passes_a_clean_report() -> None:
 
 
 def test_gate_accepts_listed_findings_in_any_theme_and_width() -> None:
-    found = {("/help", "light", "desktop"): ["measure"], ("/help", "dark", "mobile"): ["measure"]}
+    finding = ["narrow-text"]
+    found = {("/help", "light", "desktop"): finding, ("/help", "dark", "mobile"): finding}
     result = check_design.evaluate(report(found), KNOWN)
     assert result.ok
     assert len(result.listed) == 2
@@ -265,7 +265,7 @@ def test_gate_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     known.write_text(GOOD, encoding="utf-8")
     path = tmp_path / "report.json"
     args = ["--report", str(path), "--known", str(known), "--page-list", str(PAGES_FILE)]
-    path.write_text(json.dumps(report({("/help", "light", "desktop"): ["measure"]})), "utf-8")
+    path.write_text(json.dumps(report({("/help", "light", "desktop"): ["narrow-text"]})), "utf-8")
     assert check_design.main(args) == 0
     path.write_text(json.dumps(report({("/", "light", "desktop"): ["font"]})), "utf-8")
     assert check_design.main(args) == 1

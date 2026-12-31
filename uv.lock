@@ -902,7 +902,7 @@ requires-dist = [
     { name = "jinja2", specifier = "==3.1.6" },
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "markupsafe", specifier = "==3.0.4" },
-    { name = "papaia-kit", path = "vendor/papaia-kit/0.1.0/papaia_kit-0.1.0-py3-none-any.whl" },
+    { name = "papaia-kit", path = "vendor/papaia-kit/0.6.0/papaia_kit-0.6.0-py3-none-any.whl" },
     { name = "referencing", specifier = "==0.37.0" },
     { name = "sqlglot", specifier = "==30.33.0" },
     { name = "uvicorn", specifier = "==0.54.0" },
@@ -935,7 +935,7 @@ requires-dist = [{ name = "papaia-data", editable = "apps/data" }]
 [package.metadata.requires-dev]
 dev = [
     { name = "mypy", specifier = ">=1.17" },
-    { name = "papaia-kit", path = "vendor/papaia-kit/0.1.0/papaia_kit-0.1.0-py3-none-any.whl" },
+    { name = "papaia-kit", path = "vendor/papaia-kit/0.6.0/papaia_kit-0.6.0-py3-none-any.whl" },
     { name = "pytest", specifier = ">=8.4" },
     { name = "pytest-cov", specifier = ">=6.2" },
     { name = "pyyaml", specifier = ">=6.0.3" },
@@ -947,8 +947,8 @@ dev = [
 
 [[package]]
 name = "papaia-kit"
-version = "0.1.0"
-source = { path = "vendor/papaia-kit/0.1.0/papaia_kit-0.1.0-py3-none-any.whl" }
+version = "0.6.0"
+source = { path = "vendor/papaia-kit/0.6.0/papaia_kit-0.6.0-py3-none-any.whl" }
 dependencies = [
     { name = "cryptography" },
     { name = "jinja2" },
@@ -958,7 +958,7 @@ dependencies = [
     { name = "referencing" },
 ]
 wheels = [
-    { filename = "papaia_kit-0.1.0-py3-none-any.whl", hash = "sha256:e95ed57af96e1514b4cc3e5f773aa5b0ffb00478c741c2237833a1b55689a7e2" },
+    { filename = "papaia_kit-0.6.0-py3-none-any.whl", hash = "sha256:183be0ffb13ba4c50b887849581d8ade1d00d1068fd4df0b9d6cce7688bf282b" },
 ]
 
 [package.metadata]

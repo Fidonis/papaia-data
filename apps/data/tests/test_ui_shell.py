@@ -28,6 +28,7 @@ from papaia_kit.catalog import Catalog, ServicesReader
 from papaia_kit.ui.glossary import load_glossary
 from papaia_kit.ui.words import check_module
 
+import papaia_data
 from papaia_data.app import Services, create_app
 from papaia_data.health import HealthMonitor
 from papaia_data.identity import SESSION_COOKIE
@@ -151,9 +152,25 @@ def test_the_switcher_comes_from_the_catalog(client: TestClient, issuer: FakeIss
     # Only modules the person may open; Studio needs a Studio role.
     assert "https://studio.example.test/" not in switcher.group(0)
     assert "https://me.example.test/" in switcher.group(0)
-    # Brand leads to the overview of My area; its name starts with its visible text.
+    # Brand leads to Data's own overview; its name starts with its visible text.
     brand = 'aria-label="Musterfirma Testinstallation, Übersicht"'
-    assert f'<a href="https://me.example.test/" {brand}>' in page
+    assert f'<a href="/" {brand}>' in page
+
+
+def test_every_navigation_row_has_a_symbol_and_the_footer_names_data_s_version(
+    client: TestClient, issuer: FakeIssuer
+) -> None:
+    _signed_in(client, issuer, [*MEMBER, *REVIEWER, *ADMIN])
+    page = client.get("/", headers=HTML).text
+    nav = re.search(r'<nav class="pk-nav".*?</nav>', page, re.S)
+    assert nav
+    # A row without a symbol of the sprite would carry the first letter instead.
+    assert "pk-nav-mark" not in nav.group(0)
+    rows = re.findall(r"data-pk-nav-symbol", nav.group(0))
+    assert len(rows) == len(re.findall(r"<li", nav.group(0)))
+    version = re.search(r'<p class="pk-version">(.*?)</p>', page, re.S)
+    assert version
+    assert f"Data {papaia_data.__version__}" in version.group(1)
 
 
 def test_without_a_catalog_the_frame_names_the_module_itself(

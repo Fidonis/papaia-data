@@ -24,7 +24,7 @@ members = ["apps/data"]
 
 [tool.uv.sources]
 # Never resolved from a package index.
-papaia-kit = { path = "vendor/papaia-kit/0.1.0/papaia_kit-0.1.0-py3-none-any.whl" }
+papaia-kit = { path = "vendor/papaia-kit/0.6.0/papaia_kit-0.6.0-py3-none-any.whl" }
 papaia-data = { workspace = true }
 
 [dependency-groups]
@@ -40,7 +40,7 @@ dev = [
     # Shared repository checks of the platform (license policy, commit
     # metadata, conformance static checks). The wheel is vendored; kit.lock
     # names its version, source commit and SHA-256, and uv.lock pins the hash.
-    "papaia-kit==0.1.0",
+    "papaia-kit==0.6.0",
 ]
 
 [tool.ruff]

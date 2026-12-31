@@ -5,16 +5,16 @@
 # both themes, 1440 x 900, 390 x 844 and reflow at 320 px). Same form as
 # ui/a11y-known.yaml: every entry has exactly the four fields check (a design
 # check of the kit, contract/design-review.md: font, spacing-scale,
-# target-gap, primary-action, measure, narrow-text, outline, reflow,
+# target-gap, primary-action, narrow-text, outline, reflow,
 # appearance-label), page (a
 # path of ui/pages.yaml), ticket (the ticket of the page rebuild that removes
 # the finding, DATA-034; an issue `Fidonis/papaia-data#<number>` once it
 # exists) and reason, for example:
 #
-#   - check: measure
+#   - check: narrow-text
 #     page: /help
 #     ticket: DATA-034
-#     reason: the help text runs wider than the measure until the rebuild
+#     reason: the help text wraps into a narrow column until the rebuild
 #
 # Accessibility findings are never listed here: they come from
 # ui/a11y-known.yaml (levels below "serious" only). An entry that no longer

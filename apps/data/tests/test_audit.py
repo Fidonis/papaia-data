@@ -92,8 +92,11 @@ def test_the_kit_statements_run_on_the_tables_of_the_schema_data() -> None:
 
 def test_the_migration_creates_the_outbox_of_the_kit_and_keeps_its_rows() -> None:
     (migration,) = [m for m in migrate.shipped() if m.name.endswith("_audit_outbox.sql")]
+    # `outbox_ddl` also lists the tables of the kit's quarantine, which only a writer with
+    # `source` uses. Data's writer sets none: a refused row holds the outbox.
     for statement in outbox_ddl("postgres"):
-        assert audit.statement(statement) in migration.sql
+        if "_quarantine" not in statement and "_breaker" not in statement:
+            assert audit.statement(statement) in migration.sql
     # Changing and deleting rows is refused by the database (DAT-25-A3).
     for trigger in ("BEFORE UPDATE OR DELETE ON data.audit_outbox\n", "BEFORE TRUNCATE"):
         assert trigger in migration.sql
@@ -101,6 +104,11 @@ def test_the_migration_creates_the_outbox_of_the_kit_and_keeps_its_rows() -> Non
     assert "REFERENCING OLD TABLE AS gone" in migration.sql
     assert "GRANT SELECT, INSERT ON data.audit_outbox TO data_service" in migration.sql
     assert "SECURITY DEFINER" in migration.sql
+
+
+def test_the_writer_of_data_sets_no_source() -> None:
+    outbox = Outbox(FakePool)
+    assert outbox._writer._core.source is None  # noqa: SLF001 - the option under test
 
 
 def test_no_other_statement_on_the_outbox_is_rewritten() -> None:

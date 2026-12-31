@@ -40,7 +40,7 @@ source.
 | `docs/cra/` | Technical file (Cyber Resilience Act) |
 | `schemas/` | Contracts owned by Data, such as the handover schema `papaia.data-handover/1` (see `schemas/README.md`) |
 | `scripts/` | Repository checks run by `make lint` and the CI pipeline |
-| `vendor/` | Pinned wheel of the shared platform kit, release 0.1.0 under MIT (see `kit.lock`), and the npm package of its browser tools (see `vendor/papaia-kit/js/kit-js.lock`) |
+| `vendor/` | Pinned wheel of the shared platform kit, release 0.6.0 under MIT (see `kit.lock`), and the npm package of its browser tools (see `vendor/papaia-kit/js/kit-js.lock`) |
 
 ## Requirements
 

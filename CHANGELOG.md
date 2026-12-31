@@ -5,6 +5,16 @@ All notable changes to papaia Data are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The add-on builds on papaia-kit 0.6.0 (commit a4323c7, GitHub release v0.6.0)
+  instead of the first release of the kit (#19). Data reads a platform catalog
+  that holds `widgets`, which the earlier reader refused as a whole. The frame
+  follows the kit: every row of the navigation carries a symbol, and the footer
+  ends with the releases of the platform and of Data.
+
 ## [0.1.2] - 2026-12-30
 
 ### Fixed

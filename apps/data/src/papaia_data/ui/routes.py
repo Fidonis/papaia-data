@@ -451,7 +451,7 @@ def register(app: FastAPI, access: Access, ui: UiContext, store: Store) -> None:
         places = [
             {"label": text(lang, key), "href": href}
             for group in NAVIGATION
-            for key, href in group.items
+            for key, href, _symbol in group.items
             if visible(href, caller.roles)
         ]
         blocks = await _blocks(store, caller, t)

@@ -1,4 +1,4 @@
-"""Kit 0.1.0 in Data: version stamp, specimen page, brand label, macros, page list.
+"""Kit 0.6.0 in Data: version stamp, specimen page, brand label, macros, page list.
 
 PLT-83 (meta `papaia-kit` on every page, conformance through the kit's
 browser tool), PLT-24-A2 (no own value for a kit variable, stamp equal to the
@@ -45,7 +45,7 @@ from papaia_data.ui import routes, templating
 from papaia_data.ui.texts import load_catalog
 
 ROOT = Path(__file__).resolve().parents[3]
-VERSION = "0.1.0"
+VERSION = "0.6.0"
 STYLESHEET = f"/_kit/{VERSION}/css/papaia-kit.css"
 HTML = {"Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8"}
 ALL_ROLES = ["data-member", "data-reviewer", "data-admin"]
@@ -313,7 +313,7 @@ def test_served_kit_files_equal_the_wheel(client: TestClient) -> None:
 
 
 def test_served_kit_aligns_numeric_table_cells_to_the_end(client: TestClient) -> None:
-    # Kit 0.1.0: `.pk-table .pk-num` outranks the start alignment of table
+    # `.pk-table .pk-num` outranks the start alignment of table
     # cells, so the value column of the dialog preview is end-aligned.
     css = client.get(STYLESHEET).text
     rule = re.search(r"\.pk-num,\s*\.pk-table \.pk-num\s*\{([^}]*)\}", css)
@@ -325,7 +325,7 @@ def test_served_kit_aligns_numeric_table_cells_to_the_end(client: TestClient) ->
     assert '<td class="pk-num">' in preview and '<th scope="col" class="pk-num">' in preview
 
 
-# -- the three shell fixes of the final kit 0.1.0 ---------------------------------------
+# -- three shell fixes of the kit ---------------------------------------------------------
 
 
 def test_served_kit_indents_quotes_in_the_content_and_in_dialogs(client: TestClient) -> None:

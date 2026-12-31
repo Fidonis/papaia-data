@@ -29,6 +29,7 @@ from papaia_kit.ui import ShellInputError, parse_shell_input, render_shell
 from papaia_kit.ui.glossary import load_glossary
 from papaia_kit.ui.shell import INPUT_FORMAT
 
+from papaia_data import __version__
 from papaia_data.authz import RULES, Caller
 from papaia_data.ui.texts import LANGUAGES, browser_language, text
 
@@ -82,23 +83,32 @@ class Display:
 @dataclass(frozen=True)
 class _Group:
     key: str
-    items: tuple[tuple[str, str], ...]
+    # Text key, address and row symbol of each entry (shell contract, section 15).
+    items: tuple[tuple[str, str, str], ...]
 
 
 # Navigation of Data after the kit's fixed first entry "Übersicht" (oberflaeche
 # 6.2). The roles of each entry are those of its route in `authz.RULES`.
 NAVIGATION: Final = (
-    _Group("nav.group.ask", (("nav.ask", "/ask"), ("nav.projects", "/projects"))),
-    _Group("nav.group.catalog", (("nav.catalog", "/catalog"),)),
-    _Group("nav.group.reviews", (("nav.reviews", "/reviews"),)),
+    _Group(
+        "nav.group.ask",
+        (
+            ("nav.ask", "/ask", "message-square-plus"),
+            ("nav.projects", "/projects", "folder"),
+        ),
+    ),
+    _Group("nav.group.catalog", (("nav.catalog", "/catalog", "chart-column"),)),
+    _Group("nav.group.reviews", (("nav.reviews", "/reviews", "circle-check"),)),
     _Group(
         "nav.group.admin",
         (
-            ("nav.admin.integrations", "/admin/integrations"),
-            ("nav.admin.settings", "/admin/settings"),
+            ("nav.admin.integrations", "/admin/integrations", "plug"),
+            ("nav.admin.settings", "/admin/settings", "settings"),
         ),
     ),
 )
+# Symbol of the row into the manager's audit log.
+AUDIT_SYMBOL: Final = "history"
 _GET_ROLES: Final = {rule.path: rule.roles for rule in RULES if rule.method == "GET"}
 
 
@@ -137,8 +147,8 @@ def navigation(
     groups: list[dict[str, Any]] = []
     for group in NAVIGATION:
         items: list[dict[str, str]] = [
-            {"label": text(lang, key), "href": href}
-            for key, href in group.items
+            {"label": text(lang, key), "href": href, "symbol": symbol}
+            for key, href, symbol in group.items
             if visible(href, roles)
         ]
         manager = catalog.surface("manager") if catalog is not None else None
@@ -151,6 +161,7 @@ def navigation(
                     "label": text(lang, "nav.admin.audit"),
                     "href": base + MANAGER_AUDIT,
                     "module": "manager",
+                    "symbol": AUDIT_SYMBOL,
                 }
             )
         if items:
@@ -159,9 +170,15 @@ def navigation(
 
 
 def own_module() -> dict[str, Any]:
-    """Data as the frame names it; the display name is the glossary's (E-14)."""
+    """Data as the frame names it; the display name is the glossary's (E-14), the
+    version stands in the frame's version line."""
     titles = load_glossary().fixed.modules[MODULE_ID]
-    return {"id": MODULE_ID, "title": {"de": titles["de"], "en": titles["en"]}, "icon": ICON}
+    return {
+        "id": MODULE_ID,
+        "title": {"de": titles["de"], "en": titles["en"]},
+        "icon": ICON,
+        "version": __version__,
+    }
 
 
 def _plain(value: Any) -> Any:

@@ -3,8 +3,8 @@
 
 `pk-conform --design` of the vendored kit checks the pages of ui/pages.yaml on a
 running console against the kit's design rules (contract/design-review.md:
-font, spacing scale, target gap, primary action, measure, narrow text,
-outline, reflow) and axe, in both themes; it accepts known axe findings below
+font, spacing scale, target gap, primary action, narrow text, outline,
+reflow, appearance label) and axe, in both themes; it accepts known axe findings below
 "serious" through `--known ui/a11y-known.yaml` but no known design findings.
 This gate reads its report (`papaia.pk-design/1`) and `ui/design-known.yaml`,
 which lists the design findings that only the page rebuild removes, each with

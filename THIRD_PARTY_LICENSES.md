@@ -34,7 +34,7 @@ Checked against package metadata on 2026-11-22. GPL tools that run standalone an
 | mypy | 2.4.1 | MIT | dev |
 | mypy_extensions | 1.2.0 | MIT | dev |
 | packaging | 26.3 | Apache-2.0 OR BSD-2-Clause | dev |
-| papaia-kit | 0.1.0 | MIT | dev |
+| papaia-kit | 0.6.0 | MIT | dev |
 | pathspec | 1.1.1 | Mozilla Public License 2.0 (MPL 2.0) | dev |
 | pluggy | 1.7.0 | MIT License | dev |
 | pycparser | 3.12 | BSD-3-Clause | dev |
@@ -63,7 +63,7 @@ The job container and the release binaries installed by `scripts/ci/install-tool
 | gitleaks | 8.30.1 | MIT | license file of the project repository |
 | osv-scanner | 2.7.0 | Apache-2.0 | license file of the project repository |
 | Node.js | 22.23.4 | MIT (bundled components under their own permissive licenses) | `LICENSE` of the release archive; runs the design check only |
-| `@papaia/kit` npm package (`pk-conform`, `pk-audit`) | 0.1.0 | MIT | `LICENSE` and `THIRD_PARTY_LICENSES.md` in the vendored package (`vendor/papaia-kit/js/`) |
+| `@papaia/kit` npm package (`pk-conform`, `pk-audit`) | 0.6.0 | MIT | `LICENSE` and `THIRD_PARTY_LICENSES.md` in the vendored package (`vendor/papaia-kit/js/`) |
 | playwright-core | 1.65.1 | Apache-2.0 | `license` of `scripts/design/package-lock.json`; design check only |
 | axe-core | 4.14.1 | MPL-2.0 | `license` of `scripts/design/package-lock.json`; unmodified, design check only, never in an artefact |
 | Chromium of playwright-core | build of playwright-core 1.65.1 | BSD-3-Clause and the licenses of its bundled components | downloaded by `playwright-core install chromium`; design check only |

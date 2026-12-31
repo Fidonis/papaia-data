@@ -1,14 +1,12 @@
-"""The vendored papaia-kit: kit.lock, the folder, pyproject.toml and uv.lock name 0.1.0.
+"""The vendored papaia-kit: kit.lock, the folder, pyproject.toml and uv.lock name 0.6.0.
 
-Kit 0.1.0 is the kit's first public release (MIT). Data binds the files of
-its GitHub release v0.1.0: the release build of the tagged kit commit below,
-which folds the local cuts made after the first 0.1.0 build into 0.1.0. The
-version number equals the earlier builds; only commit, source date and digests
-tell them apart, so this check pins all of them. The wheel is the Python
-package of the kit, the npm package next to it carries the kit's browser tools
-(`pk-conform`) for the design check. Both are the kit's own reproducible
-release build of the commit in kit.lock, copied unchanged; their digests are
-those of the release record and are pinned in kit.lock and in
+Data binds the files of the kit's GitHub release v0.6.0 (MIT): the release
+build of the tagged kit commit below. The check pins version, commit, source
+date and digests, so that no other build passes for this release. The wheel is
+the Python package of the kit, the npm package next to it carries the kit's
+browser tools (`pk-conform`) for the design check. Both are the kit's own
+reproducible release build of the commit in kit.lock, copied unchanged; their
+digests are those of the release record and are pinned in kit.lock and in
 vendor/papaia-kit/js/kit-js.lock.
 """
 
@@ -31,14 +29,14 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 VENDOR = ROOT / "vendor" / "papaia-kit"
-VERSION = "0.1.0"
-# Release build record of the kit release v0.1.0: commit, SOURCE_DATE_EPOCH
+VERSION = "0.6.0"
+# Release build record of the kit release v0.6.0: commit, SOURCE_DATE_EPOCH
 # (commit time) and the SHA-256 of the wheel and of the npm package, as the
 # SHA256SUMS and the kit.lock of the release name them.
-COMMIT = "b0d9d819b7eef89ad3efd3c9916d604c776663dc"
-SOURCE_DATE_EPOCH = 1795884962
-WHEEL_SHA256 = "e95ed57af96e1514b4cc3e5f773aa5b0ffb00478c741c2237833a1b55689a7e2"
-NPM_SHA256 = "a2e2f11b3b85412f4b6dd84804e742d6e3676d6364c04439622da3b1011847ad"
+COMMIT = "a4323c74623e9545e0b014f4bb838183bb75cb4e"
+SOURCE_DATE_EPOCH = 1798395509
+WHEEL_SHA256 = "183be0ffb13ba4c50b887849581d8ade1d00d1068fd4df0b9d6cce7688bf282b"
+NPM_SHA256 = "1bfccdf85206eee56368dba2475e4a649e94142bec5ab40403c92641a1f54d1e"
 
 
 def _toml(name: str) -> dict[str, Any]:
@@ -64,7 +62,7 @@ def test_kit_lock_matches_wheel_pyproject_and_uv_lock() -> None:
     assert [w["hash"] for w in package["wheels"]] == [f"sha256:{entry['sha256']}"]
 
 
-def test_vendored_kit_is_the_release_0_1_0_and_no_other_folder_stays() -> None:
+def test_vendored_kit_is_the_release_0_6_0_and_no_other_folder_stays() -> None:
     lock = _toml("kit.lock")
     assert lock["version"] == VERSION
     assert lock["commit"] == COMMIT
@@ -78,7 +76,7 @@ def test_vendored_kit_is_the_release_0_1_0_and_no_other_folder_stays() -> None:
 
 
 def test_installed_kit_is_the_mit_release() -> None:
-    # Kit 0.1.0 is MIT and ships no NOTICE file.
+    # The kit is MIT and ships no NOTICE file.
     wheel = ROOT / "vendor" / "papaia-kit" / VERSION / f"papaia_kit-{VERSION}-py3-none-any.whl"
     with zipfile.ZipFile(wheel) as archive:
         meta = archive.read(f"papaia_kit-{VERSION}.dist-info/METADATA").decode("utf-8")
@@ -136,10 +134,10 @@ def test_design_tools_pin_the_peers_of_the_kit() -> None:
         assert entry["resolved"].startswith("https://registry.npmjs.org/")
 
 
-def test_changelog_records_the_kit_release_under_the_milestone() -> None:
+def test_changelog_records_the_kit_release() -> None:
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    sections = re.split(r"^## ", changelog, flags=re.M)
-    [milestone] = [s for s in sections if s.startswith(f"[{VERSION}]")]
-    assert f"papaia-kit {VERSION}" in milestone
-    assert COMMIT[:7] in milestone
-    assert f"GitHub release v{VERSION}" in milestone
+    sections = re.split(r"^## ", changelog, flags=re.M)[1:]
+    # The newest section that names the kit: the release of Data that took it.
+    section = next(s for s in sections if f"papaia-kit {VERSION}" in s)
+    assert COMMIT[:7] in section
+    assert f"GitHub release v{VERSION}" in section

@@ -33,7 +33,7 @@ dependencies = [
     # Shared contract of the platform: the token exchange client (the only
     # builder of exchange requests), JWKS key sets and the error envelope.
     # Vendored wheel, bound as a path source in the root pyproject.toml.
-    "papaia-kit==0.1.0",
+    "papaia-kit==0.6.0",
 ]
 
 [build-system]
