@@ -33,6 +33,14 @@ DATA_ROLES = ["data-member", "data-author", "data-reviewer", "data-admin"]
 APP_NETWORK = "${PAPAIA_PROJECT:-papaia}-papaia-data-net"
 DB_NETWORK = "${PAPAIA_PROJECT:-papaia}-papaia-data-db"
 INGRESS_FIELDS = {"host_key", "service", "port", "websocket", "max_body"}
+# The network Studio offers other modules (its entry `studio.api`), joined while
+# Studio is installed and running.
+STUDIO_JOIN = {
+    "addon": "papaia-studio",
+    "services": ["data"],
+    "network": "${PAPAIA_PROJECT:-papaia}-papaia-studio-modules",
+    "optional": True,
+}
 DIGEST = re.compile(r"@sha256:[0-9a-f]{64}$")
 VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)(?:[:?-][^}]*)?\}")
 
@@ -71,13 +79,14 @@ def test_manifest_names_the_module(manifest: dict[str, Any]) -> None:
     assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
 
 
-def test_manifest_is_built_against_generation_20(manifest: dict[str, Any]) -> None:
-    # 20: the core issues the audit client certificate and writes the allow list
-    # of the audience before `up`; a core that serves less refuses the bundle.
-    # The exposes entries stay on 12.
-    assert manifest["requires"] == {"addon_api": [20]}
-    # 1.10.1 is the first core that serves generation 20.
-    assert manifest["papaia_compat"] == ">=1.10.1"
+def test_manifest_is_built_against_generation_22(manifest: dict[str, Any]) -> None:
+    # 22: the optional join of Studio's network; it covers 20, with which the core
+    # issues the audit client certificate and writes the allow list of the
+    # audience before `up`. A core that serves less refuses the bundle. The
+    # exposes entries stay on 12.
+    assert manifest["requires"] == {"addon_api": [22]}
+    # 1.13.0 is the first core that serves generation 22.
+    assert manifest["papaia_compat"] == ">=1.13.0"
     for entry in manifest["exposes"]:
         assert entry["requires"]["addon_api"] == [12]
 
@@ -332,7 +341,24 @@ def test_attached_core_services_are_proxy_identity_model_gateway_and_audit_store
     assert manifest["networks"] == {
         "app_network": APP_NETWORK,
         "attach": ["nginx-proxy-manager", "keycloak", "litellm", "papaia-audit"],
+        "join_addons": [STUDIO_JOIN],
     }
+
+
+def test_data_joins_the_network_studio_offers_only_while_studio_is_there(
+    manifest: dict[str, Any], compose: dict[str, Any]
+) -> None:
+    (join,) = manifest["networks"]["join_addons"]
+    # Optional: Studio is no requirement, and without it nothing is joined and
+    # nothing warned. Never Studio's app network, which carries every route.
+    assert join["optional"] is True
+    assert "addons" not in manifest["requires"]
+    assert join["network"].endswith("-papaia-studio-modules")
+    # Only `data`; the database and the one-shots stay where they are.
+    assert join["services"] == ["data"]
+    assert "data" in compose["services"]
+    # The core adds the network itself; the compose file does not declare it.
+    assert set(compose["networks"]) == {"data-net", "data-db"}
 
 
 def test_data_reaches_the_model_gateway_with_its_key_as_a_file(compose: dict[str, Any]) -> None:

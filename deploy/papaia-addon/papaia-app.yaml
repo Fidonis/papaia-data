@@ -20,10 +20,13 @@ requires:
   #     sets `PAPAIA_MODE=suite` for add-ons and creates the clients of the
   #     names the papaia-kit register adds (`papaia-flow-use`,
   #     `papaia-flow-me`)
-  addon_api: [20]
-# Fallback for cores that do not read `requires` yet: 1.10.1 is the first core
-# serving addon_api 20.
-papaia_compat: ">=1.10.1"
+  # 22  optional docking: `data` joins the network Studio offers while Studio is
+  #     installed and running, without Studio becoming a requirement (17 is the
+  #     join itself)
+  addon_api: [22]
+# Fallback for cores that do not read `requires` yet: 1.13.0 is the first core
+# serving addon_api 22.
+papaia_compat: ">=1.13.0"
 description: "Analytics and prediction: checked datasets, charts, dashboards and prediction models"
 
 # The software this add-on packages. `version` above counts the add-on itself;
@@ -60,6 +63,17 @@ networks:
   # core service joins.
   app_network: "${PAPAIA_PROJECT:-papaia}-papaia-data-net"
   attach: [nginx-proxy-manager, keycloak, litellm, papaia-audit]
+  # Studio's networks are internal and its gateway does not join data-net. While
+  # Studio is installed and running, `data` joins the internal network Studio
+  # offers other modules (its gateway is Studio's only member there): the
+  # gateway reads figures of Data on it, and the handover to Studio runs on it
+  # once Studio's catalog entry declares it. Without Studio the entry is left
+  # out without a warning.
+  join_addons:
+    - addon: papaia-studio
+      services: [data]
+      network: "${PAPAIA_PROJECT:-papaia}-papaia-studio-modules"
+      optional: true
 
 # The bundled identity service's CA lies under $PAPAIA_CONFIG_DIR/certs. With an
 # external identity provider the core clears the variable, so the system CA

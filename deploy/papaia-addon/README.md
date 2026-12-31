@@ -2,14 +2,15 @@
 
 The package the platform core installs to run Data. Data needs the core
 (proxy, identity service) and nothing else: Flow and Studio are not required.
-The core must be 1.10.1 or later (contract generation 20): it issues the
-audit client certificate of `papaia-data` and writes the allow list of the
-audience `papaia-data` before every start of the add-on. An older core
-refuses the add-on.
+The core must be 1.13.0 or later (contract generation 22): it issues the
+audit client certificate of `papaia-data`, writes the allow list of the
+audience `papaia-data` before every start of the add-on and joins `data` to
+Studio's module network while Studio is there (section "Networks"). An older
+core refuses the add-on.
 
 | File | Content |
 |---|---|
-| `papaia-app.yaml` | Manifest: contract generation 20, `exposes:` (the interface `data.console` and the four roles), ingress, networks, install prompts, `client_keys`, the backup declaration of every volume (`volumes:`) and the restore action `erasure-replay` (`actions:`) |
+| `papaia-app.yaml` | Manifest: contract generation 22, `exposes:` (the interface `data.console` and the four roles), ingress, networks, install prompts, `client_keys`, the backup declaration of every volume (`volumes:`) and the restore action `erasure-replay` (`actions:`) |
 | `docker-compose.yml` | The two services `data` and `data-db`, the one-shot copy of the erasure key and the model key `data-erasure-key`, and the one-shot copy of the audit certificate `data-audit-init` |
 | `integration/data-audit/copy-client.sh` | The copy step of `data-audit-init` (section "Audit") |
 | `.env.example` | Every variable of the compose file; the core seeds the add-on's `.env` from it |
@@ -18,7 +19,7 @@ refuses the add-on.
 
 | Service | Image | Networks | Volumes |
 |---|---|---|---|
-| `data` | `ghcr.io/fidonis/papaia-data`, version and digest (`deploy/images/data/Containerfile`), port 8080 | `data-net`, `data-db` | `data-keys` (private keys of `papaia-data-ui` and `papaia-data`, in every backup); root file system read-only, `/tmp` as tmpfs, CA directory of the core read-only under `/certs`, `$PAPAIA_CONFIG_DIR/addons/papaia-data/keys` for the public key sets, `$PAPAIA_CONFIG_DIR/platform/services.json` read-only |
+| `data` | `ghcr.io/fidonis/papaia-data`, version and digest (`deploy/images/data/Containerfile`), port 8080 | `data-net`, `data-db`; Studio's module network while Studio is there | `data-keys` (private keys of `papaia-data-ui` and `papaia-data`, in every backup); root file system read-only, `/tmp` as tmpfs, CA directory of the core read-only under `/certs`, `$PAPAIA_CONFIG_DIR/addons/papaia-data/keys` for the public key sets, `$PAPAIA_CONFIG_DIR/platform/services.json` read-only |
 | `data-db` | PostgreSQL 16.16, version and digest | `data-db` (internal) | `data-db` (in every backup); root file system read-only, `/tmp` and `/var/run/postgresql` as tmpfs |
 | `data-erasure-key` | the image of `data`, one-shot | none | copies `$PAPAIA_CONFIG_DIR/security/erasure-hmac` into `data-erasure-key` and `PAPAIA_MODEL_KEY` of `$PAPAIA_CONFIG_DIR/addons/papaia-data/.env` (read-only) into `data-model-key`, and hands both copies and the volumes `data-keys` and `papaia-erasure` to the account of the configuration directory, then exits; starts as root with `CHOWN` and `DAC_READ_SEARCH` only |
 | `data-audit-init` | the image of `data`, one-shot | none | copies the audit client certificate of `$PAPAIA_CONFIG_DIR/infra/audit/clients/papaia-data` (read-only) into `data-audit-client` for the account of the configuration directory, all three files or none, then exits, also without a certificate; starts as root with `CHOWN` and `DAC_OVERRIDE` only |
@@ -52,6 +53,15 @@ No service publishes a host port. The core's proxy reaches `data:8080` on
 `papaia-audit` join the same network. `data-db` is on the
 internal network `data-db` only, which no core service joins and which has no
 way out.
+
+Studio's networks are internal and its gateway does not join `data-net`.
+`networks.join_addons` of the manifest therefore makes `data` a member of
+`${PAPAIA_PROJECT:-papaia}-papaia-studio-modules`, the internal network Studio
+offers other modules, while Studio is installed and running: Studio's gateway
+reaches `data:8080` there, and Data reaches Studio's gateway there once
+Studio's catalog entry declares the handover. The entry is optional: without
+Studio, Data installs and starts without a warning. Which caller Data admits
+stays a matter of the token and the core's allow list, not of the network.
 
 The client `papaia-data` (audience and chain holder), the sign-in client
 `papaia-data-ui`, the roles `data-member`, `data-author`, `data-reviewer`,

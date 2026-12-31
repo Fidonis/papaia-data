@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- While papaia Studio is installed, `data` joins the internal network Studio
+  offers other modules (`networks.join_addons`, optional), so that Studio's
+  gateway can read figures of Data and the handover to Studio has a path (#13).
+  Without Studio nothing changes. The add-on now requires contract generation
+  22 (core 1.13.0 or later).
+
 ### Changed
 
 - The add-on builds on papaia-kit 0.6.0 (commit a4323c7, GitHub release v0.6.0)
