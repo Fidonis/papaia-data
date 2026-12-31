@@ -27,6 +27,7 @@ from typing import Any, Final
 from papaia_kit.errors import ErrorClass
 
 from papaia_data.authz import Caller
+from papaia_data.foreign import approval_hash
 from papaia_data.sources.errors import SourceError
 from papaia_data.sources.gateway import Reading, SourceGateway
 from papaia_data.sources.mcp import ToolResult
@@ -245,7 +246,8 @@ class Run:
     """The calls of one reading of one person on one catalog entry.
 
     Each call is a gateway call of its own (exchange, schema check, audit row).
-    An entry whose content hash changes between two calls gives no number.
+    An entry whose approval hash changes between two calls gives no number: what
+    it offers changed. Its state and its callers alone do not.
     """
 
     def __init__(self, gateway: SourceGateway, caller: Caller, entry_id: str) -> None:
@@ -263,7 +265,8 @@ class Run:
         cid = self._caller.correlation_id
         reading = self._gateway.read(self._caller, self._entry_id, tool, arguments)
         if self._readings and (
-            reading.source.entry.content_hash != self._readings[0].source.entry.content_hash
+            approval_hash(reading.source.entry.data)
+            != approval_hash(self._readings[0].source.entry.data)
         ):
             raise SourceError(ErrorClass.CONFLICT, "source_changed_while_reading", cid)
         self._readings.append(reading)

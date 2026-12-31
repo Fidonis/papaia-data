@@ -9,7 +9,7 @@ model. Three rules, one place each:
    length limit, control and direction characters removed. Nothing in it is
    evaluated or formatted, so template syntax arrives as written and stays
    text. The description of a catalog entry is passed on only while the entry
-   still has the content hash that was approved (`approved_entry`); a changed
+   still has the approval hash that was approved (`approved_entry`); a changed
    entry stays locked until it is approved again.
 2. Out. Data offers a model no tools. `read_answer` keeps the text of an
    answer and counts its tool calls as refused: nothing a model says starts a
@@ -43,6 +43,7 @@ __all__ = [
     "SYSTEM_RULE",
     "ForeignContentError",
     "ModelAnswer",
+    "approval_hash",
     "approved_entry",
     "excerpt",
     "read_answer",
@@ -101,17 +102,33 @@ def excerpt(kind: object, fields: object) -> str:
     return f"{LEAD} {body}"
 
 
-def approved_entry(entry: Mapping[str, Any], approved_hash: object) -> Mapping[str, Any] | None:
-    """The catalog entry while its content still has `approved_hash`, else None.
+# Fields of a catalog entry that say nothing about what it offers: the core writes
+# `state` at every start and stop of an add-on and `azp` from its approvals of callers.
+_NOT_APPROVED: Final = frozenset({"state", "azp"})
 
-    The hash is computed here over the entry as it is now (kit rule: canonical
-    form without `content_hash`), not taken from the entry's own field, so a
-    description changed after the approval never reaches a model.
+
+def approval_hash(entry: Mapping[str, Any]) -> str:
+    """The hash an approval of a catalog entry binds to.
+
+    The entry without `content_hash`, `state` and `azp` in the canonical form of
+    the kit: the value `papaia_kit.catalog.approval_hash` of Fidonis/papaia-kit#71
+    is to give. No release of the kit has it yet, so Data computes it until one
+    does. ValueError or TypeError when the entry has no canonical form.
+    """
+    return content_hash({key: value for key, value in entry.items() if key not in _NOT_APPROVED})
+
+
+def approved_entry(entry: Mapping[str, Any], approved_hash: object) -> Mapping[str, Any] | None:
+    """The catalog entry while it still has the approval hash `approved_hash`, else None.
+
+    The hash is computed here over the entry as it is now, not taken from the
+    entry's own field, so a description changed after the approval never reaches
+    a model, while a stop and start of its add-on keeps the approval.
     """
     if not isinstance(approved_hash, str) or not _HASH.fullmatch(approved_hash):
         return None
     try:
-        current = content_hash(entry)
+        current = approval_hash(entry)
     except (TypeError, ValueError):
         return None
     return entry if hmac.compare_digest(current, approved_hash) else None

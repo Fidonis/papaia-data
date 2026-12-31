@@ -23,6 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   follows the kit: every row of the navigation carries a symbol, and the footer
   ends with the releases of the platform and of Data.
 
+### Fixed
+
+- A stop or start of an add-on, or a newly approved caller, no longer ends a
+  reading with `source_changed_while_reading` and no longer locks an approved
+  description (#7): both are bound to the approval hash of a catalog entry, the
+  entry without `state` and `azp`. Data computes it until papaia-kit brings
+  `approval_hash` (Fidonis/papaia-kit#71). Definitions and evidence keep naming
+  the full `content_hash` of the entry.
+
 ## [0.1.2] - 2026-12-30
 
 ### Fixed

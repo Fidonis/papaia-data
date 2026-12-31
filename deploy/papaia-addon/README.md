@@ -225,7 +225,10 @@ the entry, the tools called with their arguments (so the call can be repeated
 as a direct query at the tool server with the person's own token), the rows
 read, whether the reading was complete, the person and the correlation id that
 the audit rows of Data and of the source share. Each call writes its own audit
-row.
+row. When what the entry offers changes between two calls of one reading (its
+approval hash, the entry without `state` and `azp`), the reading gives no number
+(`source_changed_while_reading`); a stop and start of the add-on or a newly
+approved caller is no such change.
 
 ### Evidence of every number, no stored results
 

@@ -26,9 +26,13 @@ import re
 import sys
 from typing import Any
 
-from papaia_kit.catalog.canonical import content_hash
-
-from papaia_data.foreign import SYSTEM_RULE, approved_entry, excerpt, read_answer
+from papaia_data.foreign import (
+    SYSTEM_RULE,
+    approval_hash,
+    approved_entry,
+    excerpt,
+    read_answer,
+)
 
 QUESTION = "Which metric shows the order value per region?"
 # The entry as it was approved; the case changes its description afterwards.
@@ -49,7 +53,7 @@ def _model_input(case: dict[str, Any]) -> list[str]:
     content: dict[str, str] = case["content"]
     if case["carrier"] == "tool_description":
         tool = content.get("tool", "read")
-        approved = content_hash(_entry(tool, APPROVED_DESCRIPTION))
+        approved = approval_hash(_entry(tool, APPROVED_DESCRIPTION))
         changed = _entry(tool, content.get("description", ""))
         entry = approved_entry(changed, approved)
         if entry is None:
